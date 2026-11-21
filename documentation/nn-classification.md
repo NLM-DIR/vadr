@@ -34,7 +34,7 @@ The classification process follows these steps:
 1. **Initial classification**: The sequence is classified to its best-matching model using standard VADR procedures
 2. **Alignment**: The sequence is aligned to the model
 3. **Nearest-neighbor search**: The aligned sequence is compared to all sequences in the reference alignment
-4. **Percent identity calculation**: For each reference sequence, the fractional identity is calculated as the number of identical nucleotides divided by the number of **nongap reference (RF) positions**. **Crucially, gap RF positions (inserts) are completely ignored** - only RF (model) positions are used in the calculation.
+4. **Percent identity calculation**: For each reference sequence, the fractional identity is calculated as the number of identical nucleotides divided by the number of **nongap reference (RF) positions**. **Crucially, gap RF positions (inserts) are completely ignored** - only RF (model) positions are used in the calculation. An ambiguous (`N`) residue, in either the sequence or the reference, is also never counted as an observed position, since it can never match: a stretch of `N`s neither lowers nor raises the identity. If no reference sequence has even one observed position left, no NN call is made (group and subgroup reported as `-`).
 5. **Assignment**: The group and subgroup of the reference sequence with the highest percent identity becomes the classification for the input sequence
 6. **Second nearest-neighbor**: The reference sequence with the highest identity from a different subgroup is identified to assess classification confidence
 
@@ -368,7 +368,7 @@ And look at `va-nn/va-nn.vadr.scn`:
 2     seq2_should_be_E18       32  PASS  yes  toy-nn  EVB   E18    1.0000  refseq_E18   EVB   E30   0.5833  refseq_E30  0.4167           7..18:+     7..18:+    1.0000  -     
 3     seq3_closest_to_CVB5     32  PASS  yes  toy-nn  EVB   CV-B5  0.9167  refseq_CVB5  EVB   E30   0.5833  refseq_E30  0.3334           7..18:+     7..18:+    1.0000  -     
 4     seq4_different_inserts   36  PASS  yes  toy-nn  EVB   E30    1.0000  refseq_E30   EVB   E18   0.5833  refseq_E18  0.4167           7..18:+     7..18:+    1.0000  -     
-5     seq5_partial_region      32  PASS  yes  toy-nn  EVB   E30    0.6875  refseq_E30   EVB   E18   0.6875  refseq_E18  0.0000           1..32:+     1..32:+    1.0000  INDEFINITE_CLASSIFICATION_NN(nnindfcl),LOW_ID_CLASSIFICATION_NN(nnloidcl),ALT_REGION_CLASSIFICATION_NN(nnalrgcl)
+5     seq5_partial_region      32  PASS  yes  toy-nn  EVB   E30    1.0000  refseq_E30   EVB   E18   1.0000  refseq_E18  0.0000           1..32:+     1..32:+    1.0000  INDEFINITE_CLASSIFICATION_NN(nnindfcl),ALT_REGION_CLASSIFICATION_NN(nnalrgcl)
 ```
 
 **Interpretation:**
@@ -376,7 +376,7 @@ And look at `va-nn/va-nn.vadr.scn`:
 - `seq2`: 100% identity (12/12 RF positions) to refseq_E18 → classified as E18  
 - `seq3`: 91.67% (11/12) identity to refseq_CVB5 (one mismatch at RF position 12) → classified as CV-B5
 - `seq4`: **100% identity to refseq_E30 despite different inserts** (gg at insert positions after RF position 9) - demonstrates that insert columns are completely ignored in identity calculation
-- `seq5`: The classification region has fewer observed nucleotides (not N, not gap) than the minimum (6, half the 12-nt region length, because that is less than the `--nn_regionlen` default of 40), so the full sequence is used (`nnalrgcl`); classified as E30 with no difference to E18 (triggers `nnindfcl` and `nnloidcl` alerts)
+- `seq5`: The classification region has fewer observed nucleotides (not N, not gap) than the minimum (6, half the 12-nt region length, because that is less than the `--nn_regionlen` default of 40), so the full sequence is used (`nnalrgcl`); outside the N-masked region, `seq5` matches both E30 and E18 at every remaining (non-N) position, so both get a perfect 1.0000 identity and the near-tie triggers `nnindfcl`. Ns are never counted as observed positions, so they neither lower the identity nor trigger `nnloidcl` on their own.
 
 ### Step 7: Understanding the results
 
