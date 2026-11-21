@@ -97,4 +97,25 @@ out: va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.scn
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.sqc
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.scn
 rmdir: va-toy-nn2mdl-combo
+#
+# Tests that an ambiguous (N) residue is not counted as an "observed"
+# position in the NN identity calculation (brief 26_1117-004, fix D).
+# This sequence's classification region (cols 7-18) is entirely N; the
+# three toy-nn reference sequences are identical outside that region
+# and differ only inside it, so once the Ns there are correctly
+# excluded there is no informative position left to distinguish them:
+# id1 and id2 are both a perfect 1.0000 (every comparable, non-N
+# position matches) and nnindfcl correctly fires (a genuine tie).
+# Before the fix, N counted as an "observed" position that can never
+# match, so the same comparison gave a deflated id1 of 0.6250 (as if
+# the N positions were real mismatches) and the LOW_ID_CLASSIFICATION_NN
+# (nnloidcl, default threshold 0.75) alert fired spuriously.
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn $VADRSCRIPTSDIR/testfiles/toy-nn-allN-region.fa va-toy-nn-allN-region > va-toy-nn-allN-region.out
+desc: annotate-toy-nn-allN-region
+out: va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.sqc
+out: va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.scn
+rmdir: va-toy-nn-allN-region
 rmdir: va-toy-nn-shortregion

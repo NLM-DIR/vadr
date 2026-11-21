@@ -344,6 +344,16 @@
       model (previously a single, unnamespaced `.model.stk` file was
       overwritten by each model in turn, so only the last model's own
       classification worked) (PR TBD)
+    - nearest-neighbor (group/subgroup) classification's identity
+      calculation no longer counts an ambiguous (`N`) residue as an
+      observed/informative position, in either sequence or reference;
+      an `N` can never match, so counting it inflated the denominator
+      and could report a misleadingly low identity (previously as low
+      as 0.0000) and a spurious `LOW_ID_CLASSIFICATION_NN` (`nnloidcl`)
+      alert for a sequence whose only difference from its nearest
+      neighbor was Ns. If no reference sequence has even one
+      informative position left, no NN call is made (group/subgroup
+      `-`) instead of an arbitrary tied winner (PR TBD)
     - with `--split`, a run in which a chunk fails now exits with an
       error within about two minutes, naming the failed chunk and quoting
       its error, and stops the other workers; previously the run could
