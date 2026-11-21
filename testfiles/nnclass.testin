@@ -77,4 +77,24 @@ out: va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.scn
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.sqc
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.scn
 rmdir: va-toy-nn2nd-tiebreak
+#
+# Tests nearest-neighbor classification on a combined, multi-model
+# library (brief 26_1117-004, fix B). toy-nn2mdl.minfo has two models
+# (toy-nnA, length 32; toy-nnB, length 40), each with its own :FILE:
+# classification alignment. Before the fix, validate_and_copy_classification_alignment_file()
+# wrote every model's classification alignment copy to the same
+# unnamespaced path, so the last model processed (toy-nnB) clobbered
+# the first (toy-nnA)'s copy, and classifying toy-nnA's own sequence
+# against the wrong (toy-nnB-length) alignment crashed with "model and
+# sequence MSAs have different lengths". After the fix each model's
+# copy is namespaced by model name and both sequences classify
+# correctly.
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn2mdl $VADRSCRIPTSDIR/testfiles/toy-nn2mdl-seqs.fa va-toy-nn2mdl-combo > va-toy-nn2mdl-combo.out
+desc: annotate-toy-nn2mdl-combo
+out: va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.sqc
+out: va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.scn
+rmdir: va-toy-nn2mdl-combo
 rmdir: va-toy-nn-shortregion

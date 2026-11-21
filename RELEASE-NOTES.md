@@ -337,6 +337,13 @@
       match: an operator precedence bug could let a reference of the same
       subgroup as the best match become the reported second-best match,
       which could suppress a legitimate `nnindfcl` alert (PR TBD)
+    - fixes a crash (`model and sequence MSAs have different lengths`)
+      classifying a model library with two or more models that each use
+      `:FILE:` nearest-neighbor classification in the same `--mdir`; the
+      `--keep`-only `.<model>.model.stk` output file is now named per
+      model (previously a single, unnamespaced `.model.stk` file was
+      overwritten by each model in turn, so only the last model's own
+      classification worked) (PR TBD)
     - with `--split`, a run in which a chunk fails now exits with an
       error within about two minutes, naming the failed chunk and quoting
       its error, and stops the other workers; previously the run could

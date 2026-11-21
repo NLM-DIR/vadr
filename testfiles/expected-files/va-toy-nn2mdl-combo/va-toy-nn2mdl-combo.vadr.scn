@@ -1,0 +1,5 @@
+#seq  seq                       seq                            sub    fract                   sub    fract                fid  nnregion_seqspan    nnregion  nnregion  seq   
+#idx  name                      len  p/f   ant  model    grp1  grp1     id1  seq1       grp2  grp2     id2  seq2         diff        mdl_coords  mdl_coords     covrg  alerts
+#---  ------------------------  ---  ----  ---  -------  ----  ----  ------  ---------  ----  ----  ------  ---------  ------  ----------------  ----------  --------  ------
+1     seqA_should_match_modelA   32  PASS  yes  toy-nnA  GA    A1    1.0000  refseq_A1  GA    A2    0.5833  refseq_A2  0.4167           7..18:+     7..18:+    1.0000  -     
+2     seqB_should_match_modelB   40  PASS  yes  toy-nnB  GB    B1    1.0000  refseq_B1  GB    B2    0.5833  refseq_B2  0.4167           7..18:+     7..18:+    1.0000  -     

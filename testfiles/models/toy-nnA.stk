@@ -1,0 +1,14 @@
+# STOCKHOLM 1.0
+
+#=GF VADR-classification-rf-start-pos 7
+#=GF VADR-classification-rf-stop-pos  18
+
+#=GS refseq_A1 GP GA
+#=GS refseq_A1 SG A1
+#=GS refseq_A2 GP GA
+#=GS refseq_A2 SG A2
+
+refseq_A1     AAAAACGGGGCCCCCTTTTTAAAAGGGGGGGG
+refseq_A2     AAAAACGGGGTTTTTTTTTTAAAAGGGGGGGG
+#=GC RF       AAAAACGGGGCCCCCTTTTTAAAAGGGGGGGG
+//

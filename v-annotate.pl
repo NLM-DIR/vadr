@@ -18932,7 +18932,11 @@ sub validate_and_copy_classification_alignment_file {
   my $dir_tail = $out_root;
   $dir_tail =~ s/^.+\///;
   $dir_tail =~ s/\.vadr//;
-  my $output_aln_file = $out_root . ".model.stk";
+  # namespaced by $mdl_name: $out_root is the same for every model in one
+  # run, so an unnamespaced path would have each model's copy overwrite
+  # the previous one in a multi-model (e.g. combined-library) run
+  # (brief 26_1117-004, fix B).
+  my $output_aln_file = $out_root . "." . $mdl_name . ".model.stk";
 
   # modify the sequence names so that we know we won't ever have an input sequence
   # that is identical to a sequence in this alignment (which would cause a problem when
