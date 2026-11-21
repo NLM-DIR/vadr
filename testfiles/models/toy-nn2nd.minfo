@@ -1,0 +1,2 @@
+MODEL toy-nn2nd group:":FILE:toy-nn2nd.stk" subgroup:":FILE:toy-nn2nd.stk" cmfile:"toy-nn2nd.cm" length:"32"
+FEATURE toy-nn2nd type:"gene" coords:"1..32:+" gene:"TEST"

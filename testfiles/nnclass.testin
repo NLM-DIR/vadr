@@ -54,3 +54,27 @@ out: va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.scn
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.sqc
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.scn
 rmdir: va-toy-nn-shortregion
+#
+# Tests the second-nearest-neighbor (model2/group2/subgroup2) selection
+# (brief 26_1117-004, fix A). Model toy-nn2nd has 4 reference sequences:
+# refseq_E30 and refseq_E30b (same group/subgroup, EVB/E30), refseq_E18
+# (EVB/E18), and refseq_CVB5 (EVB/CV-B5), in that file order. The one
+# query sequence exactly matches refseq_E30 in the classification
+# region (model1/group1/subgroup1 = EVB/E30, id1 1.0000) and is a closer
+# match to refseq_E30b (id 0.9167, same subgroup as model1) than to
+# refseq_E18 (id 0.5833, a different subgroup) or refseq_CVB5 (id
+# 0.5833, a different subgroup). Before the fix, a same-subgroup
+# reference could be reported as model2 (an operator precedence bug
+# let it become max2 before any different-subgroup candidate was
+# considered); after the fix, model2/group2/subgroup2 is refseq_E18
+# (the first different-subgroup reference found, correctly beating
+# refseq_CVB5's tied identity by file order), not refseq_E30b.
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn2nd $VADRSCRIPTSDIR/testfiles/toy-nn2nd-seqs.fa va-toy-nn2nd-tiebreak > va-toy-nn2nd-tiebreak.out
+desc: annotate-toy-nn2nd-tiebreak
+out: va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.sqc
+out: va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.scn
+rmdir: va-toy-nn2nd-tiebreak
+rmdir: va-toy-nn-shortregion

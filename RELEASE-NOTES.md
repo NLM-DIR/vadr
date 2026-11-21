@@ -333,6 +333,10 @@
       (github issue #127; PR #128)
     - fixes `--split --origfa`, which deleted the input file when the
       input ended up in a single chunk (github issue #132; PR #131)
+    - fixes nearest-neighbor (group/subgroup) classification's second-best
+      match: an operator precedence bug could let a reference of the same
+      subgroup as the best match become the reported second-best match,
+      which could suppress a legitimate `nnindfcl` alert (PR TBD)
     - with `--split`, a run in which a chunk fails now exits with an
       error within about two minutes, naming the failed chunk and quoting
       its error, and stops the other workers; previously the run could
