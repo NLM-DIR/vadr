@@ -1044,8 +1044,6 @@ sub vdr_FeatureInfoValidateAlternativeFeatureSet {
 # Subroutine: vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution
 # Incept:     EPN, Fri Oct 15 10:07:54 2021
 # 
-
-
 # Purpose:    Validate "alternative_ftr_set_subn" values are either "",
 #             "<s>.<d1>" or "<d2>" where <s> is a valid
 #             "alternative_ftr_set" for a set other than the set of
@@ -1053,12 +1051,15 @@ sub vdr_FeatureInfoValidateAlternativeFeatureSet {
 #             is the size of the set "<s>".  Alternatively, for
 #             backwards compatibility, "<d2>" can be a feature index
 #             <0..nftr-1> as long as it isn't self idx.
+#             Any other value, including one that contains whitespace
+#             (e.g. "attachment(cds). 1"), is invalid.
 #
 #             Should probably be called after
 #             vdr_FeatureInfoInitializeAlternativeFeatureSetSubstitution() 
 #
 # Arguments:
 #   $ftr_info_AHR:  REF to feature information, added to here
+#   $mdl_name:      name of the model these features are for, for error messages
 #   $FH_HR:         REF to hash of file handles, including "log" and "cmd"
 #
 # Returns:    void
@@ -1069,10 +1070,10 @@ sub vdr_FeatureInfoValidateAlternativeFeatureSet {
 #################################################################
 sub vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution {
   my $sub_name = "vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution";
-  my $nargs_expected = 2;
+  my $nargs_expected = 3;
   if(scalar(@_) != $nargs_expected) { die "ERROR $sub_name entered with wrong number of input args" }
   
-  my ($ftr_info_AHR, $FH_HR) = @_;
+  my ($ftr_info_AHR, $mdl_name, $FH_HR) = @_;
   
   my $nftr     = scalar(@{$ftr_info_AHR});
   my $fail_str = ""; # added to if any elements are out of range
@@ -1121,7 +1122,16 @@ sub vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution {
           $fail_str .= "ftr_idx: $ftr_idx, is its own substitute, this is not allowed\n";
         }
       }
-      # else valid feature index
+      else { 
+        # value matches neither valid form; before this check (GitHub issue #88)
+        # such values, e.g. ones with whitespace, were silently used as
+        # (nonexistent) feature indices and their feature always won its
+        # alternative_ftr_set (brief 26_0602-075)
+        my $ftr_desc = sprintf("model: %s, ftr_idx: %d (%s%s, coords: %s)", $mdl_name, $ftr_idx, $ftr_info_AHR->[$ftr_idx]{"type"}, 
+                               ((defined $ftr_info_AHR->[$ftr_idx]{"outname"}) ? " " . $ftr_info_AHR->[$ftr_idx]{"outname"} : ""), 
+                               $ftr_info_AHR->[$ftr_idx]{"coords"});
+        $fail_str .= "$ftr_desc, invalid value \"$subn_val\"; must be <set>.<n> where <set> is an alternative_ftr_set value and <n> is a positive integer (e.g. \"attachment(cds).1\"), with no whitespace\n";
+      }
     }
   }
 
