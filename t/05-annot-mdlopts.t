@@ -1,6 +1,6 @@
 use strict;
 use warnings FATAL => 'all';
-use Test::More tests => 23;
+use Test::More tests => 24;
 
 # make sure the VADRINSTALLDIR, VADRSCRIPTSDIR and VADRMODELDIR env variables are set
 my $env_ok = exists $ENV{"VADRINSTALLDIR"} ? 1 : 0;
@@ -115,6 +115,11 @@ push(@fail_A, "0");
 # -s and valid -m -i -x bad -n: fail
 push(@cmd_A,  "\$VADRSCRIPTSDIR/v-annotate.pl -s -f -m \$VADRSCRIPTSDIR/testfiles/models/NC_001959.cm -i \$VADRSCRIPTSDIR/testfiles/models/NC_001959.minfo -x \$VADRSCRIPTSDIR/testfiles/models -n \$VADRSCRIPTSDIR/testfiles/models/bogus.fa \$VADRSCRIPTSDIR/testfiles/noro.subseq.fa va-test > /dev/null 2>&1");
 push(@desc_A, "v-annotate.pl noro.subseq.fa -s -m -i -x bad -n");
+push(@fail_A, "1");
+
+# -s and valid -m -i -x, -n sequence length differs from model length: fail
+push(@cmd_A,  "\$VADRSCRIPTSDIR/v-annotate.pl -s -f -m \$VADRSCRIPTSDIR/testfiles/models/NC_001959.cm -i \$VADRSCRIPTSDIR/testfiles/models/NC_001959.minfo -x \$VADRSCRIPTSDIR/testfiles/models -n \$VADRSCRIPTSDIR/testfiles/models/NC_001959.badlen.fa \$VADRSCRIPTSDIR/testfiles/noro.subseq.fa va-test > /dev/null 2>&1");
+push(@desc_A, "v-annotate.pl noro.subseq.fa -s -m -i -x -n with wrong length");
 push(@fail_A, "1");
 
 # --pv_hmmer and valid -m -i -a: pass
