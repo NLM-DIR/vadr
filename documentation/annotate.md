@@ -845,6 +845,13 @@ results in significant acceleration.
 When `-s` option is used, an additional output file with suffix `.sda`
 is created, with format described [here](formats.md#sda).
 
+With `-s`, output alignments (e.g. from `--out_stk` or `--out_afa`)
+have the same `#=GC RF` annotation as alignments created by `cmalign`
+for the same model. This is the model's consensus sequence unless the
+CM was built with `cmbuild --hand` from an alignment with `#=GC RF`
+annotation, in which case it is that annotation. In VADR 1.7.3 and earlier,
+`-s` with alignment output could fail for such CMs (github issue #93).
+
 | .........option.........  | explanation |
 |---------------------|--------------------|
 | `-s`                | turn on the seed acceleration heuristic: use the max length ungapped region from blastn to seed the alignment |

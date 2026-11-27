@@ -338,6 +338,18 @@
       its error, and stops the other workers; previously the run could
       wait for many hours. `--split --wait <n>` without `-p`, which
       failed on every input, now works (PR #110).
+    - fixes `-s` with alignment output (`--out_stk`, `--out_afa`,
+      `--out_rpstk`, `--out_rpafa`, `--keep` or `--draw_r2dt`), which
+      could fail in `esl-alimerge` ("All alignments must have identical
+      #=GC RF annotation") when any sequence had an end aligned with
+      `cmalign`. This happened with CMs built with `cmbuild --hand` whose
+      RF annotation differs from the consensus sequence, and with some
+      CMs without basepairs, including 68 `flu` models and two `calici`
+      (norovirus) models. Annotation was not affected. With `-s`,
+      output alignments now always have the RF annotation `cmalign`
+      outputs for the model; for those `flu` and `calici` models, `-s`
+      alignments that were output before now differ only in the case
+      of some RF characters (github issue #93).
 
   * **`v-scan.pl`**
     - with `-m`, new output files combine all libraries and list every
