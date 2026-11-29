@@ -387,6 +387,13 @@
       point to `NLM-DIR/vadr`; documentation fixes, including the
       `misc_not_failure` option description and the nearest-neighbor
       classification alignment requirements
+    - the `--fstminntt` and `--fstminnti` help text and their
+      `annotate.md` descriptions now say what the code does: `<n>` is
+      the minimum length of a region in an unexpected frame that
+      triggers a frameshift alert (a region of length `<n>` is
+      reported). They previously described `<n>` as the maximum length
+      allowed without an alert, which was off by one. Behavior is
+      unchanged
 
 ---
 ### VADR 1.7.3 release (September 2026)
