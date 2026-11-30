@@ -1683,6 +1683,9 @@ my $blastn_db_sqfile = undef;
 my $r_blastn_db_sqfile = undef;
 my $r_subset_blastn_db_file = undef;
 if(($do_blastn_any) || ($do_replace_ns) || ($do_glsearch) || ($do_minimap2)) { 
+  # make sure each model's sequence in the blastn db has the model's length,
+  # seed (-s), replacement (-r), glsearch and minimap2 coordinates assume it does
+  check_blastn_db_model_lengths(\%execs_H, $blastn_db_file, \@mdl_info_AH, $out_root, \@to_remove_A, \%opt_HH, \%ofile_info_HH);
   $blastn_db_sqfile = Bio::Easel::SqFile->new({ fileLocation => $blastn_db_file });
   if(defined $r_blastn_db_file) {
     $r_blastn_db_sqfile = Bio::Easel::SqFile->new({ fileLocation => $r_blastn_db_file });
@@ -17148,6 +17151,66 @@ sub check_if_sequence_passes {
 
   return 1; # no alerts that cause failures, sequence passes
 
+}
+
+#################################################################
+# Subroutine: check_blastn_db_model_lengths()
+# Incept:     EPN, Fri Nov 27 2026 (w/Claude)
+# Purpose:    Check that each model's sequence in the blastn db fasta
+#             file has the same length as the model ("length" in the
+#             model info file). Seed (-s), replacement (-r), glsearch
+#             and minimap2 model coordinates are positions in that
+#             sequence, and are used as model positions, so they are
+#             wrong if the lengths differ. Models with no sequence in
+#             the file are not checked (e.g. with --mlist the file only
+#             has the listed models).
+#
+#             Uses esl-seqstat so no SSI index is created for the file.
+#
+# Arguments:
+#  $execs_HR:        REF to hash with paths to executables, including "esl-seqstat"
+#  $blastn_db_file:  the blastn db fasta file
+#  $mdl_info_AHR:    REF to array of hashes with model info
+#  $out_root:        root name for output file names
+#  $to_remove_AR:    REF to array of files to remove before exiting (unless --keep), ADDED TO HERE
+#  $opt_HHR:         REF to 2D hash of option values
+#  $ofile_info_HHR:  REF to 2D hash of output file information, ADDED TO HERE
+#
+# Returns:    void
+#
+# Dies:       if any model's sequence length differs from the model length
+#
+#################################################################
+sub check_blastn_db_model_lengths {
+  my $sub_name = "check_blastn_db_model_lengths";
+  my $nargs_exp = 7;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($execs_HR, $blastn_db_file, $mdl_info_AHR, $out_root, $to_remove_AR, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  my $seqstat_file = $out_root . ".blastn.db.seqstat";
+  utl_RunCommand($execs_HR->{"esl-seqstat"} . " --dna -a $blastn_db_file > $seqstat_file", opt_Get("-v", $opt_HHR), 0, $FH_HR);
+  ofile_AddClosedFileToOutputInfo($ofile_info_HHR, "blastn.db.seqstat", $seqstat_file, 0, opt_Get("--keep", $opt_HHR), "esl-seqstat -a output for blastn db fasta file");
+  if(! opt_Get("--keep", $opt_HHR)) { push(@{$to_remove_AR}, $seqstat_file); }
+
+  my @db_seq_name_A = ();
+  my %db_seq_len_H  = ();
+  sqf_EslSeqstatOptAParse($seqstat_file, \@db_seq_name_A, \%db_seq_len_H, $FH_HR);
+
+  my $err_msg = "";
+  foreach my $mdl_info_HR (@{$mdl_info_AHR}) {
+    my $mdl_name = $mdl_info_HR->{"name"};
+    if((defined $db_seq_len_H{$mdl_name}) && ($db_seq_len_H{$mdl_name} != $mdl_info_HR->{"length"})) {
+      $err_msg .= sprintf("  %s: sequence length %d, model length %d\n", $mdl_name, $db_seq_len_H{$mdl_name}, $mdl_info_HR->{"length"});
+    }
+  }
+  if($err_msg ne "") {
+    ofile_FAIL("ERROR, the sequence for each model in $blastn_db_file must have the same length as the model, but these do not:\n" . $err_msg, 1, $FH_HR);
+  }
+
+  return;
 }
 
 #################################################################
