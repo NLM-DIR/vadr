@@ -216,6 +216,7 @@ require "sqp_utils.pm";
 # 
 # Other subroutines related to running infernal programs
 # vdr_CmemitConsensus()
+# vdr_CmemitRF()
 # 
 # Subroutines related to merging output (--split):
 # vdr_MergeOutputConcatenateOnly()
@@ -7810,6 +7811,80 @@ sub vdr_CmemitConsensus {
   }
   
   return $ret_cseq;
+}
+
+#################################################################
+# Subroutine:  vdr_CmemitRF()
+# Incept:      EPN, Fri Nov 27 2026 (w/Claude)
+#
+# Purpose:    Return the consensus (nongap) #=GC RF annotation that
+#             cmalign will write for model $mdl_name fetched from
+#             $cm_file. For most CMs this is identical to the
+#             consensus sequence output by 'cmemit -c' (see
+#             vdr_CmemitConsensus()), but for a CM built with
+#             'cmbuild --hand' from an alignment with RF annotation
+#             ('RF yes' in the CM file header) it is the RF
+#             annotation from that input alignment, which can differ
+#             from the consensus sequence. We get it by emitting a
+#             single sequence alignment with 'cmemit -a' and removing
+#             gaps from its RF annotation; cmemit and cmalign use the
+#             same RF annotation in output alignments. --nohmmonly is
+#             required: without it, cmemit emits from the filter HMM
+#             for models with zero basepairs (e.g. those built with
+#             cmbuild --noss), and the RF annotation of an HMM
+#             emitted alignment is all 'x' characters.
+#
+#             -s (vadr_seed.pm) uses this to build the RF annotation
+#             for the parts of each sequence's alignment that do not
+#             come from cmalign, so that all alignments for a model
+#             have identical RF annotation and can be merged with
+#             esl-alimerge (GitHub issue #93).
+#
+# Arguments: 
+#  $execs_HR:        REF to a hash with "cmfetch" and "cmemit"
+#  $cm_file:         CM file to fetch from
+#  $mdl_name:        name of model to fetch from $cm_file
+#  $rf_stk_file:     name of output pfam-formatted alignment file to create
+#  $opt_HHR:         REF to options 2D hash
+#  $ofile_info_HHR:  REF to 2D hash of output file information
+#
+# Returns:    the RF annotation with gaps removed, as a string
+#
+# Dies:       If cmemit fails or we can't read an RF line from
+#             the output alignment file
+#
+################################################################# 
+sub vdr_CmemitRF {
+  my $sub_name = "vdr_CmemitRF";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($execs_HR, $cm_file, $mdl_name, $rf_stk_file, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  # --seed 181 makes the emitted sequence reproducible; only the RF line is used
+  my $cmd = $execs_HR->{"cmfetch"} . " $cm_file $mdl_name | " . $execs_HR->{"cmemit"} . " --nohmmonly -a -N 1 --seed 181 --outformat pfam - > $rf_stk_file";
+  utl_RunCommand($cmd, opt_Get("-v", $opt_HHR), opt_Get("--keep", $opt_HHR), $FH_HR);
+
+  # pfam format has the full RF annotation on a single line
+  my @file_lines_A = ();
+  utl_FileLinesToArray($rf_stk_file, 1, \@file_lines_A, $FH_HR);
+  my $ret_rf = undef;
+  foreach my $line (@file_lines_A) { 
+    if($line =~ /^\#=GC\s+RF\s+(\S+)/) { 
+      if(defined $ret_rf) { 
+        ofile_FAIL("ERROR in $sub_name, read more than one RF line from $rf_stk_file", 1, $FH_HR); 
+      }
+      $ret_rf = $1;
+    }
+  }
+  if(! defined $ret_rf) { 
+    ofile_FAIL("ERROR in $sub_name, did not read RF line from $rf_stk_file", 1, $FH_HR); 
+  }
+  $ret_rf =~ s/[\.\-\_\~]//g; # remove gaps, including missing data '~'
+
+  return $ret_rf;
 }
 
 #################################################################

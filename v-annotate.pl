@@ -2111,7 +2111,7 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
                                                 \@unjoinbl_seq_name_A, $out_root, \%opt_HH, \%ofile_info_HH);
       }
       push(@to_remove_A, (@{$stk_file_HA{$mdl_name}}));
-      if(defined $ofile_info_HH{"fullpath"}{($mdl_name . ".cseq.fa")}) { push(@to_remove_A, $ofile_info_HH{"fullpath"}{($mdl_name . ".cseq.fa")}); }
+      if(defined $ofile_info_HH{"fullpath"}{($mdl_name . ".rf.stk")}) { push(@to_remove_A, $ofile_info_HH{"fullpath"}{($mdl_name . ".rf.stk")}); }
       ofile_OutputProgressComplete($start_secs, undef, $FH_HR->{"log"}, *STDOUT);
       @{$stk_file_HA{$mdl_name}} = @joined_stk_file_A;
 
