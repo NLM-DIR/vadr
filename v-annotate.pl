@@ -20131,10 +20131,11 @@ sub classify_based_on_alignment {
         my $nnregion_len = vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR);
         my $fract_used = $nnregion_nres / $nnregion_len;
         if($fract_used < $nn_partclass_thr) {
-          my $errmsg = sprintf("%d of %d positions in region %s are nucleotides (%.3f<%.3f)",
+          my $errmsg = sprintf("%d of %d positions in region %s are nucleotides (%.3f<%.3f); sequence spans %s",
             $nnregion_nres, $nnregion_len, 
             $cls_output_HHR->{$seqname}{"nnregion_mdl"}, 
-            $fract_used, $nn_partclass_thr);
+            $fract_used, $nn_partclass_thr,
+            $cls_output_HHR->{$seqname}{"nnregion_seq"});
           alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnptrgcl", $seqname, $errmsg, $FH_HR);
         }
       }

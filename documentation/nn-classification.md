@@ -433,7 +433,7 @@ fract id1: 0.85, fract id2: 0.83, fid diff: 0.02, threshold: 0.05
 **Scenario 4: Few nucleotides in the classification region**
 ```
 nnregion_seqspan mdl_coords: 61..140:+, nnregion mdl_coords: 61..140:+, nnregion covrg: 1.0000
-alert detail: 25 of 80 positions in region 61..140:+ are nucleotides (0.312<0.500)
+alert detail: 25 of 80 positions in region 61..140:+ are nucleotides (0.312<0.500); sequence spans 61..140:+
 ```
 → `nnptrgcl` alert: the sequence has a nucleotide (not a gap or N) at fewer than half of the classification region's positions, so the classification rests on a small part of the region. This happens when the sequence does not span the whole region, or (as here) spans it but is mostly Ns or deletions in it. The fractional identity is computed only over positions with nucleotides, so it can be high even though it is based on few positions. If fewer than `--nn_regionlen` (default 40) positions have nucleotides, the region is not used at all (Scenario 5).
 

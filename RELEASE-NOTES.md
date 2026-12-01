@@ -311,8 +311,9 @@
       spans the region but is mostly Ns or deletions in it, so a
       classification based on few nucleotides is still flagged now that
       Ns no longer lower the identity (see the bug fix below). Its long
-      description and detail text changed (e.g. `25 of 80 positions in
-      region 61..140:+ are nucleotides (0.312<0.500)`), and the
+      description and detail text changed (e.g. `363 of 927 positions
+      in region 2389..3315:+ are nucleotides (0.392<0.500); sequence
+      spans 2515..2877:+`), and the
       `--nn_partclass` help now calls it a coverage threshold. For a
       sequence with no Ns or deletions in the region, the alert is
       unchanged. Only this non-fatal alert can change; PASS/FAIL,
