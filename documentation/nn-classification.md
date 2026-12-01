@@ -439,8 +439,8 @@ alert detail: 25 of 80 positions in region 61..140:+ are nucleotides (0.312<0.50
 
 **Scenario 5: Classification region not used**
 ```
-nnregion covrg: 0.02 (< 40nt minimum)
-nnregion mdl_coords: 1..33:+ (full sequence used instead of 10..25)
+nnregion_seqspan mdl_coords: 1..32:+, nnregion mdl_coords: 1..32:+ (full sequence used instead of 7..18, which has fewer than the minimum number of nucleotides)
+alert detail: region used 1..32:+ != 7..18:+
 ```
 → `nnalrgcl` alert: used alternative region for classification
 
@@ -505,7 +505,7 @@ Sets minimum subsequence length for region-based classification to 60nt. By defa
 4. **Check classification confidence**: Always review sequences with:
    - Low `fract id1` values (< 0.75)
    - Small `fid diff` values (< 0.05)
-   - Low `nnregion covrg` values (< 0.50)
+   - `nnptrgcl` alerts (a nucleotide at fewer than half of the classification region's positions) and `nnalrgcl` alerts (classification region not used)
 
 5. **Validate with full-length sequences**: Test your classification system with complete genomes before applying to partial sequences
 

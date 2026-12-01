@@ -927,7 +927,7 @@ If the model Stockholm format alignment file (e.g. `evB.stk`) includes special a
 |  15 | `fid diff`            | `fract id1 - fract id2` |
 |  16 | `nnregion_seqspan mdl_coords`  | the model reference position span that includes nucleotides for this sequence within the `nnregion mdl_coords` region of model reference (RF) positions |
 |  17 | `nnregion mdl_coords`  | the model reference position span used for the determination of the nearest-neighbor model sequences, this will be the full model (`1..<mdl_len>:+`) unless a different span was defined in the model Stockholm alignment file in with `#=GF VADR-classification-rf-start-pos <startpos>` and `#=GF VADR-classification-rf-stop-pos  <stoppos>` annotation|
-|  18 | `nnregion covrg`      | `nnregion_seqspan mdl_coords` divided by `nnregion mdl_coords` |
+|  18 | `nnregion covrg`      | `nnregion_seqspan mdl_coords` divided by `nnregion mdl_coords`; gaps and Ns inside the span count as covered (the `nnptrgcl` alert instead uses the fraction of `nnregion mdl_coords` positions at which the sequence has a nucleotide) |
 |  19 | `seq alerts`          | per-sequence alerts that pertain to this sequence, listed in format `SHORT_DESCRIPTION(alertcode)`, separated by commas if more than one, `-` if none |
 
 
