@@ -284,7 +284,7 @@ opt_Add("--lowsc",      "real",      0.3,       $g,   undef,   undef,           
 opt_Add("--indefclass", "real",      0.03,      $g,   undef,   undef,            "indfclas/INDEFINITE_CLASSIFICATION bits per nucleotide diff threshold is <x>",    "indfcls/INDEFINITE_CLASSIFICATION bits per nucleotide diff threshold is <x>",     \%opt_HH, \@opt_order_A);
 opt_Add("--nn_indefclass","real",    0.05,      $g,   undef,   undef,            "nnindfcl/INDEFINITE_CLASSIFICATION_NN fractional identity threshold is <x>",      "nnindfcl/INDEFINITE_CLASSIFICATION_NN fractional identity threshold is <x>",      \%opt_HH, \@opt_order_A);
 opt_Add("--nn_lowidclass","real",    0.75,      $g,   undef,   undef,            "nnloidcl/LOW_ID_CLASSIFICATION_NN fractional identity threshold is <x>",          "loidcl/LOW_ID_CLASSIFICATION_NN fractional identity threshold is <x>",            \%opt_HH, \@opt_order_A);
-opt_Add("--nn_partclass","real",     0.5,       $g,   undef,   undef,            "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional identity threshold is <x>",  "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional identity threshold is <x>",  \%opt_HH, \@opt_order_A);
+opt_Add("--nn_partclass","real",     0.5,       $g,   undef,   undef,            "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional coverage threshold is <x>",  "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional coverage threshold is <x>",  \%opt_HH, \@opt_order_A);
 opt_Add("--incspec",    "real",      0.2,       $g,   undef,   undef,            "inc{group,subgrp}/INCORRECT_{GROUP,SUBGROUP}' bits/nt threshold is <x>",          "inc{group,subgrp}/INCORRECT_{GROUP,SUBGROUP} bits/nt threshold is <x>",           \%opt_HH, \@opt_order_A);
 opt_Add("--lowcov",     "real",      0.9,       $g,   undef,   undef,            "lowcovrg/LOW_COVERAGE fractional coverage threshold is <x>",                      "lowcovrg/LOW_COVERAGE fractional coverage threshold is <x>",                      \%opt_HH, \@opt_order_A);
 opt_Add("--dupregolp",  "integer",   20,        $g,   undef,   undef,            "dupregin/DUPLICATE_REGIONS minimum model overlap is <n>",                         "dupregin/DUPLICATE_REGIONS minimum model overlap is <n>",                         \%opt_HH, \@opt_order_A);
@@ -19420,6 +19420,7 @@ sub classify_based_on_alignment {
       $apos_stop  = ($seq_rf_stop  < $rf_stop_pos)  ? $seq_rf_stop  : $rf_stop_pos;
     }
     my $possibly_subseq_sqstring = substr($seq_sqstring, ($apos_start - 1), ($apos_stop - $apos_start + 1));
+    my $nnregion_nres = undef; # number of observed residues in the specified region, used for nnptrgcl below
     if($using_defined_nn_region) { 
       # if the region has less than $min_nnregion_length observed residues, 
       # revert to full sequence (seq_rf_start..seq_rf_stop includes all nongap
@@ -19429,6 +19430,7 @@ sub classify_based_on_alignment {
       # (Before brief 26_0602-062 this check counted alignment columns, and
       # with -r a second check counted residues as here, brief 26_0602-060.)
       my $nres = ($possibly_subseq_sqstring =~ tr/A-MO-Z//);
+      $nnregion_nres = $nres;
       if($nres < $min_nnregion_length) { 
         $apos_start = $seq_rf_start;
         $apos_stop  = $seq_rf_stop;
@@ -20099,11 +20101,17 @@ sub classify_based_on_alignment {
         alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnalrgcl", $seqname, $errmsg, $FH_HR);
       }
       else {
-        my $fract_used = (vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_seq"}, $FH_HR) / 
-                          vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR));
+        # fraction of the specified region's positions at which the sequence
+        # has an observed residue (not a gap, not an N, and with -r not a
+        # replaced N), the same definition used above to decide whether to
+        # use the region. Before brief 26_1117-008 this was the fraction of
+        # the region spanned by the sequence, so a sequence that spanned the
+        # region but was mostly N or gap in it was not flagged.
+        my $nnregion_len = vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR);
+        my $fract_used = $nnregion_nres / $nnregion_len;
         if($fract_used < $nn_partclass_thr) {
-          my $errmsg = sprintf("%s overlaps %s only %.3f<%.3f",
-            $cls_output_HHR->{$seqname}{"nnregion_seq"}, 
+          my $errmsg = sprintf("%d of %d positions in region %s are nucleotides (%.3f<%.3f)",
+            $nnregion_nres, $nnregion_len, 
             $cls_output_HHR->{$seqname}{"nnregion_mdl"}, 
             $fract_used, $nn_partclass_thr);
           alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnptrgcl", $seqname, $errmsg, $FH_HR);

@@ -1,0 +1,7 @@
+#seq  seq                           seq                               sub                   seq    mdl         num                     sub   score  diff/  seq   
+#idx  name                          len  p/f   ant  model1      grp1  grp1  score  sc/nt    cov    cov  bias  hits  str  model2  grp2  grp2   diff     nt  alerts
+#---  ----------------------------  ---  ----  ---  ----------  ----  ----  -----  -----  -----  -----  ----  ----  ---  ------  ----  ----  -----  -----  ------
+1     seq1_A_region_mostly_N        200  PASS  yes  toy-nnmask  TOY   A     133.4  0.667  1.000  1.000     0     1    +  -       TOY   B         -      -  PARTIAL_REGION_CLASSIFICATION_NN(nnptrgcl)
+2     seq2_A_region_mostly_deleted  145  PASS  yes  toy-nnmask  TOY   A     133.2  0.919  1.000  0.725     0     2    +  -       TOY   B         -      -  PARTIAL_REGION_CLASSIFICATION_NN(nnptrgcl)
+3     seq3_A_region_partly_N        200  PASS  yes  toy-nnmask  TOY   A     162.4  0.812  1.000  1.000     0     1    +  -       TOY   B         -      -  -     
+4     seq4_A_no_Ns                  200  PASS  yes  toy-nnmask  TOY   A     201.8  1.009  1.000  1.000     0     1    +  -       TOY   B         -      -  -     

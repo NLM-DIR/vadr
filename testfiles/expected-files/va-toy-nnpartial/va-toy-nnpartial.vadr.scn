@@ -1,0 +1,7 @@
+#seq  seq                           seq                               sub    fract               sub    fract            fid  nnregion_seqspan    nnregion  nnregion  seq   
+#idx  name                          len  p/f   ant  model       grp1  grp1     id1  seq1   grp2  grp2     id2  seq2     diff        mdl_coords  mdl_coords     covrg  alerts
+#---  ----------------------------  ---  ----  ---  ----------  ----  ----  ------  -----  ----  ----  ------  -----  ------  ----------------  ----------  --------  ------
+1     seq1_A_region_mostly_N        200  PASS  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     0.8800  ref_B  0.1200         61..140:+   61..140:+    1.0000  PARTIAL_REGION_CLASSIFICATION_NN(nnptrgcl)
+2     seq2_A_region_mostly_deleted  145  PASS  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     0.8800  ref_B  0.1200         61..140:+   61..140:+    1.0000  PARTIAL_REGION_CLASSIFICATION_NN(nnptrgcl)
+3     seq3_A_region_partly_N        200  PASS  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     0.8200  ref_B  0.1800         61..140:+   61..140:+    1.0000  -     
+4     seq4_A_no_Ns                  200  PASS  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     0.8000  ref_B  0.2000         61..140:+   61..140:+    1.0000  -     

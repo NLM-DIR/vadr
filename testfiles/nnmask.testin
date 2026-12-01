@@ -56,3 +56,29 @@ out: va-toy-nnfallback/va-toy-nnfallback.vadr.scn
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnfallback/va-toy-nnfallback.vadr.sqc
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnfallback/va-toy-nnfallback.vadr.scn
 rmdir: va-toy-nnfallback
+# Tests that the nnptrgcl (PARTIAL_REGION_CLASSIFICATION_NN) coverage
+# is the fraction of the classification region's positions at which
+# the sequence has a nucleotide (not a gap, not an N), not the
+# fraction of the region the sequence spans. --nn_regionlen 20 lets a
+# region with 20 to 39 observed nucleotides (of 80) be used for
+# classification (instead of the full sequence), as happens in real
+# models with longer regions. All four test sequences are identical
+# to the subgroup A sequence apart from Ns or a deletion, and all
+# span the full region:
+#  seq1: Ns at 61..115, 25 of 80 positions are nucleotides (0.312),
+#        nnptrgcl (before brief 26_1117-008: spans region, no alert)
+#  seq2: 61..115 deleted, 25 of 80 positions are nucleotides (0.312),
+#        nnptrgcl (before brief 26_1117-008: spans region, no alert)
+#  seq3: Ns at 61..90, 50 of 80 positions are nucleotides (0.625),
+#        no alert
+#  seq4: no Ns, no alert
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --nn_regionlen 20 --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nnmask $VADRSCRIPTSDIR/testfiles/toy-nnpartial-seqs.fa va-toy-nnpartial > va-toy-nnpartial.out
+desc: annotate-toy-nnpartial
+out: va-toy-nnpartial/va-toy-nnpartial.vadr.sqc
+out: va-toy-nnpartial/va-toy-nnpartial.vadr.scn
+out: va-toy-nnpartial/va-toy-nnpartial.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnpartial/va-toy-nnpartial.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnpartial/va-toy-nnpartial.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnpartial/va-toy-nnpartial.vadr.alt
+rmdir: va-toy-nnpartial
