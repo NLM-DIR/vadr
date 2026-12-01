@@ -1374,6 +1374,13 @@ sub join_alignments_and_add_unjoinbl_alerts {
       $mdl_consensus_sqstring = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($mdl_name);
     }
   }
+  if($do_glsearch) { 
+    # glsearch outputs the model sequence in uppercase, so uppercase
+    # the model sequence from the blastn db fasta file (which may be
+    # the CM consensus, in mixed case) so that the RF annotation of
+    # the seed and the glsearch-aligned regions agree (brief 26_1117-010)
+    $mdl_consensus_sqstring =~ tr/a-z/A-Z/;
+  }
   # printf("mdl_consensus_sqstring len: " . length($mdl_consensus_sqstring) . "\n");
 
   my $ninstk = scalar(@{$in_stk_file_AR});
