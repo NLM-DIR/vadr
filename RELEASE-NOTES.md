@@ -26,6 +26,15 @@
       positions for the same insertion or deletion. Positive strand
       behavior is unchanged. A model with such exceptions on a negative
       strand CDS may need its values checked (PR #109).
+    - for models built with this version of `v-build.pl`, the
+      `.vadr.fa` file (the sequence that goes into a library's
+      `<key>.fa` file) is the CM consensus sequence as output by
+      `cmemit -c`, in RNA with uppercase and lowercase letters, not the
+      GenBank sequence. The GenBank sequence, exactly as fetched, is now
+      in the new `.vadr.ref.fa` file, which no VADR program reads.
+      Scripts that expect `<key>.fa` to hold the reference sequence in
+      uppercase DNA may need updating. Libraries built with earlier
+      versions are unaffected until rebuilt (see `v-build.pl` below).
     - several output files change format (see below); scripts that
       parse them may need updating, in particular for the new `.alc`
       columns, the new `annotated_frame:N;` field in frameshift alert
@@ -392,6 +401,31 @@
       [`scan.md`](documentation/scan.md#clsfb) (PR #129).
     - `v-scan.pl -m --cpu <n>` on a small input no longer fails on the
       second library (github issue #132; PR #131)
+
+  * **`v-build.pl`**
+    - the BLAST nucleotide database fasta file `.vadr.fa` now holds the
+      CM consensus sequence as output by `cmemit -c` (RNA, uppercase
+      and lowercase), named after the model, so that a model's `.fa`
+      sequence, CM consensus and classification alignment `#=GC RF`
+      annotation can all agree exactly. It differs from the reference
+      sequence in case, `U` for `T`, positions that are ambiguous
+      nucleotides in the reference and, for models built with a
+      structure (`--stk`), positions in non-canonical base pairs. The
+      file and its BLAST database are now created after `cmbuild`.
+      Previously the file held the reference sequence in uppercase DNA.
+      With `--skipbuild` (no CM) it still does.
+    - new output file `.vadr.ref.fa`: the reference sequence exactly as
+      fetched (or as given with `--infa`), as a record of what the model
+      was built from. No VADR program reads it. Previously the fetched
+      file was overwritten.
+    - `v-annotate.pl` changes for such `<key>.fa` files, with no effect
+      on existing libraries: with `-r`, `U` in the model sequence is
+      treated as `T` when replacing Ns and when counting matching
+      nucleotides; with `-s --glsearch`, output alignments
+      (`--out_stk`, `--keep`, etc.) no longer fail with "All alignments
+      must have identical #=GC RF annotation".
+    - the `--skipbuild` help no longer says that the BLAST nucleotide
+      database is not created (it always was)
 
   * **other scripts and documentation**
     - `vadr-install.sh` now installs `flavi` model library version
