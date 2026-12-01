@@ -317,7 +317,10 @@
       `--nn_partclass` help now calls it a coverage threshold. For a
       sequence with no Ns or deletions in the region, the alert is
       unchanged. Only this non-fatal alert can change; PASS/FAIL,
-      group/subgroup values and feature tables are unchanged (PR TBD).
+      group/subgroup values and feature tables are unchanged. The
+      `nnalrgcl` (ALT_REGION_CLASSIFICATION_NN) long description now
+      also says "(not gaps or Ns)", matching how it has been computed
+      since PR #136 (PR TBD).
     - for a model that uses nearest-neighbor classification
       (`:FILE:` group and subgroup values in the `.minfo` file),
       sequences that are not classified by nearest neighbor (e.g.
