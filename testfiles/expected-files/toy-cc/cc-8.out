@@ -1,0 +1,16 @@
+# CM file:                 toy-cc.cm
+# model info file:         toy-cc-nogs.minfo
+# fasta file:              toy-cc.fa
+# number of models:        1
+# case/T-U differences:    warnings
+#
+# model toy-cc
+  CM consensus (cmemit -c)                32 positions
+  toy-cc.fa sequence toy-cc               32 positions, identical
+  toy-cc-nogs.stk RF                      32 positions, identical
+  WARNING: 3 of 3 sequences in toy-cc-nogs.stk have no #=GS GP annotation, so they have no group (e.g. refseq_E30)
+  WARNING: 3 of 3 sequences in toy-cc-nogs.stk have no #=GS SG annotation, so they have no subgroup (e.g. refseq_E30)
+  NOTE: toy-cc-nogs.stk has no #=GF VADR-classification-rf-{start,stop}-pos lines, classification uses all positions
+#
+CONSISTENT: all 1 model(s) identical
+exit status: 0

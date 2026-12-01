@@ -1,0 +1,14 @@
+# CM file:                 toy-cc.cm
+# model info file:         toy-cc-case.minfo
+# fasta file:              toy-cc.fa
+# number of models:        1
+# case/T-U differences:    errors (--strict)
+#
+# model toy-cc
+  CM consensus (cmemit -c)                32 positions
+  toy-cc.fa sequence toy-cc               32 positions, identical
+  toy-cc-case.stk RF                      32 positions, differs at 10: 0 letter, 0 x, 0 case-only, 10 T/U
+    T/U:       11:T>u 12:T>u 13:T>u 14:T>u 15:T>u 16:T>U 17:T>U 18:T>U 19:T>U 20:T>U
+#
+INCONSISTENT: 1 of 1 model(s) have differences
+exit status: 1

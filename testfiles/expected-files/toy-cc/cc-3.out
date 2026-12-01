@@ -1,0 +1,28 @@
+# CM file:                 toy-cc.cm
+# model info file:         toy-cc-letter.minfo
+# fasta file:              toy-cc-letter.fa
+# number of models:        1
+# case/T-U differences:    warnings
+#
+# model toy-cc
+  CM consensus (cmemit -c)                32 positions
+  toy-cc-letter.fa sequence toy-cc        32 positions, differs at 1: 1 letter, 0 x, 0 case-only, 0 T/U
+    letter:    30:a>G
+  toy-cc-letter.stk RF                    32 positions, differs at 3: 1 letter, 1 x, 1 case-only, 0 T/U
+    letter:    3:c>A
+    x:         20:x>U
+    case-only: 12:U>u
+#
+INCONSISTENT: 1 of 1 model(s) have letter or x differences
+#
+# --fix: wrote cc-3.fix/toy-cc-letter.fa (corrected sequence(s): toy-cc)
+# --fix: wrote cc-3.fix/toy-cc-letter.stk (corrected RF for model toy-cc)
+# --fix: input files were not changed. To use the corrected files:
+#   - check them, then copy them into the model directory
+#   - if the CM was built from a corrected alignment, rebuild it from the corrected
+#     alignment with the same cmbuild options (the CM's annotation lines record the
+#     old RF letters; its parameters do not change), then cmpress the new CM
+#   - regenerate the blastn database and index of the fasta file:
+#       makeblastdb -in toy-cc-letter.fa -dbtype nucl
+#       esl-sfetch --index toy-cc-letter.fa
+exit status: 1
