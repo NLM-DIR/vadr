@@ -82,3 +82,40 @@ exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnpartial/va-toy-nnpartial
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnpartial/va-toy-nnpartial.vadr.scn
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnpartial/va-toy-nnpartial.vadr.alt
 rmdir: va-toy-nnpartial
+# Tests --nn_altnosub: do not report the subgroup when a sequence is
+# classified on an alternative region (nnalrgcl) and the top two
+# nearest neighbors are nearly tied (nnindfcl) (brief 26_1117-008).
+# All three test sequences are identical to the subgroup A sequence
+# apart from Ns or substitutions:
+#  seq1: Ns over the entire region 61..140, so the full sequence is
+#        used (nnalrgcl), and A and B tie (nnindfcl): with
+#        --nn_altnosub, subgroup '-' and "subgroup not reported" added
+#        to the nnalrgcl detail
+#  seq2: Ns at 100..140, 39 observed residues in the region, so the
+#        full sequence is used (nnalrgcl), but A is a clear winner
+#        (0.063 >= 0.05, no nnindfcl): subgroup A reported
+#  seq3: classified on the region, which has B's nucleotide at half of
+#        the positions at which A and B differ: A and B tie (nnindfcl),
+#        but the region was used, so subgroup A reported
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --nn_altnosub --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nnmask $VADRSCRIPTSDIR/testfiles/toy-nnaltnosub-seqs.fa va-toy-nnaltnosub > va-toy-nnaltnosub.out
+desc: annotate-toy-nnaltnosub
+out: va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.sqc
+out: va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.scn
+out: va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.alt
+out: va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.mdl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnaltnosub/va-toy-nnaltnosub.vadr.mdl
+rmdir: va-toy-nnaltnosub
+#
+# Same sequences without --nn_altnosub: subgroup A reported for all three
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nnmask $VADRSCRIPTSDIR/testfiles/toy-nnaltnosub-seqs.fa va-toy-nnaltnosub-off > va-toy-nnaltnosub-off.out
+desc: annotate-toy-nnaltnosub-off
+out: va-toy-nnaltnosub-off/va-toy-nnaltnosub-off.vadr.sqc
+out: va-toy-nnaltnosub-off/va-toy-nnaltnosub-off.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnaltnosub-off/va-toy-nnaltnosub-off.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nnaltnosub-off/va-toy-nnaltnosub-off.vadr.scn
+rmdir: va-toy-nnaltnosub-off

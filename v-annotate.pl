@@ -475,6 +475,7 @@ opt_Add("--forcedcrins",  "boolean", 0,             $g,"--cmindi",  undef,    "f
 opt_Add("--xnoid",        "boolean", 0,             $g,    undef,"--pv_hmmer,--pv_skip", "ignore blastx hits that are full length and 100% identical",  "ignore blastx hits that are full length and 100% identical", \%opt_HH, \@opt_order_A);
 opt_Add("--intlen",       "integer", 40,            $g,    undef,"--ignore_canonss", "set min length of intron to check for splice sites to <n>",       "set min length of intron to check for splice sites to <n>", \%opt_HH, \@opt_order_A);
 opt_Add("--nn_regionlen", "integer", 40,            $g,    undef,"--ignore_nnclass,--ignore_nnregion", "set min subsequence length for NN-based classification to <n>",   "set min subsequence length for NN-based classification to <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--nn_altnosub",  "boolean", 0,             $g,    undef,"--ignore_nnclass,--ignore_nnregion", "do not report NN subgroup for alternative region calls with nnalrgcl and nnindfcl", "do not report NN subgroup if classified on alternative region (nnalrgcl) and top two nearly tied (nnindfcl)", \%opt_HH, \@opt_order_A);
 
 # This section needs to be kept in sync (manually) with the opt_Add() section above
 my %GetOptions_H = ();
@@ -696,7 +697,8 @@ my $options_okay =
                 'forcedcrins'   => \$GetOptions_H{"--forcedcrins"},
                 'xnoid'         => \$GetOptions_H{"--xnoid"},
                 'intlen=s'      => \$GetOptions_H{"--intlen"},
-                'nn_regionlen=s'=> \$GetOptions_H{"--nn_regionlen"});
+                'nn_regionlen=s'=> \$GetOptions_H{"--nn_regionlen"},
+                'nn_altnosub'   => \$GetOptions_H{"--nn_altnosub"});
 
 my $total_seconds = -1 * ofile_SecondsSinceEpoch(); # by multiplying by -1, we can just add another secondsSinceEpoch call at end to get total time
 my $execname_opt  = $GetOptions_H{"--execname"};
@@ -19228,6 +19230,7 @@ sub classify_based_on_alignment {
   my $nn_indefclass_thr = opt_Get("--nn_indefclass", $opt_HHR) - $small_value;
   my $nn_lowidclass_thr = opt_Get("--nn_lowidclass", $opt_HHR) - $small_value;
   my $nn_partclass_thr  = opt_Get("--nn_partclass",  $opt_HHR) - $small_value;
+  my $do_nn_altnosub    = opt_Get("--nn_altnosub",   $opt_HHR);
   # related to recombination detection
   my $rc_thresh = opt_Get("--rc_thresh", $opt_HHR) - $small_value; # minimum per-base bit score difference to report recombination
   my $rc_minlen = opt_Get("--rc_minlen", $opt_HHR);  # minimum number of non-gap positions in each segment
@@ -20077,10 +20080,12 @@ sub classify_based_on_alignment {
     $cls_output_HHR->{$seqname}{"nnregion_seq"} = vdr_CoordsSegmentCreate( $apos_start, $apos_stop, "+", $FH_HR );
 
     # report any alerts that depend on an actual NN call having been made
+    my $nnindfcl_reported = 0; # set to 1 if nnindfcl is reported, used for --nn_altnosub below
     if (! $no_nn_call) {
       if(defined $cls_output_HHR->{$seqname}{"model2_pid"}) { 
         my $id_diff = abs($cls_output_HHR->{$seqname}{"model1_pid"} - $cls_output_HHR->{$seqname}{"model2_pid"});
         if($id_diff < $nn_indefclass_thr) { 
+          $nnindfcl_reported = 1;
           my $errmsg = sprintf("(%.3f-%.3f)=%.3f<%.3f", 
             $cls_output_HHR->{$seqname}{"model1_pid"}, 
             $cls_output_HHR->{$seqname}{"model2_pid"},
@@ -20098,6 +20103,22 @@ sub classify_based_on_alignment {
     if ($specified_defined_nn_region) {
       if (! $using_defined_nn_region) {
         my $errmsg = sprintf("region used %s != %s", $cls_output_HHR->{$seqname}{"nnregion_seq"}, $specified_defined_nn_region_coords);
+        # with --nn_altnosub, if the alternative region call is also a
+        # near-tie (nnindfcl), do not report the subgroup: in such calls the
+        # top subgroup is often wrong (brief 26_1117-008). The group is still
+        # reported.
+        if(($do_nn_altnosub) && ($nnindfcl_reported) && (! $no_nn_call) && 
+           ($cls_output_HHR->{$seqname}{"subgroup1"} ne "-")) { 
+          my $grp1 = $cls_output_HHR->{$seqname}{"group1"};
+          my $old_key = ":GROUP:" . $grp1 . ":SUBGROUP:" . $cls_output_HHR->{$seqname}{"subgroup1"};
+          my $new_key = ":GROUP:" . $grp1 . ":SUBGROUP:-";
+          $mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key}--;
+          if($mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key} == 0) { delete $mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key}; }
+          if(! defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key}) { $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key} = 0; }
+          $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key}++;
+          $cls_output_HHR->{$seqname}{"subgroup1"} = "-";
+          $errmsg .= "; subgroup not reported";
+        }
         alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnalrgcl", $seqname, $errmsg, $FH_HR);
       }
       else {
