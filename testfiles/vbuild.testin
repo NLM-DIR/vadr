@@ -1,0 +1,56 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after
+# command is run and all output files have been checked.
+#
+# v-build.pl tests, run without network access (--infa, --gb --ingb).
+# CY006034.vbuild.{fa,gb}: GenBank CY006034.1 as fetched (influenza A segment 4,
+# 1763 nt, one N at position 1675).
+# For each build: <out>.vadr.fa must be the CM consensus as output by cmemit -c
+# (RNA, mixed case, renamed to the model name), checked against a reviewed
+# expected file, and cmemit -c run on the built CM must give the same
+# sequence; <out>.vadr.ref.fa must be the input fasta file, byte for byte.
+#
+# (1) no structure: zero basepair CM, cmemit names the consensus <name>-hmmconsensus
+command: perl $VADRSCRIPTSDIR/v-build.pl -f --infa $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.fa --gb --ingb $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.gb CY006034 vb-CY006034 > vb-CY006034.out
+desc: build-CY006034
+out: vb-CY006034/vb-CY006034.vadr.fa
+out: vb-CY006034/vb-CY006034.vadr.ref.fa
+out: vb-CY006034/vb-CY006034.vadr.minfo
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vb-CY006034/vb-CY006034.vadr.fa
+exp: @VADRSCRIPTSDIR@/testfiles/CY006034.vbuild.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vb-CY006034/vb-CY006034.vadr.minfo
+command: $VADRINFERNALDIR/cmemit -c vb-CY006034/vb-CY006034.vadr.cm | sed 's/^>CY006034-hmmconsensus$/>CY006034/' > vb-CY006034/vb-CY006034.cmemit.fa
+desc: build-CY006034-cmemit
+out: vb-CY006034/vb-CY006034.cmemit.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vb-CY006034/vb-CY006034.vadr.fa
+rmdir: vb-CY006034
+#
+# (2) --stk with a 3 basepair helix (104-106:265-267) including an A:C
+# non-canonical pair (105:266); cmemit names the consensus
+# <name>-cmconsensus, and the consensus has g at 105 (a g:c pair), not
+# the reference A.
+command: perl $VADRSCRIPTSDIR/v-build.pl -f --stk $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.stk --infa $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.fa --gb --ingb $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.gb CY006034 vb-CY006034-ss > vb-CY006034-ss.out
+desc: build-CY006034-ss
+out: vb-CY006034-ss/vb-CY006034-ss.vadr.fa
+out: vb-CY006034-ss/vb-CY006034-ss.vadr.ref.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vb-CY006034-ss/vb-CY006034-ss.vadr.fa
+exp: @VADRSCRIPTSDIR@/testfiles/CY006034.vbuild.fa
+command: $VADRINFERNALDIR/cmemit -c vb-CY006034-ss/vb-CY006034-ss.vadr.cm | sed 's/^>CY006034-cmconsensus$/>CY006034/' > vb-CY006034-ss/vb-CY006034-ss.cmemit.fa
+desc: build-CY006034-ss-cmemit
+out: vb-CY006034-ss/vb-CY006034-ss.cmemit.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vb-CY006034-ss/vb-CY006034-ss.vadr.fa
+rmdir: vb-CY006034-ss
+#
+# (3) --skipbuild: no CM, so .fa is the reference sequence in uppercase DNA
+command: perl $VADRSCRIPTSDIR/v-build.pl -f --skipbuild --infa $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.fa --gb --ingb $VADRSCRIPTSDIR/testfiles/CY006034.vbuild.gb CY006034 vb-CY006034-skip > vb-CY006034-skip.out
+desc: build-CY006034-skipbuild
+out: vb-CY006034-skip/vb-CY006034-skip.vadr.fa
+out: vb-CY006034-skip/vb-CY006034-skip.vadr.ref.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vb-CY006034-skip/vb-CY006034-skip.vadr.fa
+exp: @VADRSCRIPTSDIR@/testfiles/CY006034.vbuild.fa
+rmdir: vb-CY006034-skip

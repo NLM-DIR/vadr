@@ -1,0 +1,111 @@
+LOCUS       CY006034                1763 bp    cRNA    linear   VRL 25-SEP-2006
+DEFINITION  Influenza A virus (A/wedge-tailed shearwater/Western
+            Australia/2327/1983(H15N9)) segment 4, complete sequence.
+ACCESSION   CY006034
+VERSION     CY006034.1
+KEYWORDS    .
+SOURCE      Influenza A virus (A/wedge-tailed shearwater/Western
+            Australia/2327/1983(H15N9))
+  ORGANISM  Influenza A virus (A/wedge-tailed shearwater/Western
+            Australia/2327/1983(H15N9))
+            Viruses; Riboviria; Orthornavirae; Negarnaviricota;
+            Polyploviricotina; Insthoviricetes; Articulavirales;
+            Orthomyxoviridae; Alphainfluenzavirus; Alphainfluenzavirus
+            influenzae.
+REFERENCE   1  (bases 1 to 1763)
+  AUTHORS   Obenauer,J.C., Denson,J., Mehta,P.K., Su,X., Mukatira,S.,
+            Finkelstein,D.B., Xu,X., Wang,J., Ma,J., Fan,Y., Rakestraw,K.M.,
+            Webster,R.G., Hoffmann,E., Krauss,S., Zheng,J., Zhang,Z. and
+            Naeve,C.W.
+  TITLE     Large-scale sequence analysis of avian influenza isolates
+  JOURNAL   Science 311 (5767), 1576-1580 (2006)
+   PUBMED   16439620
+REFERENCE   2  (bases 1 to 1763)
+  AUTHORS   Obenauer,J.C., Denson,J., Mehta,P.K., Su,X., Mukatira,S.,
+            Finkelstein,D.B., Xu,X., Wang,J., Ma,J., Fan,Y., Rakestraw,K.M.,
+            Webster,R.G., Hoffmann,E., Krauss,S., Zheng,J., Zhang,Z. and
+            Naeve,C.W.
+  TITLE     Direct Submission
+  JOURNAL   Submitted (24-NOV-2005) Hartwell Center for Bioinformatics &
+            Biotechnology, St. Jude Children's Research Hospital, 332 North
+            Lauderdale Str., Memphis, TN 38105, USA
+FEATURES             Location/Qualifiers
+     source          1..1763
+                     /organism="Influenza A virus (A/wedge-tailed
+                     shearwater/Western Australia/2327/1983(H15N9))"
+                     /mol_type="viral cRNA"
+                     /strain="A/wedge-tailed shearwater/Western
+                     Australia/2327/1983"
+                     /serotype="H15N9"
+                     /host="Avian"
+                     /db_xref="taxon:352532"
+                     /segment="4"
+                     /geo_loc_name="Australia: Western Australia"
+                     /collection_date="1983"
+                     /note="H7N6 was the originally assigned serotype. The new
+                     assignment is based on its position in the
+                     maximum-likelihood tree"
+     primer_bind     1..19
+                     /note="PCR amplification primer sequence"
+     gene            22..1734
+                     /gene="HA"
+     CDS             22..1734
+                     /gene="HA"
+                     /function="receptor binding and fusion protein"
+                     /codon_start=1
+                     /product="hemagglutinin"
+                     /protein_id="ABB88331.1"
+                     /translation="MNTQIIVILVLGLSMVKSDKICLGHHAVANGTKVNTLTERGVEV
+                     VNATETVEITGIDKVCTKGKKAVDLGSCGILGTIIGPPQCDLHLEFKADLIIERRNSS
+                     DICYPGRFTNEEALRQIIRESGGIDKESMGFRYSGIRTDGATSACKRTVSSFYSEMKW
+                     LSSSMNNQVFPQLNQTYRNTRKEPALIVWGVHHSSSLDEQNKLYGTGNKLITVGSSKY
+                     QQSFSPSPGARPKVNGQAGRIDFHWMLLDPGDTVTFTFNGAFIAPDRATFLRSNAPSG
+                     IEYNGKSLGIQSDAQIDESCEGECFYSGGTINSPLPFQNIDSRAVGKCPRYVKQSSLP
+                     LALGMKNVPEKIRTRGLFGAIAGFIENGWEGLIDGWYGFRHQNAQGQGTAADYKSTQA
+                     AIDQITGKLNRLIEKTNKQFELIDNEFTEVEQQIGNVINWTRDSLTEIWSYNAELLVA
+                     MENQHTIDLADSEMNKLYERVRRQLRENAEEDGTGCFEIFHRCDDQCMESIRNNTYNH
+                     TEYRQEALQNRIMINPVKLSSGYKDVILWFSFGASCVMLLAIAXGLIFMCVKNGNLRC
+                     TICI"
+     sig_peptide     22..75
+                     /gene="HA"
+     mat_peptide     76..1068
+                     /gene="HA"
+                     /product="HA1"
+     mat_peptide     1069..1731
+                     /gene="HA"
+                     /product="HA2"
+     primer_bind     complement(1744..1763)
+                     /note="PCR amplification primer sequence"
+ORIGIN      
+        1 agcaaaagca ggggaaacaa aatgaacact caaatcattg tcattctagt cctcggactg
+       61 tcaatggtga aatctgacaa gatttgtctc gggcaccatg ccgtagcaaa tgggacaaaa
+      121 gtcaacacac taactgagag aggagtggaa gtggtcaatg ccacggagac agtggagatt
+      181 accggaatag ataaagtgtg cacaaaaggg aagaaagcag tggacctggg gtcttgtgga
+      241 atactgggaa ctatcattgg gcctccacaa tgtgatcttc atcttgaatt caaagctgat
+      301 ctgataatag aaagaagaaa ttcaagtgac atctgttacc caggaagatt cactaatgag
+      361 gaagcactga gacaaataat cagagaatct ggaggaattg acaaagagtc aatgggcttt
+      421 agatattcag gaataagaac agacggggca accagtgcgt gtaagagaac agtgtcctct
+      481 ttctactcag aaatgaaatg gctttcatcc agcatgaata accaggtgtt cccacaactg
+      541 aatcagacat acaggaacac cagaaaagaa ccagccctaa ttgtctgggg agtacatcat
+      601 tcaagttcct tggatgagca aaataagcta tatggaactg ggaacaagct gataacagta
+      661 ggaagctcaa agtaccaaca atcgttttca ccaagtccag gggccaggcc caaagtgaat
+      721 ggtcaggccg ggaggatcga ctttcattgg atgctattgg acccagggga tacagtcact
+      781 tttaccttca atggtgcatt catagcccca gatagagcca cctttctccg ctctaatgcc
+      841 ccttcaggaa ttgagtacaa tgggaagtca ctgggaatac agagtgatgc acaaatcgat
+      901 gaatcatgtg aaggggaatg cttctacagt ggagggacaa taaacagccc tttaccattt
+      961 caaaacatcg atagtagggc tgtcggaaag tgccccagat atgtgaagca atcaagcttg
+     1021 ccgctggcct taggaatgaa aaatgtacca gagaaaatac gtactagggg actgttcggt
+     1081 gcaattgcag gattcatcga aaatggatgg gaagggctca ttgatggatg gtatggattt
+     1141 aggcatcaga atgcacaagg gcagggaaca gctgctgact acaagagtac tcaggctgca
+     1201 attgaccaga taacagggaa acttaatagg ttaattgaaa aaaccaacaa acagtttgaa
+     1261 ctcatagaca atgagttcac tgaagtggag cagcagatag gcaatgtaat aaactggaca
+     1321 agggactcct tgactgagat ctggtcatac aatgccgaac tgctagtagc aatggagaat
+     1381 cagcatacaa ttgaccttgc agattctgaa atgaacaaac tctatgagag agtgagaaga
+     1441 cagctaaggg agaatgccga ggaggatgga actggatgtt ttgagatttt ccaccgatgt
+     1501 gacgatcaat gtatggagag catacggaat aatacttaca atcacactga atatcgacag
+     1561 gaagccttac aaaataggat aatgatcaat ccggtaaagc ttagtagtgg gtacaaagat
+     1621 gtgatactat ggtttagctt cggggcatca tgtgtaatgc ttctagccat tgctntgggt
+     1681 cttattttca tgtgtgtgaa aaacgggaat ctgcggtgca ctatctgtat ataattattt
+     1741 gaaaaaacac ccttgtttct act
+//
+
