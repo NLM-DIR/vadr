@@ -1035,6 +1035,7 @@ explained more [here](#memory).
 | `--xnoid`        | ignore blastx hits that are full length and 100% identical, mainly useful for testing |
 | `--intlen <n>`   | define intron as any gap >= `<n>` nucleotides between segments in a CDS, only relevant for identifying canonical splice sites, the default value for `<n>` is `40` |
 | `--nn_regionlen <n>`| define minimum length for region-specific NN-based classification to `<n>` nucleotides. If a sequence has fewer than `<n>` nucleotides in the region (gaps, Ns and, with `-r`, replaced positions are not counted), NN-based classification will use the entire sequence instead. The default value for `<n>` is `40`; if half the user-defined region length (rounded up) is less than `<n>`, that value is used instead |
+| `--nn_altnosub`     | in nearest-neighbor (NN) classification, do not report a subgroup (report `-`; the group is still reported) for a sequence classified on an alternative region (with an [*nnalrgcl*](#nnalrgcl1) alert) whose top two nearest neighbors from different subgroups are nearly tied (with an [*nnindfcl*](#nnindfcl1) alert, threshold set by `--nn_indefclass`); "subgroup not reported" is added to the *nnalrgcl* alert detail. Sequences classified on the classification region are not affected, and PASS/FAIL does not change. With this option, not every sequence receives a subgroup; see [nn-classification.md](nn-classification.md#subgroup-reported). Off by default |
 
 ## Information on `v-annotate.pl` alerts <a name="alerts"></a>
 
@@ -1163,6 +1164,10 @@ coords`); only one of the pair may be used per feature (or `MODEL` line).
 
 <sup>&dagger;</sup> see [Legacy (`*_exc`) vs recommended (`*_mdl_exc`) exception
 keys](#exceptionsmdl) below.
+
+*indfclas* (model-based classification) and *nnindfcl* (nearest-neighbor
+classification) both flag a near-tie between the top two candidates from
+different subgroups; treat the reported subgroup as uncertain.
 
 ### Additional information on `v-annotate.pl` alerts <a name="alerts2"></a> 
 

@@ -40,6 +40,17 @@ The classification process follows these steps:
 
 If a classification region is specified (e.g., VP1 positions 2467-3393), classification is based only on that region. If the input sequence doesn't sufficiently cover the specified region (default minimum: 40nt), the full sequence is used instead and an alert is reported.
 
+### When is a subgroup reported?<a name="subgroup-reported"></a>
+
+If every reference sequence in a model's classification alignment has a subgroup (`#=GS <seqname> SG`), then every sequence that receives a nearest-neighbor classification receives a subgroup, with two exceptions:
+
+1. **`--nn_altnosub` is used, and the sequence was classified on an alternative region and its top two nearest neighbors are nearly tied.** That is, the sequence has both an `nnalrgcl` alert (too few nucleotides in the classification region, so the full aligned sequence was used) and an `nnindfcl` alert (its identities to its nearest neighbor and to its nearest neighbor from a different subgroup differ by less than `--nn_indefclass`, default 0.05). The group is reported, the subgroup is reported as `-`, and the `nnalrgcl` alert detail ends with `subgroup not reported`. `--nn_altnosub` is off by default. See [Scenario 6](#scenario6).
+2. **No reference sequence has any informative position in common with the sequence**, meaning no position at which both have a nucleotide (not a gap or N). No nearest-neighbor call is made, and group and subgroup are both reported as `-`.
+
+So, with `--nn_altnosub`, **not every sequence gets a subgroup (type) classification**: a sequence that does not cover the classification region well enough is classified on an alternative region, and if its two nearest references from different subgroups are nearly equally similar, VADR reports only the group. The subgroup appears as `-` in the `sub grp1` column of the `.sqc` and `.scn` files, and such sequences are counted in a subgroup `-` row of the `.mdl` file. Without `--nn_altnosub` the same sequences get a subgroup, and can be found by having both the `nnalrgcl` and `nnindfcl` alerts.
+
+`--nn_altnosub` uses the `nnindfcl` threshold. To blank the subgroup only for closer ties, lower it, e.g. `--nn_altnosub --nn_indefclass 0.03`; note that this also changes which sequences classified on the classification region get an `nnindfcl` alert.
+
 ## Model Info File Setup<a name="minfo-setup"></a>
 
 To enable nearest-neighbor classification, modify your model info (`.minfo`) file to use the `:FILE:` syntax for the `group` and `subgroup` fields:
@@ -204,6 +215,8 @@ VADR reports several alerts specific to nearest-neighbor classification:
 | `nnloidcl` | LOW_ID_CLASSIFICATION_NN | Low fractional identity of sequence and its nearest neighbor | never |
 | `nnalrgcl` | ALT_REGION_CLASSIFICATION_NN | Alternative alignment region used to find nearest neighbor because sequence has too few nucleotides (not gaps, not Ns) in specified region | never |
 | `nnptrgcl` | PARTIAL_REGION_CLASSIFICATION_NN | Only part of the specified alignment region used to find nearest neighbor because sequence has nucleotides (not gaps or Ns) at too few positions in region: the number of region positions at which the sequence has a nucleotide, divided by the region length, is less than `--nn_partclass` (default 0.5). This fires both when the sequence does not span the whole region and when it spans the region but is mostly Ns or deletions there | never |
+
+`indfclas` (model-based classification) and `nnindfcl` (nearest-neighbor classification) both flag a near-tie between the top two candidates from different subgroups; treat the reported subgroup as uncertain.
 
 ### Adjusting alert thresholds:
 
@@ -431,6 +444,20 @@ nnregion mdl_coords: 1..33:+ (full sequence used instead of 10..25)
 ```
 → `nnalrgcl` alert: used alternative region for classification
 
+**Scenario 6: Alternative region and a near-tie** <a name="scenario6"></a>
+
+The classification region (61..140) is all Ns, so the full sequence is used (`nnalrgcl`), and outside the region the sequence is equally similar to `ref_A` (subgroup A) and `ref_B` (subgroup B) (`nnindfcl`). Default output (`sub grp1` is `A`, chosen only because `ref_A` comes first in the classification alignment):
+```
+#idx  name                  len  p/f   ant  model       grp1  grp1     id1  seq1   grp2  grp2     id2  seq2     diff        mdl_coords  mdl_coords     covrg  alerts
+1     seq1_altregion_tie    200  FAIL  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     1.0000  ref_B  0.0000          1..200:+    1..200:+    1.0000  INDEFINITE_CLASSIFICATION_NN(nnindfcl),ALT_REGION_CLASSIFICATION_NN(nnalrgcl),LOW_COVERAGE(lowcovrg)
+```
+With `--nn_altnosub` (`sub grp1` is `-`; the `.alt` detail of `nnalrgcl` is `region used 1..200:+ != 61..140:+; subgroup not reported`):
+```
+#idx  name                  len  p/f   ant  model       grp1  grp1     id1  seq1   grp2  grp2     id2  seq2     diff        mdl_coords  mdl_coords     covrg  alerts
+1     seq1_altregion_tie    200  FAIL  yes  toy-nnmask  TOY   -     1.0000  ref_A  TOY   B     1.0000  ref_B  0.0000          1..200:+    1..200:+    1.0000  INDEFINITE_CLASSIFICATION_NN(nnindfcl),ALT_REGION_CLASSIFICATION_NN(nnalrgcl),LOW_COVERAGE(lowcovrg)
+```
+→ the subgroup of such a call is unreliable. The rest of the sequence often does not distinguish subgroups the way the classification region does. On a set of enterovirus and rhinovirus sequences with known types, among sequences classified on an alternative region whose top-two identity difference was below 0.03, only about one third had been assigned their known type. PASS/FAIL is the same with and without `--nn_altnosub`. See [When is a subgroup reported?](#subgroup-reported).
+
 ---
 
 ## Additional Options
@@ -448,6 +475,13 @@ This disables nearest-neighbor classification even if `:FILE:` syntax is present
 v-annotate.pl --ignore_nnregion test-seqs.fa output-dir
 ```
 This uses the full sequence for classification even if region boundaries are specified.
+
+### Not reporting unreliable subgroups:
+
+```bash
+v-annotate.pl --nn_altnosub test-seqs.fa output-dir
+```
+Reports subgroup `-` (group still reported) for sequences classified on an alternative region (`nnalrgcl`) whose top two nearest neighbors are nearly tied (`nnindfcl`). Off by default. See [When is a subgroup reported?](#subgroup-reported).
 
 ### Changing minimum region length:
 

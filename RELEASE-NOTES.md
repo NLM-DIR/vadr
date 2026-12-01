@@ -77,6 +77,19 @@
       classification (PRs #117 and #129)
 
   * **`v-annotate.pl`: new options and output files**
+    - new `--nn_altnosub` option: in nearest-neighbor (group/subgroup)
+      classification, a sequence classified on an alternative region
+      (`nnalrgcl` alert, too few nucleotides in the classification
+      region) whose top two nearest neighbors are nearly tied
+      (`nnindfcl` alert) is reported with its group but subgroup `-`,
+      and "subgroup not reported" is added to the `nnalrgcl` detail.
+      Off by default; default output is unchanged. With the option,
+      not every sequence receives a subgroup. The documentation now
+      says exactly when a nearest-neighbor classification has no
+      subgroup, and that `indfclas` and `nnindfcl` both mean the
+      reported subgroup is uncertain. See
+      [`nn-classification.md`](documentation/nn-classification.md#subgroup-reported)
+      (PR TBD).
     - new `--ncf <s>` option sets the policy for non-coding feature
       (ncf) type features (`stem_loop`, `ncRNA`, `regulatory`,
       `primer_bind`, `misc_feature`, `repeat_region` and
