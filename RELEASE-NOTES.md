@@ -412,6 +412,17 @@
       held-out folds written with `--cv`. See the
       [exceptions section of `annotate.md`](documentation/annotate.md#exceptionspropose)
       (PR #134).
+    - new miniscript `miniscripts/vadr-check-model-consensus.pl` checks
+      that each model's CM consensus sequence, its sequence in the
+      model library's fasta file and the `#=GC RF` annotation of its
+      classification alignment agree. They can disagree without any
+      error when RF letters are edited for a CM built with
+      `cmbuild --hand`. Letter differences give exit status 1; case and
+      `T`/`U` differences are reported as warnings. `--fix <dir>` writes
+      corrected copies of the fasta file and alignments. See
+      [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
+      The same section notes that `cmbuild -O` output lacks the
+      `#=GS` group and subgroup annotation that classification needs.
     - `README.md` has a new top section with a logo, links and example
       output (PRs #121 and #123); GitHub links in the documentation now
       point to `NLM-DIR/vadr`; documentation fixes, including the
