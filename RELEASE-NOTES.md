@@ -417,12 +417,16 @@
       model library's fasta file and the `#=GC RF` annotation of its
       classification alignment agree. They can disagree without any
       error when RF letters are edited for a CM built with
-      `cmbuild --hand`. Letter differences give exit status 1; case and
-      `T`/`U` differences are reported as warnings. `--fix <dir>` writes
-      corrected copies of the fasta file and alignments. See
+      `cmbuild --hand`. The RF annotation and fasta sequence must be the
+      CM consensus exactly, including case and `U` (not `T`); any
+      difference gives exit status 1. `--fix <dir>` writes corrected
+      copies of the fasta file and alignments. See
       [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
       The same section notes that `cmbuild -O` output lacks the
       `#=GS` group and subgroup annotation that classification needs.
+      The RF annotation in the nearest-neighbor classification
+      documentation examples, and of its tutorial alignment
+      (`documentation/nn-files/toy-nn.stk`), is now the CM consensus.
     - `README.md` has a new top section with a logo, links and example
       output (PRs #121 and #123); GitHub links in the documentation now
       point to `NLM-DIR/vadr`; documentation fixes, including the

@@ -107,7 +107,7 @@ AB426608.1    TTAAAACAGCCTGTGGGTTGT...
 HM777023.1    TTAAAACAGCCTGTGGGTTCT...
 KF311743.1    TTAAAACAGCCTGTGGGTTCT...
 MK012537.1    TTAAAACAGCCTGTGGGTTGT...
-#=GC RF       TTAAAACAGCCTGTGGGTTgT...
+#=GC RF       UUAAAACAGCCUGUGGGUUgU...
 //
 ```
 
@@ -118,6 +118,7 @@ MK012537.1    TTAAAACAGCCTGTGGGTTGT...
   - Any **non-gap character** (letter, uppercase or lowercase) indicates a nongap RF position used in calculations
   - Any **gap character** (`.` or `-`) indicates an insert column (gap RF position) ignored in calculations
   - Uppercase vs. lowercase letters indicate conservation level (uppercase = more conserved)
+  - The nongap letters should be the CM's consensus sequence exactly, as output by `cmemit -c`: RNA (`U`, not `T`), with its uppercase and lowercase letters (see [below](#consensus-check))
 - All sequences must have both GP and SG annotations
 
 ## Checking that the Consensus Sequences Agree<a name="consensus-check"></a>
@@ -137,16 +138,16 @@ For each model in `<model dir>/<model key>.minfo`, it compares the CM consensus 
 - a case-only difference, e.g. `a` instead of `A`
 - a `T`/`U` difference
 
-Letter and `x` differences give exit status 1. Case-only and `T`/`U` differences are reported, but give exit status 0 unless `--strict` is used. The script also warns about classification alignment sequences without `GP` or `SG` annotation. Options `-m`, `-i` and `-n` name the CM, model info and fasta files if they are not `<model dir>/<model key>.cm`, `.minfo` and `.fa`, `--stk <f>` also checks alignment `<f>` (for a library with one model), and `--tsv <f>` saves the results in a tab-delimited file.
+Any difference, including a case-only or `T`/`U` difference, gives exit status 1: the RF annotation and the fasta sequence should be the CM consensus exactly. The script also warns about classification alignment sequences without `GP` or `SG` annotation. Options `-m`, `-i` and `-n` name the CM, model info and fasta files if they are not `<model dir>/<model key>.cm`, `.minfo` and `.fa`, `--stk <f>` also checks alignment `<f>` (for a library with one model), and `--tsv <f>` saves the results in a tab-delimited file.
 
-With `--fix <dir>`, the script writes corrected copies of the fasta file and of each classification alignment that has letter or `x` differences to `<dir>`, taking the letters from the CM consensus (with `--strict`, also those with only case or `T`/`U` differences). It never modifies its input files. In a corrected alignment only the letters of the `#=GC RF` lines change; gap columns and all other lines are unchanged. After checking the corrected files and copying them into the model directory:
+With `--fix <dir>`, the script writes corrected copies of the fasta file and of each classification alignment that has differences to `<dir>`, using the CM consensus exactly. It never modifies its input files. In a corrected alignment only the letters of the `#=GC RF` lines change; gap columns and all other lines are unchanged. After checking the corrected files and copying them into the model directory:
 
 - rebuild the CM from the corrected alignment with the same `cmbuild` options, so that its annotation lines are updated (its parameters do not change), and run `cmpress` on it
 - regenerate the fasta file's BLAST database and index: `makeblastdb -in <model key>.fa -dbtype nucl` and `esl-sfetch --index <model key>.fa`
 
 **Do not use `cmbuild -O` to correct the RF annotation.** With `--hand`, `cmbuild -O` writes the RF annotation of the input alignment out unchanged. Its output alignment also lacks the `#=GS` `GP` and `SG` annotation and the `#=GF VADR-classification-rf-start-pos` and `VADR-classification-rf-stop-pos` lines, so using it as the classification alignment would remove every group and subgroup assignment.
 
-**Models built by `v-build.pl`** from a single sequence have the reference sequence itself, in uppercase DNA, as `<model key>.fa`, so case and `T`/`U` differences are expected for them. So are some letter differences: at ambiguous nucleotides (e.g. `N`) in the reference sequence, and at base pairs where the reference sequence has a non-canonical pair, which the CM consensus replaces with a canonical one. The fasta file check is meant for models whose fasta sequence should be the CM consensus, such as models built from a multiple alignment.
+**Models built by `v-build.pl`** from a single sequence have the reference sequence itself, in uppercase DNA, as `<model key>.fa`, so the script reports them as inconsistent: case and `T`/`U` differences, and also letter differences at ambiguous nucleotides (e.g. `N`) in the reference sequence and at base pairs where the reference sequence has a non-canonical pair, which the CM consensus replaces with a canonical one. The script is meant for models built from a multiple alignment, whose fasta sequence should be the CM consensus.
 
 ## Classification Region Specification<a name="region-spec"></a>
 
@@ -273,7 +274,7 @@ Create a file `toy-nn.stk` with three reference sequences from different serotyp
 refseq_E30    AAAAACGGGGCCCCCTTTTTAAAA..GGGGGGGG
 refseq_E18    AAAAACGGGGTTTTTTTTTTAAAA..GGGGGGGG
 refseq_CVB5   AAAAACGGGGAAAAATTTTTAAAAaaGGGGGGGG
-#=GC RF       AAAAACGGGGCCCCCTTTTAAAAA..GGGGGGGG
+#=GC RF       AAAAACGGGGuuuuuUUUUUAAAA..GGGGGGGG
 //
 ```
 
@@ -285,6 +286,7 @@ refseq_CVB5   AAAAACGGGGAAAAATTTTTAAAAaaGGGGGGGG
   - **Uppercase letters** = more highly conserved nongap RF positions
   - **Lowercase letters** = less well conserved nongap RF positions
   - **Gaps (periods or dashes)** = insert columns (gap RF positions) that **are ignored** for percent identity calculation
+  - The nongap RF letters are the consensus sequence (`cmemit -c`) of the CM built from this alignment in Step 2
 - Insert columns appear at alignment positions 25-26 (`..`, `..`, `aa` in sequences, `..` in RF)
 - All three sequences share identical nongap RF nucleotides in flanking regions
 - They differ in the classification region (nongap RF positions 7-18)
