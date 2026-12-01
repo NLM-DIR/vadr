@@ -36,24 +36,26 @@ out: cc-4.out
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-4.out
 rmdir: cc-3.fix
 #
-# 5: RF in uppercase DNA: case and T/U differences only, exit 0
+# 5: RF in uppercase DNA: case and T/U differences, exit 1
 command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl -n $VADRSCRIPTSDIR/testfiles/models/toy-cc.fa -m $VADRSCRIPTSDIR/testfiles/models/toy-cc.cm $VADRSCRIPTSDIR/testfiles/models toy-cc-case > cc-5.out; echo "exit status: $?" >> cc-5.out
 desc: consensus-5-case
 out: cc-5.out
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-5.out
 #
-# 6: as 5, with --strict: exit 1
-command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl --strict -n $VADRSCRIPTSDIR/testfiles/models/toy-cc.fa -m $VADRSCRIPTSDIR/testfiles/models/toy-cc.cm $VADRSCRIPTSDIR/testfiles/models toy-cc-case > cc-6.out; echo "exit status: $?" >> cc-6.out
-desc: consensus-6-case-strict
+# 6: as 5, with --fix: RF rewritten as the CM consensus (RNA, its case)
+command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl --fix cc-6.fix -n $VADRSCRIPTSDIR/testfiles/models/toy-cc.fa -m $VADRSCRIPTSDIR/testfiles/models/toy-cc.cm $VADRSCRIPTSDIR/testfiles/models toy-cc-case > cc-6.out; echo "exit status: $?" >> cc-6.out
+desc: consensus-6-case-fix
 out: cc-6.out
+out: cc-6.fix/toy-cc-case.stk
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-6.out
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-6.fix.toy-cc-case.stk
 #
-# 7: as 5, with --fix: nothing to correct without --strict
-command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl --fix cc-7.fix -n $VADRSCRIPTSDIR/testfiles/models/toy-cc.fa -m $VADRSCRIPTSDIR/testfiles/models/toy-cc.cm $VADRSCRIPTSDIR/testfiles/models toy-cc-case > cc-7.out; echo "exit status: $?" >> cc-7.out
-desc: consensus-7-case-fix
+# 7: the alignment written by 6 is consistent: exit 0
+command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl -n $VADRSCRIPTSDIR/testfiles/models/toy-cc.fa -m $VADRSCRIPTSDIR/testfiles/models/toy-cc.cm -i $VADRSCRIPTSDIR/testfiles/models/toy-cc-case.minfo cc-6.fix toy-cc-case > cc-7.out; echo "exit status: $?" >> cc-7.out
+desc: consensus-7-case-fixed
 out: cc-7.out
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-7.out
-rmdir: cc-7.fix
+rmdir: cc-6.fix
 #
 # 8: classification alignment without GP/SG tags or classification
 # lines (as written by cmbuild -O): warnings, exit 0
@@ -63,7 +65,8 @@ out: cc-8.out
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-8.out
 #
 # 9: library with 3 models and no classification alignment, fasta
-# file in uppercase DNA (as written by v-build.pl): exit 0
+# file in uppercase DNA (as written by v-build.pl): T/U differences,
+# exit 1
 command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl --maxpos 3 $VADRSCRIPTSDIR/testfiles/models noro.3 > cc-9.out; echo "exit status: $?" >> cc-9.out
 desc: consensus-9-multimodel
 out: cc-9.out

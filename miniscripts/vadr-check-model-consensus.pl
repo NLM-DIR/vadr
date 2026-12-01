@@ -26,12 +26,13 @@
 #             columns with 'x' instead of a nucleotide)
 #   case:     same nucleotide, different case only (e.g. 'a' vs 'A')
 #   alphabet: 'T' vs 'U' (possibly with a case difference too)
-# Only letter and x differences make a model INCONSISTENT (exit status 1).
-# Case and alphabet differences are reported but are not an error by
-# default (--strict makes them one): models built by v-build.pl from a
-# single GenBank sequence have an uppercase DNA <key>.fa, while cmemit
-# outputs RNA with lowercase at low-information positions, and neither
-# case nor alphabet changes any CM parameter.
+# Any difference makes a model INCONSISTENT (exit status 1): the RF
+# annotation and fasta sequence must be the CM consensus exactly, in
+# the RNA alphabet ('U', not 'T') and with the consensus's case
+# (lowercase at low-information positions). The categories only help
+# to read the report. Models built by v-build.pl from a single GenBank
+# sequence, whose <key>.fa is that sequence in uppercase DNA, do not
+# follow this convention and are reported as inconsistent.
 #
 # With --fix <dir>, corrected copies of the fasta file and of each
 # classification alignment with a difference are written to <dir>;
@@ -55,20 +56,17 @@ $usage .= "  <model key>.cm (cmemit -c) with the model's sequence in <model key>
 $usage .= "  gapless #=GC RF annotation of its classification alignment (group/subgroup ':FILE:'\n";
 $usage .= "  in the model info file), if any. Differences are reported as letter, 'x' placeholder,\n";
 $usage .= "  case-only, or T/U-only (alphabet) differences.\n\n";
-$usage .= "  Exit status: 0 if no letter or 'x' differences (case/alphabet differences are warnings),\n";
-$usage .= "               1 if any letter or 'x' differences (or any differences with --strict),\n";
-$usage .= "               2 on an error\n\n";
+$usage .= "  Exit status: 0 if all agree exactly, 1 if there are any differences (including case\n";
+$usage .= "               and T/U), 2 on an error\n\n";
 $usage .= "  OPTIONS:\n";
 $usage .= "    -m <f>       : use CM file <f> instead of <model dir>/<model key>.cm\n";
 $usage .= "    -i <f>       : use model info file <f> instead of <model dir>/<model key>.minfo\n";
 $usage .= "    -n <f>       : use fasta file <f> instead of <model dir>/<model key>.fa\n";
 $usage .= "    --stk <f>    : also check the RF annotation of alignment <f>; only for a model info\n";
 $usage .= "                   file with one model (e.g. the alignment a CM was built from)\n";
-$usage .= "    --strict     : case and alphabet differences also give exit status 1, and --fix\n";
-$usage .= "                   corrects them\n";
 $usage .= "    --fix <d>    : write corrected copies of the fasta file and alignment(s) with\n";
-$usage .= "                   letter or 'x' differences to directory <d> (created if needed; must not be\n";
-$usage .= "                   an input directory)\n";
+$usage .= "                   differences to directory <d>, using the CM consensus (created if\n";
+$usage .= "                   needed; must not be an input directory)\n";
 $usage .= "    --tsv <f>    : also write a tab-delimited table of results to <f>\n";
 $usage .= "    --maxpos <n> : list at most <n> differing positions per category [10]\n";
 
@@ -76,7 +74,6 @@ my $opt_m      = undef;
 my $opt_i      = undef;
 my $opt_n      = undef;
 my $opt_stk    = undef;
-my $opt_strict = 0;
 my $opt_fix    = undef;
 my $opt_tsv    = undef;
 my $opt_maxpos = 10;
@@ -84,7 +81,6 @@ my $opt_maxpos = 10;
             "i=s"      => \$opt_i,
             "n=s"      => \$opt_n,
             "stk=s"    => \$opt_stk,
-            "strict"   => \$opt_strict,
             "fix=s"    => \$opt_fix,
             "tsv=s"    => \$opt_tsv,
             "maxpos=i" => \$opt_maxpos) || die $usage;
@@ -121,7 +117,6 @@ printf("# %-24s %s\n", "CM file:",              basename($cm_file));
 printf("# %-24s %s\n", "model info file:",      basename($minfo_file));
 printf("# %-24s %s\n", "fasta file:",           basename($fa_file));
 printf("# %-24s %s\n", "number of models:",     $nmdl);
-printf("# %-24s %s\n", "case/T-U differences:", ($opt_strict) ? "errors (--strict)" : "warnings");
 for(my $m = 0; $m < $nmdl; $m++) {
   my $name = $mdl_info_AH[$m]{"name"};
   my $mlen = $mdl_info_AH[$m]{"length"};
@@ -191,13 +186,9 @@ for(my $m = 0; $m < $nmdl; $m++) {
 
 # summary
 my $nmdl_fail = scalar(keys %{{ map { $_->{"model"} => 1 } grep { $_->{"status"} eq "INCONSISTENT" } @res_AH }});
-my $nmdl_warn = scalar(keys %{{ map { $_->{"model"} => 1 } grep { $_->{"status"} eq "CASE/ALPHABET" } @res_AH }});
 printf("#\n");
 if($nfail > 0) {
-  printf("INCONSISTENT: %d of %d model(s) have %s\n", $nmdl_fail, $nmdl, ($opt_strict) ? "differences" : "letter or x differences");
-}
-elsif($nmdl_warn > 0) {
-  printf("CONSISTENT (with case/alphabet differences): %d of %d model(s) have case or T/U differences only\n", $nmdl_warn, $nmdl);
+  printf("INCONSISTENT: %d of %d model(s) have differences\n", $nmdl_fail, $nmdl);
 }
 else {
   printf("CONSISTENT: all %d model(s) identical\n", $nmdl);
@@ -262,11 +253,10 @@ sub compare_and_report {
           printf("    %-10s %s%s\n", $label . ":", join(" ", map { pos_str($_, $seq, $cm_cons) } @show_A), ($n > scalar(@show_A)) ? " ..." : "");
         }
       }
-      $res_H{"status"} = (($nletter + $nx > 0) || $opt_strict) ? "INCONSISTENT" : "CASE/ALPHABET";
+      $res_H{"status"} = "INCONSISTENT";
     }
   }
-  if   ($res_H{"status"} eq "INCONSISTENT")  { ${$nfail_R}++; }
-  elsif($res_H{"status"} eq "CASE/ALPHABET") { ${$nwarn_R}++; }
+  if($res_H{"status"} eq "INCONSISTENT") { ${$nfail_R}++; }
   push(@{$res_AHR}, \%res_H);
   return;
 }
@@ -435,11 +425,9 @@ sub read_stockholm {
 # Incept:      EPN, Tue Dec  1 2026 (w/Claude)
 #
 # Purpose:     Write corrected copies of the fasta file and of each
-#              alignment whose sequence/RF has letter or x differences (any
-#              differences with --strict) to directory $out_dir. A
-#              corrected sequence is the CM consensus; without
-#              --strict it keeps the original's alphabet (T if it has
-#              T and no U) and case (uppercase if it has no lowercase).
+#              alignment whose sequence/RF differs from the CM
+#              consensus to directory $out_dir. A corrected sequence
+#              is the CM consensus exactly.
 #              Fasta records and alignment lines that are not
 #              corrected are written byte for byte as they were read;
 #              RF gap characters are kept, so columns do not change.
@@ -464,7 +452,7 @@ sub fix {
   }
 
   my @fixable_A = grep { (defined $_->{"nletter"}) && ($_->{"nletter"} ne "-") &&
-                         (($_->{"nletter"} + $_->{"nx"} > 0) || ($opt_strict && ($_->{"ncase"} + $_->{"nalpha"} > 0))) } @{$res_AHR};
+                         ($_->{"nletter"} + $_->{"nx"} + $_->{"ncase"} + $_->{"nalpha"} > 0) } @{$res_AHR};
   my @unfixable_A = grep { ($_->{"status"} eq "INCONSISTENT") && (($_->{"nletter"} // "-") eq "-") } @{$res_AHR};
   printf("#\n");
   foreach my $res_HR (@unfixable_A) {
@@ -483,7 +471,7 @@ sub fix {
     open(my $out_FH, ">", $out_fa) || error_exit("unable to open $out_fa for writing");
     foreach my $name (sort { $fa_HR->{$a}{"order"} <=> $fa_HR->{$b}{"order"} } keys %{$fa_HR}) {
       if(! defined $fix_fa_H{$name}) { print $out_FH @{$fa_HR->{$name}{"lines_A"}}; next; }
-      my $new = conform($cm_cons_HR->{$name}, $fa_HR->{$name}{"seq"});
+      my $new = $cm_cons_HR->{$name};
       my $width = (defined $fa_HR->{$name}{"width"}) ? $fa_HR->{$name}{"width"} : 60;
       print $out_FH $fa_HR->{$name}{"lines_A"}[0];
       for(my $i = 0; $i < length($new); $i += $width) { print $out_FH substr($new, $i, $width) . "\n"; }
@@ -499,7 +487,7 @@ sub fix {
     my $aln_HR   = $aln_HHR->{$aln_file};
     my $old_rf   = $aln_HR->{"rf"};
     (my $old_nogap = $old_rf) =~ s/[\.\-\_\~]//g;
-    my $new_nogap = conform($cm_cons_HR->{$res_HR->{"model"}}, $old_nogap);
+    my $new_nogap = $cm_cons_HR->{$res_HR->{"model"}};
     my $new_rf = "";
     my $ci = 0;
     for(my $i = 0; $i < length($old_rf); $i++) {
@@ -535,31 +523,6 @@ sub fix {
     printf("#       esl-sfetch --index %s\n", basename($fa_file));
   }
   return;
-}
-
-#################################################################
-# Subroutine:  conform()
-# Incept:      EPN, Tue Dec  1 2026 (w/Claude)
-#
-# Purpose:     Return a CM consensus to write in place of $orig.
-#              With --strict, the consensus as is; otherwise in
-#              $orig's alphabet (T if $orig has a T and no U) and case
-#              (uppercase if $orig has no lowercase).
-#
-# Arguments:
-#   $cons:     CM consensus
-#   $orig:     sequence being replaced
-#
-# Returns:     sequence to write
-#
-#################################################################
-sub conform {
-  my ($cons, $orig) = @_;
-  if($opt_strict) { return $cons; }
-  my $new = $cons;
-  if(($orig =~ m/[Tt]/) && ($orig !~ m/[Uu]/)) { $new =~ tr/Uu/Tt/; }
-  if($orig !~ m/[a-z]/) { $new = uc($new); }
-  return $new;
 }
 
 #################################################################

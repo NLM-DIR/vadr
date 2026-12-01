@@ -2,7 +2,6 @@
 # model info file:         toy-cc-letter.minfo
 # fasta file:              toy-cc-letter.fa
 # number of models:        1
-# case/T-U differences:    warnings
 #
 # model toy-cc
   CM consensus (cmemit -c)                32 positions
@@ -13,7 +12,7 @@
     x:         20:x>U
     case-only: 12:U>u
 #
-INCONSISTENT: 1 of 1 model(s) have letter or x differences
+INCONSISTENT: 1 of 1 model(s) have differences
 #
 # --fix: wrote cc-3.fix/toy-cc-letter.fa (corrected sequence(s): toy-cc)
 # --fix: wrote cc-3.fix/toy-cc-letter.stk (corrected RF for model toy-cc)
