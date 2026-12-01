@@ -6,7 +6,8 @@
 #
 # For each model in a model info file, compares:
 #
-#   1. the CM's consensus sequence (cmemit -c --nohmmonly)
+#   1. the CM's consensus sequence (cmemit -c; for a model with no
+#      basepairs, cmemit outputs the consensus of the CM's filter HMM)
 #   2. the model's sequence in the blastn fasta file (<key>.fa)
 #   3. the #=GC RF annotation, gaps removed, of the model's
 #      classification alignment, if any (the file named by a
@@ -312,9 +313,12 @@ sub diff_positions {
 # Incept:      EPN, Tue Dec  1 2026 (w/Claude)
 #
 # Purpose:     Return the CM consensus sequence of each model in a CM
-#              file, from cmemit -c --nohmmonly (--nohmmonly so models
-#              with no basepairs give the CM's, not the filter HMM's,
-#              consensus).
+#              file, from cmemit -c. For a model with no basepairs
+#              this is the consensus of the CM's filter HMM, which can
+#              differ in a few letters from the CM's own consensus
+#              (cmemit -c --nohmmonly); it is used because model
+#              libraries built from alignments have used it for
+#              <key>.fa.
 #
 # Arguments:
 #   $cmemit:   path to cmemit
@@ -326,14 +330,14 @@ sub diff_positions {
 sub cm_consensus {
   my ($cmemit, $cm_file) = @_;
   my %cons_H = ();
-  my $cmd = "$cmemit -c --nohmmonly $cm_file";
+  my $cmd = "$cmemit -c $cm_file";
   open(my $cm_FH, "-|", $cmd) || error_exit("unable to run $cmd");
   my $name = undef;
   while(my $line = <$cm_FH>) {
     chomp $line;
     if($line =~ m/^\>(\S+)/) {
       $name = $1;
-      $name =~ s/\-cmconsensus$//;
+      $name =~ s/\-(cm|hmm)consensus$//;
       if(defined $cons_H{$name}) { error_exit("model $name occurs twice in $cm_file"); }
       $cons_H{$name} = "";
     }
