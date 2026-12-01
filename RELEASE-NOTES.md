@@ -64,7 +64,9 @@
     - nearest-neighbor (group/subgroup) classification: a region with
       too few observed nucleotides falls back to the full sequence;
       with `-r`, replaced positions are not counted; `:FILE:` values
-      are no longer reported as a group/subgroup (PRs #115, #135 and #136)
+      are no longer reported as a group/subgroup (PRs #115, #135 and
+      #136); `nnptrgcl` also fires when the region is mostly Ns or
+      deletions, with new description and detail text (PR TBD)
     - overlapping hits are counted once in `.sqc` coverage and, with
       `-s` or `-r`, in `blastn` scores, which can add a `lowcovrg` alert
       (PR #108)
@@ -288,6 +290,20 @@
       PASS/FAIL and feature tables are unchanged. See
       [`annotate.md`](documentation/annotate.md#options-replace)
       (PR #135).
+    - the `nnptrgcl` (PARTIAL_REGION_CLASSIFICATION_NN) alert's
+      coverage is now the fraction of the classification region's
+      positions at which the sequence has a nucleotide (not a gap, not
+      an N, not a `-r` replaced position), instead of the fraction of
+      the region the sequence spans. It now also fires when a sequence
+      spans the region but is mostly Ns or deletions in it, so a
+      classification based on few nucleotides is still flagged now that
+      Ns no longer lower the identity (see the bug fix below). Its long
+      description and detail text changed (e.g. `25 of 80 positions in
+      region 61..140:+ are nucleotides (0.312<0.500)`), and the
+      `--nn_partclass` help now calls it a coverage threshold. For a
+      sequence with no Ns or deletions in the region, the alert is
+      unchanged. Only this non-fatal alert can change; PASS/FAIL,
+      group/subgroup values and feature tables are unchanged (PR TBD).
     - for a model that uses nearest-neighbor classification
       (`:FILE:` group and subgroup values in the `.minfo` file),
       sequences that are not classified by nearest neighbor (e.g.

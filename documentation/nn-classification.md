@@ -185,7 +185,7 @@ When nearest-neighbor classification is enabled, VADR creates a `.scn` (sequence
 | `fid diff` | Difference: `fract id1 - fract id2` |
 | `nnregion_seqspan mdl_coords` | Model positions sequence actually spans |
 | `nnregion mdl_coords` | Model region used for classification |
-| `nnregion covrg` | Coverage: sequence span / classification region |
+| `nnregion covrg` | Coverage: sequence span / classification region (positions in the span that are gaps or Ns count as covered; the `nnptrgcl` alert uses a stricter measure, see [Related Alerts](#alerts)) |
 | `seq alerts` | Per-sequence alerts for this sequence |
 
 For complete `.scn` format documentation, see [formats.md](formats.md#scn).
@@ -203,7 +203,7 @@ VADR reports several alerts specific to nearest-neighbor classification:
 | `nnindfcl` | INDEFINITE_CLASSIFICATION_NN | Low difference between fractional identity of sequence and its nearest neighbor vs. 2nd nearest neighbor | never |
 | `nnloidcl` | LOW_ID_CLASSIFICATION_NN | Low fractional identity of sequence and its nearest neighbor | never |
 | `nnalrgcl` | ALT_REGION_CLASSIFICATION_NN | Alternative alignment region used to find nearest neighbor because sequence has too few nucleotides (not gaps, not Ns) in specified region | never |
-| `nnptrgcl` | PARTIAL_REGION_CLASSIFICATION_NN | Only part of the specified alignment region used to find nearest neighbor | never |
+| `nnptrgcl` | PARTIAL_REGION_CLASSIFICATION_NN | Only part of the specified alignment region used to find nearest neighbor because sequence has nucleotides (not gaps or Ns) at too few positions in region: the number of region positions at which the sequence has a nucleotide, divided by the region length, is less than `--nn_partclass` (default 0.5). This fires both when the sequence does not span the whole region and when it spans the region but is mostly Ns or deletions there | never |
 
 ### Adjusting alert thresholds:
 
@@ -387,6 +387,7 @@ And look at `va-nn/va-nn.vadr.scn`:
 2. **Region coverage (`nnregion covrg`)**: Shows what fraction of the classification region the sequence actually spans
    - Value of 1.0 = sequence fully spans the classification region
    - Value < 1.0 = partial coverage (may trigger alerts)
+   - Ns and deletions inside the span count as covered in this column, but not for the `nnptrgcl` alert, which counts only positions where the sequence has a nucleotide (see Scenario 4)
 
 3. **Second nearest neighbor (`seq2`)**: Always from a different subgroup, used to assess classification confidence
    - Large difference (`fid diff`) = confident classification
@@ -416,11 +417,12 @@ fract id1: 0.85, fract id2: 0.83, fid diff: 0.02, threshold: 0.05
 ```
 → `nnindfcl` alert: sequence may be recombinant or misclassified
 
-**Scenario 4: Partial region coverage**
+**Scenario 4: Few nucleotides in the classification region**
 ```
-nnregion covrg: 0.45, threshold: 0.50
+nnregion_seqspan mdl_coords: 61..140:+, nnregion mdl_coords: 61..140:+, nnregion covrg: 1.0000
+alert detail: 25 of 80 positions in region 61..140:+ are nucleotides (0.312<0.500)
 ```
-→ `nnptrgcl` alert: sequence doesn't fully span classification region
+→ `nnptrgcl` alert: the sequence has a nucleotide (not a gap or N) at fewer than half of the classification region's positions, so the classification rests on a small part of the region. This happens when the sequence does not span the whole region, or (as here) spans it but is mostly Ns or deletions in it. The fractional identity is computed only over positions with nucleotides, so it can be high even though it is based on few positions. If fewer than `--nn_regionlen` (default 40) positions have nucleotides, the region is not used at all (Scenario 5).
 
 **Scenario 5: Classification region not used**
 ```
