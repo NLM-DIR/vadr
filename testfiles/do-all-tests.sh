@@ -68,6 +68,8 @@ for t in \
     do-insseg-tests.sh \
     do-codonstart-tests.sh \
     do-parentguard-tests.sh \
+    do-vbuild-tests.sh \
+    do-dcons-tests.sh \
     github-issues/do-issue-tests.sh \
     ; do
     sh $VADRSCRIPTSDIR/testfiles/$t

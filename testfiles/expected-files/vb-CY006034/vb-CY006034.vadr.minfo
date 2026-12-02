@@ -1,0 +1,6 @@
+MODEL CY006034 blastdb:"vb-CY006034.vadr.protein.fa" cmfile:"vb-CY006034.vadr.cm" length:"1763"
+FEATURE CY006034 type:"gene" coords:"22..1734:+" parent_idx_str:"GBNULL" gene:"HA"
+FEATURE CY006034 type:"CDS" coords:"22..1734:+" parent_idx_str:"GBNULL" gene:"HA" product:"hemagglutinin"
+FEATURE CY006034 type:"mat_peptide" coords:"22..75:+" parent_idx_str:"GBNULL" gene:"HA" out_type:"sig_peptide"
+FEATURE CY006034 type:"mat_peptide" coords:"76..1068:+" parent_idx_str:"GBNULL" gene:"HA" product:"HA1"
+FEATURE CY006034 type:"mat_peptide" coords:"1069..1731:+" parent_idx_str:"GBNULL" gene:"HA" product:"HA2"

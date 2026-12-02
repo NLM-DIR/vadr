@@ -1291,7 +1291,7 @@ for(my $mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
   vdr_FeatureInfoValidateIsDeletable(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_FeatureInfoValidateNcfPolicy(\@{$ftr_info_HAH{$mdl_name}}, $mdl_name, $FH_HR);
   vdr_FeatureInfoValidateAlternativeFeatureSet(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
-  vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
+  vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, $mdl_name, $FH_HR);
   vdr_FeatureInfoValidateCanonSpliceSites(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_SegmentInfoPopulate(\@{$sgm_info_HAH{$mdl_name}}, \@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_FeatureInfoValidateForcePosn(\@{$ftr_info_HAH{$mdl_name}}, $mdl_len, $FH_HR); # must be called after SegmentInfoPopulate
@@ -16503,6 +16503,7 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
     if(! defined $mdlsq_sqstring_H{$mdlsq_name}) { 
       $mdlsq_sqstring_H{$mdlsq_name} = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($mdlsq_name);
       $mdlsq_sqstring_H{$mdlsq_name} =~ tr/a-z/A-Z/; # upper-caseize
+      $mdlsq_sqstring_H{$mdlsq_name} =~ tr/U/T/;     # DNA-ize, model seqs can be RNA (CM consensus) (brief 26_1117-010)
       $mdlsq_len_H{$mdlsq_name} = length($mdlsq_sqstring_H{$mdlsq_name});
       @{$mdlsq_sqstring_HA{$mdlsq_name}} = ();
     }
