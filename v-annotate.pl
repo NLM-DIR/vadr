@@ -16503,6 +16503,7 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
     if(! defined $mdlsq_sqstring_H{$mdlsq_name}) { 
       $mdlsq_sqstring_H{$mdlsq_name} = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($mdlsq_name);
       $mdlsq_sqstring_H{$mdlsq_name} =~ tr/a-z/A-Z/; # upper-caseize
+      $mdlsq_sqstring_H{$mdlsq_name} =~ tr/U/T/;     # DNA-ize, model seqs can be RNA (CM consensus) (brief 26_1117-010)
       $mdlsq_len_H{$mdlsq_name} = length($mdlsq_sqstring_H{$mdlsq_name});
       @{$mdlsq_sqstring_HA{$mdlsq_name}} = ();
     }

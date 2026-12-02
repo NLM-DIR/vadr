@@ -9418,6 +9418,9 @@ sub vdr_GlsearchFormat3And9CToStockholmAndInsertFile {
   # fetch the model sequence, so we can use it to add to RF in alignments
 
   my $t_uaseq = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($exp_mdl_name);
+  # glsearch outputs the model sequence in uppercase, so uppercase it here too,
+  # it may be the CM consensus, in mixed case (brief 26_1117-010)
+  $t_uaseq =~ tr/a-z/A-Z/;
 
   my $q_name;         # name of query sequence
   my $q_len;          # length of query sequence

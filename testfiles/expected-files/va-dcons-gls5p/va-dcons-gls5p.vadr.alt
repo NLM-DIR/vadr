@@ -1,0 +1,4 @@
+#      seq                                 ftr        ftr          ftr  alert           alert                             seq  seq      mdl  mdl  alert 
+#idx   name                     model      type       name         idx  code      fail  description                    coords  len   coords  len  detail
+#----  -----------------------  ---------  ---------  -----------  ---  --------  ----  ----------------------------  -------  ---  -------  ---  ------
+1.1.1  NC_001474-1-1500-shuf5p  NC_001474  stem_loop  stem_loop.1    1  lowsim5l  yes   LOW_FEATURE_SIMILARITY_START  1..60:+   60  7..60:+   54  long region overlapping annotated feature that does not match a CDS at 5' end of sequence lacks significant similarity [60 nt overlap b/t low similarity region of length 60 (1..60) and annotated feature (1..70)]

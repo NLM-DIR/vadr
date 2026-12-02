@@ -29,6 +29,7 @@ require "sqp_utils.pm";
 #   o outputs program banner
 #   o makes sure the required executables are executable
 #
+# - Fetches the reference fasta file (if ! --infa) and saves it, unchanged, as .ref.fa
 # - Fetches GenBank file (if ! --gb)
 # - Parses GenBank file
 # - Prunes data read from GenBank file
@@ -37,6 +38,8 @@ require "sqp_utils.pm";
 # - Translates CDS (if any) and creates BLAST db
 # - Builds CM 
 # - Presses CM 
+# - Writes the CM consensus (cmemit -c) to .fa (the reference if --skipbuild)
+#   and creates blastn db from it
 # - Writes model info file
 # - Writes optional output files
 # 
@@ -51,6 +54,7 @@ my $env_vadr_easel_dir    = utl_DirEnvVarValid("VADREASELDIR");
 # make sure the required executables exist and are executable
 my %execs_H = (); # hash with paths to all required executables
 $execs_H{"cmbuild"}       = $env_vadr_infernal_dir . "/cmbuild";
+$execs_H{"cmemit"}        = $env_vadr_infernal_dir . "/cmemit";
 $execs_H{"cmfetch"}       = $env_vadr_infernal_dir . "/cmfetch";
 $execs_H{"cmpress"}       = $env_vadr_infernal_dir . "/cmpress";
 $execs_H{"hmmbuild"}      = $env_vadr_hmmer_dir    . "/hmmbuild";
@@ -142,7 +146,7 @@ opt_Add("--cminfile", "string",  undef,       $g,   undef, "--skipbuild",       
 
 $opt_group_desc_H{++$g} = "options for skipping stages";
 #       option             type       default     group requires   incompat  preamble-output                                    help-output    
-opt_Add("--skipbuild",     "boolean", 0,         $g,    undef,     undef,    "skip the cmbuild step",                           "skip the cmbuild and blastn db creation steps", \%opt_HH, \@opt_order_A);
+opt_Add("--skipbuild",     "boolean", 0,         $g,    undef,     undef,    "skip the cmbuild step",                           "skip the cmbuild step (.fa will hold the reference seq, not the CM consensus)", \%opt_HH, \@opt_order_A);
 opt_Add("--onlyurl",       "boolean", 0,         $g,    undef,"--stk,--ingb,--inft",  "output genbank file url for accession and exit",  "output genbank file url for accession and exit", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "optional output files";
@@ -364,32 +368,41 @@ if(defined $addminfo_file) {
 ###################################################
 # Fetch the fasta file (if necessary) and parse it
 ###################################################
-my $fa_file = $out_root . ".fa";
+# The reference sequence is saved exactly as fetched (or as given
+# with --infa) in $ref_fa_file. That file is a record of what the
+# model was built from; no VADR program reads it. The blastn db
+# fasta file ($out_root.fa) is written later, from the CM consensus
+# (brief 26_1117-010).
+my $ref_fa_file = $out_root . ".ref.fa";
 my %seq_H = ();
 if(opt_IsUsed("--infa", \%opt_HH)) { 
-  utl_RunCommand("cp " . opt_Get("--infa", \%opt_HH) . " $fa_file", opt_Get("-v", \%opt_HH), 0, $FH_HR);
+  utl_RunCommand("cp " . opt_Get("--infa", \%opt_HH) . " $ref_fa_file", opt_Get("-v", \%opt_HH), 0, $FH_HR);
+  ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "ref-fa", $ref_fa_file, 1, 1, "reference fasta file for $mdl_name as given with --infa (not read by any VADR program)");
 }
 else { 
   $start_secs = ofile_OutputProgressPrior("Fetching FASTA file", $progress_w, $log_FH, *STDOUT);
-  vdr_EutilsFetchToFile($fa_file, $mdl_name, "nuccore", "fasta", 5, $ofile_info_HH{"FH"});  # number of attempts to fetch to make before dying
-  ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "fasta", $fa_file, 1, 1, "fasta file for $mdl_name");
+  vdr_EutilsFetchToFile($ref_fa_file, $mdl_name, "nuccore", "fasta", 5, $ofile_info_HH{"FH"});  # number of attempts to fetch to make before dying
+  ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "ref-fa", $ref_fa_file, 1, 1, "reference fasta file for $mdl_name as fetched (not read by any VADR program)");
   ofile_OutputProgressComplete($start_secs, undef, $log_FH, *STDOUT);
 }
 $start_secs = ofile_OutputProgressPrior("Parsing FASTA file", $progress_w, $log_FH, *STDOUT);
-vdr_ParseSeqFileToSeqHash($fa_file, \%seq_H, $FH_HR);
+vdr_ParseSeqFileToSeqHash($ref_fa_file, \%seq_H, $FH_HR);
+if(-e $ref_fa_file . ".ssi") { # created when parsing, remove it, $ref_fa_file is not used again
+  utl_FileRemoveUsingSystemRm($ref_fa_file . ".ssi", "v-build.pl main", \%opt_HH, $FH_HR);
+}
 my @fetched_seq_A = (sort keys %seq_H);
 if(scalar(@fetched_seq_A) != 1) { 
-  ofile_FAIL("ERROR did not fetch exactly 1 sequence from fasta file $fa_file\n", 1, $FH_HR);
+  ofile_FAIL("ERROR did not fetch exactly 1 sequence from fasta file $ref_fa_file\n", 1, $FH_HR);
 }
 my $mdl_name_ver = $fetched_seq_A[0];
 # make sure it's the right sequence
 if($mdl_name_ver =~ /(\S+)\.\d+/) { 
   if($1 ne $mdl_name) { 
-    ofile_FAIL("ERROR did not fetch correct sequence from fasta file $fa_file (expected accession.version starting with $mdl_name, got $mdl_name_ver)\n", 1, $FH_HR);
+    ofile_FAIL("ERROR did not fetch correct sequence from fasta file $ref_fa_file (expected accession.version starting with $mdl_name, got $mdl_name_ver)\n", 1, $FH_HR);
   }
 }
 else {
-  ofile_FAIL("ERROR did not fetch correct sequence from fasta file $fa_file (expected accession.version starting with $mdl_name, got $mdl_name_ver)\n", 1, $FH_HR);
+  ofile_FAIL("ERROR did not fetch correct sequence from fasta file $ref_fa_file (expected accession.version starting with $mdl_name, got $mdl_name_ver)\n", 1, $FH_HR);
 }
 ofile_OutputProgressComplete($start_secs, undef, $log_FH, *STDOUT);
 
@@ -638,49 +651,11 @@ else {
   # --stk not used, we create it from the fasta file we read
   $start_secs = ofile_OutputProgressPrior("Reformatting FASTA file to Stockholm file", $progress_w, $log_FH, *STDOUT);
 
-  sqf_EslReformatRun($execs_H{"esl-reformat"}, undef, $fa_file, $stk_file, "afa", "stockholm", \%opt_HH, $FH_HR);
+  sqf_EslReformatRun($execs_H{"esl-reformat"}, undef, $ref_fa_file, $stk_file, "afa", "stockholm", \%opt_HH, $FH_HR);
   ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "stk", $stk_file, 1, 1, "Stockholm alignment file for $mdl_name");
 
   ofile_OutputProgressComplete($start_secs, undef, $log_FH, *STDOUT);
 }
-
-###########################
-# Build the blastn database
-###########################
-$start_secs = ofile_OutputProgressPrior("Building BLAST nucleotide database ", $progress_w, $log_FH, *STDOUT);
-my $tmp_blastn_fa_file = $out_root . ".fa.tmp";
-my $blastn_fa_file     = $out_root . ".fa";
-
-sqf_EslReformatRun($execs_H{"esl-reformat"}, "-d -u", $fa_file, $tmp_blastn_fa_file, "fasta", "fasta", \%opt_HH, $FH_HR);
-ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "blastn-fa",  $blastn_fa_file, 1, 1, "nucleotide blastn db fasta sequence file for $mdl_name");
-my $nt_sqfile    = Bio::Easel::SqFile->new({ fileLocation => $tmp_blastn_fa_file });
-my $tmp_seq_name = $nt_sqfile->fetch_seq_name_given_ssi_number(0);
-my $tmp_sqstring = $nt_sqfile->fetch_seq_to_sqstring($tmp_seq_name);
-printf { $ofile_info_HH{"FH"}{"blastn-fa"} } ">" . $mdl_name . "\n" . seq_SqstringAddNewlines($tmp_sqstring, 60);
-close $ofile_info_HH{"FH"}{"blastn-fa"};
-
-# run makeblastdb
-sqf_BlastDbCreate($execs_H{"makeblastdb"}, "nucl", $blastn_fa_file, \%opt_HH, $FH_HR);
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-nhr", $blastn_fa_file . ".nhr", 1, 1, "BLAST db .nhr file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-nin", $blastn_fa_file . ".nin", 1, 1, "BLAST db .nin file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-nsq", $blastn_fa_file . ".nsq", 1, 1, "BLAST db .nsq file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-ndb", $blastn_fa_file . ".ndb", 1, 1, "BLAST db .ndb file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-not", $blastn_fa_file . ".not", 1, 1, "BLAST db .not file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-ntf", $blastn_fa_file . ".ntf", 1, 1, "BLAST db .ntf file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-nto", $blastn_fa_file . ".nto", 1, 1, "BLAST db .nto file for $mdl_name");
-ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-njs", $blastn_fa_file . ".njs", 1, 1, "BLAST db .njs file for $mdl_name");
-
-if(! opt_Get("--keep", \%opt_HH)) { 
-  utl_FileRemoveUsingSystemRm($tmp_blastn_fa_file, "v-build.pl main", \%opt_HH, $FH_HR);
-  if(-e $tmp_blastn_fa_file . ".ssi") { 
-    utl_FileRemoveUsingSystemRm($tmp_blastn_fa_file . ".ssi", "v-build.pl main", \%opt_HH, $FH_HR);
-  }
-}
-# index the new file
-my $sfetch_cmd = $execs_H{"esl-sfetch"} . " --index $blastn_fa_file > /dev/null";
-utl_RunCommand($sfetch_cmd, opt_Get("-v", \%opt_HH), 0, $FH_HR);
-
-ofile_OutputProgressComplete($start_secs, undef,  $log_FH, *STDOUT);
 
 ######################################################################
 # Finish populating @{$ftr_info_HAH{$mdl_name} and create @sgm_info_AH
@@ -885,6 +860,48 @@ if(! opt_Get("--skipbuild", \%opt_HH)) {
   ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "cmpress", $cmpress_file,     1, 1, "cmpress output file");
 }
 
+#######################################################################
+# Write the blastn db fasta file and build the blastn db from it.
+# If we built a CM, the fasta file holds the CM consensus as output by
+# 'cmemit -c' (RNA, mixed case), so it is written after the CM is
+# built. If --skipbuild was used there is no CM, and the fasta file
+# holds the reference sequence (DNA, uppercase), which v-annotate.pl
+# will use as the model with -s and --glsearch (brief 26_1117-010).
+#######################################################################
+$start_secs = ofile_OutputProgressPrior("Building BLAST nucleotide database ", $progress_w, $log_FH, *STDOUT);
+my $blastn_fa_file = $out_root . ".fa";
+if(defined $cm_file) { 
+  write_cm_consensus_fasta($execs_H{"cmemit"}, $cm_file, $mdl_name, $mdllen, $blastn_fa_file, $out_root, \%opt_HH, \%ofile_info_HH);
+}
+else { 
+  my $tmp_blastn_fa_file = $out_root . ".fa.tmp";
+  sqf_EslReformatRun($execs_H{"esl-reformat"}, "-d -u", $ref_fa_file, $tmp_blastn_fa_file, "fasta", "fasta", \%opt_HH, $FH_HR);
+  ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "blastn-fa",  $blastn_fa_file, 1, 1, "nucleotide blastn db fasta sequence file for $mdl_name (reference sequence, no CM built due to --skipbuild)");
+  my $nt_sqfile    = Bio::Easel::SqFile->new({ fileLocation => $tmp_blastn_fa_file });
+  my $tmp_seq_name = $nt_sqfile->fetch_seq_name_given_ssi_number(0);
+  my $tmp_sqstring = $nt_sqfile->fetch_seq_to_sqstring($tmp_seq_name);
+  printf { $ofile_info_HH{"FH"}{"blastn-fa"} } ">" . $mdl_name . "\n" . seq_SqstringAddNewlines($tmp_sqstring, 60);
+  close $ofile_info_HH{"FH"}{"blastn-fa"};
+  if(! opt_Get("--keep", \%opt_HH)) { 
+    utl_FileRemoveUsingSystemRm($tmp_blastn_fa_file, "v-build.pl main", \%opt_HH, $FH_HR);
+    if(-e $tmp_blastn_fa_file . ".ssi") { 
+      utl_FileRemoveUsingSystemRm($tmp_blastn_fa_file . ".ssi", "v-build.pl main", \%opt_HH, $FH_HR);
+    }
+  }
+}
+
+# run makeblastdb
+sqf_BlastDbCreate($execs_H{"makeblastdb"}, "nucl", $blastn_fa_file, \%opt_HH, $FH_HR);
+foreach my $sfx ("nhr", "nin", "nsq", "ndb", "not", "ntf", "nto", "njs") { 
+  ofile_AddClosedFileToOutputInfo(\%ofile_info_HH, "blastdb-" . $sfx, $blastn_fa_file . "." . $sfx, 1, 1, "BLAST db ." . $sfx . " file for $mdl_name");
+}
+
+# index the new file
+my $sfetch_cmd = $execs_H{"esl-sfetch"} . " --index $blastn_fa_file > /dev/null";
+utl_RunCommand($sfetch_cmd, opt_Get("-v", \%opt_HH), 0, $FH_HR);
+
+ofile_OutputProgressComplete($start_secs, undef,  $log_FH, *STDOUT);
+
 ########################
 # Output model info file
 ########################
@@ -988,6 +1005,81 @@ sub stockholm_validate_single_sequence_input {
   }
 
   return $msa->has_ss_cons;
+}
+
+#################################################################
+# Subroutine: write_cm_consensus_fasta()
+# Incept:     EPN, Tue Dec  1 2026 (w/Claude)
+#
+# Synopsis: Write the consensus sequence of a single-model CM file,
+#           as output by 'cmemit -c', to a fasta file, with the
+#           sequence named <mdl_name>. The sequence is written as
+#           cmemit outputs it (RNA, mixed case), only the name is
+#           changed.
+#
+# Arguments:
+#  $cmemit:         path to cmemit executable
+#  $cm_file:        CM file with exactly 1 CM
+#  $mdl_name:       name of the model, the sequence name to output
+#  $exp_len:        expected length of the consensus sequence (the model length)
+#  $out_fa_file:    fasta file to create
+#  $out_root:       output root, for naming the temporary cmemit output file
+#  $opt_HHR:        REF to 2D hash of option values, see top of sqp_opts.pm for description, PRE-FILLED
+#  $ofile_info_HHR: REF to the 2D hash of output file information
+#
+# Returns:    void
+#
+# Dies:       if cmemit does not output exactly 1 sequence named
+#             <mdl_name>-cmconsensus or <mdl_name>-hmmconsensus, or
+#             if its length is not $exp_len
+#################################################################
+sub write_cm_consensus_fasta {
+  my $sub_name = "write_cm_consensus_fasta";
+  my $nargs_expected = 8;
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+
+  my ($cmemit, $cm_file, $mdl_name, $exp_len, $out_fa_file, $out_root, $opt_HHR, $ofile_info_HHR) = @_;
+  my $FH_HR = $ofile_info_HHR->{"FH"};
+
+  my $cmemit_file = $out_root . ".cmemit.fa";
+  utl_RunCommand("$cmemit -c $cm_file > $cmemit_file", opt_Get("-v", $opt_HHR), 0, $FH_HR);
+
+  # parse the cmemit output, it should have exactly 1 sequence 
+  my @seq_name_A = ();
+  my $sqstring = "";
+  open(IN, $cmemit_file) || ofile_FileOpenFailure($cmemit_file, $sub_name, $!, "reading", $FH_HR);
+  while(my $line = <IN>) { 
+    chomp $line;
+    if($line =~ /^>(\S+)/) { 
+      push(@seq_name_A, $1);
+    }
+    else { 
+      $line =~ s/\s+//g;
+      $sqstring .= $line;
+    }
+  }
+  close(IN);
+  if((scalar(@seq_name_A) != 1) || 
+     (($seq_name_A[0] ne ($mdl_name . "-cmconsensus")) && ($seq_name_A[0] ne ($mdl_name . "-hmmconsensus")))) { 
+    ofile_FAIL(sprintf("ERROR in $sub_name, expected exactly 1 sequence named $mdl_name-cmconsensus or $mdl_name-hmmconsensus in cmemit output file $cmemit_file, but read %d (%s)", scalar(@seq_name_A), join(",", @seq_name_A)), 1, $FH_HR);
+  }
+  my $cons_len = length($sqstring);
+  if($cons_len != $exp_len) { 
+    ofile_FAIL("ERROR in $sub_name, CM consensus length ($cons_len) differs from the reference sequence length ($exp_len).\nThe CM must have one consensus position per reference position. If you used --cminfile, check its cmbuild options.", 1, $FH_HR);
+  }
+
+  ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, "blastn-fa", $out_fa_file, 1, 1, "nucleotide blastn db fasta sequence file for $mdl_name (CM consensus from cmemit -c)");
+  print { $FH_HR->{"blastn-fa"} } ">" . $mdl_name . "\n" . seq_SqstringAddNewlines($sqstring, 60);
+  close $FH_HR->{"blastn-fa"};
+
+  if(opt_Get("--keep", $opt_HHR)) { 
+    ofile_AddClosedFileToOutputInfo($ofile_info_HHR, "cmemit", $cmemit_file, 1, 1, "cmemit -c output file (CM consensus)");
+  }
+  else { 
+    utl_FileRemoveUsingSystemRm($cmemit_file, $sub_name, $opt_HHR, $FH_HR);
+  }
+
+  return;
 }
 
 #################################################################
