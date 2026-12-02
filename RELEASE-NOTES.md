@@ -453,7 +453,8 @@
       error when RF letters are edited for a CM built with
       `cmbuild --hand`. The RF annotation and fasta sequence must be the
       CM consensus exactly, including case and `U` (not `T`); any
-      difference gives exit status 1. `--fix <dir>` writes corrected
+      difference gives exit status 1. Models built by `v-build.pl`
+      from this release pass it (see the `v-build.pl` entry above). `--fix <dir>` writes corrected
       copies of the fasta file and alignments. See
       [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
       The same section notes that `cmbuild -O` output lacks the
