@@ -22,6 +22,7 @@ for i in \
     iss72-multisgmcstart \
     iss83-fsinsert \
     iss91-trimscript \
+    iss93-handrfseed \
     ; do
     $VADRSCRIPTSDIR/v-test.pl -f --rmout $VADRSCRIPTSDIR/testfiles/github-issues/$i/$i.testin vt-$i
     if [ $? != 0 ]; then

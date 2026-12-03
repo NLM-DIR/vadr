@@ -26,6 +26,15 @@
       positions for the same insertion or deletion. Positive strand
       behavior is unchanged. A model with such exceptions on a negative
       strand CDS may need its values checked (PR #109).
+    - for models built with this version of `v-build.pl`, the
+      `.vadr.fa` file (the sequence that goes into a library's
+      `<key>.fa` file) is the CM consensus sequence as output by
+      `cmemit -c`, in RNA with uppercase and lowercase letters, not the
+      GenBank sequence. The GenBank sequence, exactly as fetched, is now
+      in the new `.vadr.ref.fa` file, which no VADR program reads.
+      Scripts that expect `<key>.fa` to hold the reference sequence in
+      uppercase DNA may need updating. Libraries built with earlier
+      versions are unaffected until rebuilt (see `v-build.pl` below).
     - several output files change format (see below); scripts that
       parse them may need updating, in particular for the new `.alc`
       columns, the new `annotated_frame:N;` field in frameshift alert
@@ -141,6 +150,24 @@
       `--mnf_legacy` with `--ncf drop`. `misc_not_failure` on ncf type
       features is not recommended for new models. See
       [`annotate.md`](documentation/annotate.md#ncf-mnf-legacy) (PR #124).
+    - new `--ncf misc` policy, for runs not intended for GenBank
+      submission: every ncf type feature is treated as if it had
+      `misc_not_failure:"1"`. An alert that can be made non-fatal by
+      `misc_not_failure` does not fail the sequence; instead the
+      feature is output as a `misc_feature` with a `similar to X` note
+      (X is the feature's product or gene, or its type if it has
+      neither). Other fatal alerts still fail the sequence. As with
+      `--ncf drop`, a low similarity region that overlaps an ncf type
+      feature is also judged at the sequence level as if the feature
+      were not annotated, and a completely deleted ncf type feature
+      gets the non-fatal `deletina` alert. A feature with
+      `misc_not_failure:"1"` in the model info file still absorbs
+      overlapping low similarity regions and does not count towards
+      the `nmiscftr` threshold, as with `--ncf fail`, so `--ncf misc`
+      never fails a sequence that `--ncf fail` passes because of it.
+      `ncf_always_fail:"1"` opts a feature out, as with `--ncf drop`;
+      `--mnf_legacy` cannot be used with `--ncf misc`. See
+      [`annotate.md`](documentation/annotate.md#ncf) (PR #148).
     - new `.minfo` exception keys `insertn_mdl_exc`, `deletin_mdl_exc`
       and `indfstr_mdl_exc`: the recommended alternatives to the
       existing `insertn_exc`, `deletin_exc` and `indfstr_exc` keys, for
@@ -392,6 +419,18 @@
       its error, and stops the other workers; previously the run could
       wait for many hours. `--split --wait <n>` without `-p`, which
       failed on every input, now works (PR #110).
+    - fixes `-s` with alignment output (`--out_stk`, `--out_afa`,
+      `--out_rpstk`, `--out_rpafa`, `--keep` or `--draw_r2dt`), which
+      could fail in `esl-alimerge` ("All alignments must have identical
+      #=GC RF annotation") when any sequence had an end aligned with
+      `cmalign`. This happened with CMs built with `cmbuild --hand` whose
+      RF annotation differs from the consensus sequence, and with some
+      CMs without basepairs, including 68 `flu` models and two `calici`
+      (norovirus) models. Annotation was not affected. With `-s`,
+      output alignments now always have the RF annotation `cmalign`
+      outputs for the model; for those `flu` and `calici` models, `-s`
+      alignments that were output before now differ only in the case
+      of some RF characters (github issue #93).
 
   * **`v-scan.pl`**
     - with `-m`, new output files combine all libraries and list every
@@ -416,6 +455,31 @@
       [`scan.md`](documentation/scan.md#clsfb) (PR #129).
     - `v-scan.pl -m --cpu <n>` on a small input no longer fails on the
       second library (github issue #132; PR #131)
+
+  * **`v-build.pl`**
+    - the BLAST nucleotide database fasta file `.vadr.fa` now holds the
+      CM consensus sequence as output by `cmemit -c` (RNA, uppercase
+      and lowercase), named after the model, so that a model's `.fa`
+      sequence, CM consensus and classification alignment `#=GC RF`
+      annotation can all agree exactly. It differs from the reference
+      sequence in case, `U` for `T`, positions that are ambiguous
+      nucleotides in the reference and, for models built with a
+      structure (`--stk`), positions in non-canonical base pairs. The
+      file and its BLAST database are now created after `cmbuild`.
+      Previously the file held the reference sequence in uppercase DNA.
+      With `--skipbuild` (no CM) it still does.
+    - new output file `.vadr.ref.fa`: the reference sequence exactly as
+      fetched (or as given with `--infa`), as a record of what the model
+      was built from. No VADR program reads it. Previously the fetched
+      file was overwritten.
+    - `v-annotate.pl` changes for such `<key>.fa` files, with no effect
+      on existing libraries: with `-r`, `U` in the model sequence is
+      treated as `T` when replacing Ns and when counting matching
+      nucleotides; with `-s --glsearch`, output alignments
+      (`--out_stk`, `--keep`, etc.) no longer fail with "All alignments
+      must have identical #=GC RF annotation".
+    - the `--skipbuild` help no longer says that the BLAST nucleotide
+      database is not created (it always was)
 
   * **other scripts and documentation**
     - `vadr-install.sh` now installs `flavi` model library version

@@ -1349,20 +1349,37 @@ sub join_alignments_and_add_unjoinbl_alerts {
   # if we do if we are outputting an alignment eventually then we
   # want to recreate it from cmemit because we are going to
   # eventually merge the alignments in which case we need all RF
-  # annotation to be identical (equal to cmemit seq)
-  if(! (opt_Get("--keep", $opt_HHR) || opt_Get("--out_stk", $opt_HHR) || opt_Get("--out_afa", $opt_HHR) || opt_Get("--out_rpstk", $opt_HHR) || opt_Get("--out_rpafa", $opt_HHR))) { 
+  # annotation to be identical (equal to the RF annotation cmalign
+  # outputs). --draw_r2dt also merges the alignments (it forces
+  # .stk output, see output_alignments() in v-annotate.pl).
+  if(! (opt_Get("--keep", $opt_HHR) || opt_Get("--out_stk", $opt_HHR) || opt_Get("--out_afa", $opt_HHR) || opt_Get("--out_rpstk", $opt_HHR) || opt_Get("--out_rpafa", $opt_HHR) || opt_Get("--draw_r2dt", $opt_HHR))) { 
     $mdl_consensus_sqstring = (defined $mdl_info_AHR->[$mdl_idx]{"cseq"}) ? $mdl_info_AHR->[$mdl_idx]{"cseq"} : undef;
   }
   if(! defined $mdl_consensus_sqstring) { 
     if(! $do_glsearch) { 
-      my $cseq_fa_file = $out_root . "." . $mdl_name . ".cseq.fa";
-      $mdl_info_AHR->[$mdl_idx]{"cseq"} = vdr_CmemitConsensus($execs_HR, $cm_file, $mdl_name, $cseq_fa_file, $opt_HHR, $ofile_info_HHR);
-      $mdl_consensus_sqstring = $mdl_info_AHR->[$mdl_idx]{"cseq"};
-      ofile_AddClosedFileToOutputInfo($ofile_info_HHR, $mdl_name . ".cseq.fa", $cseq_fa_file, 0, opt_Get("--keep", $opt_HHR), "fasta with consensus sequence for model $mdl_name");
+      # Use the RF annotation cmalign will output for this model,
+      # which is the consensus sequence ('cmemit -c') unless the CM was
+      # built with 'cmbuild --hand' from an alignment with RF annotation,
+      # in which case it is that RF annotation (GitHub issue #93).
+      # Don't store this in $mdl_info_AHR->[$mdl_idx]{"cseq"}, it may
+      # not be a sequence.
+      my $rf_stk_file = $out_root . "." . $mdl_name . ".rf.stk";
+      $mdl_consensus_sqstring = vdr_CmemitRF($execs_HR, $cm_file, $mdl_name, $rf_stk_file, $opt_HHR, $ofile_info_HHR);
+      if(length($mdl_consensus_sqstring) != $mdl_len) { 
+        ofile_FAIL(sprintf("ERROR in $sub_name, RF annotation length from cmemit for model $mdl_name (%d) does not match model length ($mdl_len)", length($mdl_consensus_sqstring)), 1, $FH_HR);
+      }
+      ofile_AddClosedFileToOutputInfo($ofile_info_HHR, $mdl_name . ".rf.stk", $rf_stk_file, 0, opt_Get("--keep", $opt_HHR), "alignment with RF annotation for model $mdl_name");
     }
     else { 
       $mdl_consensus_sqstring = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($mdl_name);
     }
+  }
+  if($do_glsearch) { 
+    # glsearch outputs the model sequence in uppercase, so uppercase
+    # the model sequence from the blastn db fasta file (which may be
+    # the CM consensus, in mixed case) so that the RF annotation of
+    # the seed and the glsearch-aligned regions agree (brief 26_1117-010)
+    $mdl_consensus_sqstring =~ tr/a-z/A-Z/;
   }
   # printf("mdl_consensus_sqstring len: " . length($mdl_consensus_sqstring) . "\n");
 

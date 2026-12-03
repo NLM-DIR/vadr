@@ -241,7 +241,7 @@ opt_Add("--alt_pass",      "string",  undef,     $g,     undef, undef,         "
 opt_Add("--alt_fail",      "string",  undef,     $g,     undef, undef,         "specify that alert codes in <s> cause FAILure",                                              "specify that alert codes in comma-separated <s> do cause FAILure",     \%opt_HH, \@opt_order_A);
 opt_Add("--alt_mnf_yes",   "string",  undef,     $g,     undef,"--ignore_mnf", "alert codes in <s> for 'misc_not_failure' features cause misc_feature-ization, not failure", "alert codes in <s> for 'misc_not_failure' features cause misc_feature-ization, not failure", \%opt_HH, \@opt_order_A);
 opt_Add("--alt_mnf_no",    "string",  undef,     $g,     undef,"--ignore_mnf", "alert codes in <s> for 'misc_not_failure' features cause failure, not misc_feature-ization", "alert codes in <s> for 'misc_not_failure' features cause failure, not misc-feature-ization", \%opt_HH, \@opt_order_A);
-opt_Add("--ncf",           "string",  "fail",    $g,     undef, undef,         "set policy for ncf type (non-coding) features with fatal alerts to <s>",            "set policy for ncf type (non-coding) features with fatal alerts to <s>: 'fail' (seq fails) or 'drop' (ftr dropped)", \%opt_HH, \@opt_order_A);
+opt_Add("--ncf",           "string",  "fail",    $g,     undef, undef,         "set policy for ncf type (non-coding) features with fatal alerts to <s>",            "set policy for ncf type (non-coding) features with fatal alerts to <s>: 'fail' (seq fails), 'drop' (ftr dropped) or 'misc' (misc_feature)", \%opt_HH, \@opt_order_A);
 opt_Add("--mnf_legacy",   "boolean",  0,         $g,     undef, undef,         "legacy: allow 'misc_not_failure' on ncf type features with --ncf drop",                     "legacy, for existing models only: allow 'misc_not_failure' on ncf type features with --ncf drop", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "options for ignoring/forcing specific keys in the input model info (.minfo) file";
@@ -849,6 +849,10 @@ if((opt_IsUsed("--nmiscftrthr", \%opt_HH)) && (opt_Get("--nmiscftrthr", \%opt_HH
 if(! vdr_NcfPolicyIsValid(opt_Get("--ncf", \%opt_HH))) { 
   die "ERROR, --ncf <s> value must be one of: " . join(", ", vdr_NcfPolicies()) . "; read " . opt_Get("--ncf", \%opt_HH);
 }
+# --mnf_legacy only makes sense with --ncf drop; with --ncf misc it would ask for conflicting things
+if((opt_Get("--ncf", \%opt_HH) eq "misc") && (opt_Get("--mnf_legacy", \%opt_HH))) { 
+  die "ERROR, --mnf_legacy cannot be used with --ncf misc";
+}
 
 # if --lowsim5ftr <n1> or --lowsim5lftr <n2> used, <n1> must be <= <n2>
 # if --lowsim3ftr <n1> or --lowsim3lftr <n2> used, <n1> must be <= <n2>
@@ -1289,7 +1293,7 @@ for(my $mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
   vdr_FeatureInfoValidateIsDeletable(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_FeatureInfoValidateNcfPolicy(\@{$ftr_info_HAH{$mdl_name}}, $mdl_name, $FH_HR);
   vdr_FeatureInfoValidateAlternativeFeatureSet(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
-  vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
+  vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, $mdl_name, $FH_HR);
   vdr_FeatureInfoValidateCanonSpliceSites(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_SegmentInfoPopulate(\@{$sgm_info_HAH{$mdl_name}}, \@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_FeatureInfoValidateForcePosn(\@{$ftr_info_HAH{$mdl_name}}, $mdl_len, $FH_HR); # must be called after SegmentInfoPopulate
@@ -1681,6 +1685,9 @@ my $blastn_db_sqfile = undef;
 my $r_blastn_db_sqfile = undef;
 my $r_subset_blastn_db_file = undef;
 if(($do_blastn_any) || ($do_replace_ns) || ($do_glsearch) || ($do_minimap2)) { 
+  # make sure each model's sequence in the blastn db has the model's length,
+  # seed (-s), replacement (-r), glsearch and minimap2 coordinates assume it does
+  check_blastn_db_model_lengths(\%execs_H, $blastn_db_file, \@mdl_info_AH, $out_root, \@to_remove_A, \%opt_HH, \%ofile_info_HH);
   $blastn_db_sqfile = Bio::Easel::SqFile->new({ fileLocation => $blastn_db_file });
   if(defined $r_blastn_db_file) {
     $r_blastn_db_sqfile = Bio::Easel::SqFile->new({ fileLocation => $r_blastn_db_file });
@@ -2109,7 +2116,7 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
                                                 \@unjoinbl_seq_name_A, $out_root, \%opt_HH, \%ofile_info_HH);
       }
       push(@to_remove_A, (@{$stk_file_HA{$mdl_name}}));
-      if(defined $ofile_info_HH{"fullpath"}{($mdl_name . ".cseq.fa")}) { push(@to_remove_A, $ofile_info_HH{"fullpath"}{($mdl_name . ".cseq.fa")}); }
+      if(defined $ofile_info_HH{"fullpath"}{($mdl_name . ".rf.stk")}) { push(@to_remove_A, $ofile_info_HH{"fullpath"}{($mdl_name . ".rf.stk")}); }
       ofile_OutputProgressComplete($start_secs, undef, $FH_HR->{"log"}, *STDOUT);
       @{$stk_file_HA{$mdl_name}} = @joined_stk_file_A;
 
@@ -6104,9 +6111,10 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
             my $alt_scoords = "seq:VADRNULL;"; # feature is deleted, no sequence info available
             my $alt_mcoords = "mdl:" . $ftr_info_AHR->[$ftr_idx]{"coords"} . ";";
             # determine which code to use depending on is_deletable value from ftr_info,
-            # features whose non-coding feature (ncf) policy action is 'drop' (see 
+            # features whose non-coding feature (ncf) policy action is 'drop' or 'misc' (see 
             # vadr.pm::vdr_FeatureAlertNcfAction()) are treated as if is_deletable is 1
-            my $alt_code    = ($ftr_info_AHR->[$ftr_idx]{"is_deletable"} || (vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, "deletins") eq "drop")) ? "deletina" : "deletins";
+            my $ncf_action  = vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, "deletins");
+            my $alt_code    = ($ftr_info_AHR->[$ftr_idx]{"is_deletable"} || ($ncf_action eq "drop") || ($ncf_action eq "misc")) ? "deletina" : "deletins";
             alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, $alt_code, $seq_name, 
                                         sprintf("%s%s%s feature number %s: %s",
                                                 $alt_scoords, $alt_mcoords,
@@ -14376,7 +14384,9 @@ sub output_feature_table {
                 if(vdr_FeatureTypeCanBecomeMiscFeature($ftr_info_AHR, $ftr_idx)) { 
                   $is_misc_feature = 1;
                   $feature_type = "misc_feature";
-                  if((! $have_fatal_alt) && ($have_misc_alt)) { 
+                  # ncf type features with misc_not_failure:"1" in the model info file do not 
+                  # count with --ncf misc, as with --ncf fail (see vadr.pm::vdr_FeatureNcfMiscModelMnf())
+                  if((! $have_fatal_alt) && ($have_misc_alt) && (! vdr_FeatureNcfMiscModelMnf($ftr_info_AHR, $ftr_idx))) { 
                     $cur_nmiscftr++; 
                   }
                 }
@@ -14467,7 +14477,7 @@ sub output_feature_table {
               }
             }
             else { # we are a misc_feature, add the 'similar to X' note
-              $ftr_out_str .= sprintf("\t\t\t%s\t%s\n", "note", "similar to " . $ftr_info_AHR->[$ftr_idx]{"outname"});
+              $ftr_out_str .= sprintf("\t\t\t%s\t%s\n", "note", "similar to " . vdr_FeatureMiscFeatureSimilarToName($ftr_info_AHR, $ftr_idx));
             }
             
             # push to the output hash
@@ -16495,6 +16505,7 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
     if(! defined $mdlsq_sqstring_H{$mdlsq_name}) { 
       $mdlsq_sqstring_H{$mdlsq_name} = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($mdlsq_name);
       $mdlsq_sqstring_H{$mdlsq_name} =~ tr/a-z/A-Z/; # upper-caseize
+      $mdlsq_sqstring_H{$mdlsq_name} =~ tr/U/T/;     # DNA-ize, model seqs can be RNA (CM consensus) (brief 26_1117-010)
       $mdlsq_len_H{$mdlsq_name} = length($mdlsq_sqstring_H{$mdlsq_name});
       @{$mdlsq_sqstring_HA{$mdlsq_name}} = ();
     }
@@ -17143,6 +17154,66 @@ sub check_if_sequence_passes {
 
   return 1; # no alerts that cause failures, sequence passes
 
+}
+
+#################################################################
+# Subroutine: check_blastn_db_model_lengths()
+# Incept:     EPN, Fri Nov 27 2026 (w/Claude)
+# Purpose:    Check that each model's sequence in the blastn db fasta
+#             file has the same length as the model ("length" in the
+#             model info file). Seed (-s), replacement (-r), glsearch
+#             and minimap2 model coordinates are positions in that
+#             sequence, and are used as model positions, so they are
+#             wrong if the lengths differ. Models with no sequence in
+#             the file are not checked (e.g. with --mlist the file only
+#             has the listed models).
+#
+#             Uses esl-seqstat so no SSI index is created for the file.
+#
+# Arguments:
+#  $execs_HR:        REF to hash with paths to executables, including "esl-seqstat"
+#  $blastn_db_file:  the blastn db fasta file
+#  $mdl_info_AHR:    REF to array of hashes with model info
+#  $out_root:        root name for output file names
+#  $to_remove_AR:    REF to array of files to remove before exiting (unless --keep), ADDED TO HERE
+#  $opt_HHR:         REF to 2D hash of option values
+#  $ofile_info_HHR:  REF to 2D hash of output file information, ADDED TO HERE
+#
+# Returns:    void
+#
+# Dies:       if any model's sequence length differs from the model length
+#
+#################################################################
+sub check_blastn_db_model_lengths {
+  my $sub_name = "check_blastn_db_model_lengths";
+  my $nargs_exp = 7;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($execs_HR, $blastn_db_file, $mdl_info_AHR, $out_root, $to_remove_AR, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  my $seqstat_file = $out_root . ".blastn.db.seqstat";
+  utl_RunCommand($execs_HR->{"esl-seqstat"} . " --dna -a $blastn_db_file > $seqstat_file", opt_Get("-v", $opt_HHR), 0, $FH_HR);
+  ofile_AddClosedFileToOutputInfo($ofile_info_HHR, "blastn.db.seqstat", $seqstat_file, 0, opt_Get("--keep", $opt_HHR), "esl-seqstat -a output for blastn db fasta file");
+  if(! opt_Get("--keep", $opt_HHR)) { push(@{$to_remove_AR}, $seqstat_file); }
+
+  my @db_seq_name_A = ();
+  my %db_seq_len_H  = ();
+  sqf_EslSeqstatOptAParse($seqstat_file, \@db_seq_name_A, \%db_seq_len_H, $FH_HR);
+
+  my $err_msg = "";
+  foreach my $mdl_info_HR (@{$mdl_info_AHR}) {
+    my $mdl_name = $mdl_info_HR->{"name"};
+    if((defined $db_seq_len_H{$mdl_name}) && ($db_seq_len_H{$mdl_name} != $mdl_info_HR->{"length"})) {
+      $err_msg .= sprintf("  %s: sequence length %d, model length %d\n", $mdl_name, $db_seq_len_H{$mdl_name}, $mdl_info_HR->{"length"});
+    }
+  }
+  if($err_msg ne "") {
+    ofile_FAIL("ERROR, the sequence for each model in $blastn_db_file must have the same length as the model, but these do not:\n" . $err_msg, 1, $FH_HR);
+  }
+
+  return;
 }
 
 #################################################################

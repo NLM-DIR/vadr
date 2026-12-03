@@ -99,7 +99,9 @@ Next, information is output about each step the script is proceeding
 through. When each step is completed, the elapsed time for that step
 is output. The first few steps for `v-build.pl` are to fetch and parse 
 a FASTA sequence file and feature table file for the input accession
-`NC_039897`. 
+`NC_039897`. The FASTA file is saved unchanged as
+`NC_039897.vadr.ref.fa`, a record of the sequence the model was built
+from; no VADR program reads it.
 
 ```
 # Fetching FASTA file                                          ... done. [    3.4 seconds]
@@ -119,15 +121,13 @@ not be stored in the VADR model files:
 ```
 
 The fetched FASTA file is then reformatted to Stockholm for input to
-`cmbuild` to create the model CM file, the BLAST nucleotide database
-is construced, feature information read from the feature tables is
-finalized internally, and CDS features are translated and used to
+`cmbuild` to create the model CM file, feature information read from
+the feature tables is finalized internally, and CDS features are translated and used to
 create the BLAST database with `makeblastdb`, and the HMMER protein
 HMM database with `hmmbuild`.
 
 ```
 # Reformatting FASTA file to Stockholm file                    ... done. [    0.0 seconds]
-# Building BLAST nucleotide database                           ... done. [    0.7 seconds]
 # Finalizing feature information                               ... done. [    0.0 seconds]
 # Translating CDS                                              ... done. [    0.2 seconds]
 # Building BLAST protein database                              ... done. [    0.3 seconds]
@@ -139,60 +139,67 @@ Next, the covariance model is built using `cmbuild`. This is by far
 the slowest step of `v-build.pl` and a rough estimate of how long it
 will take is output. The longer the sequence being modeled the longer
 this step will take.  When that completes the cm file is pressed with
-`cmpress` to prepare it for use with `v-annotate.pl`, and a BLAST
-nucleotide database is created from the CM consensus sequence. The final
+`cmpress` to prepare it for use with `v-annotate.pl`. Then the
+consensus sequence of the CM, as output by `cmemit -c` (RNA, with
+uppercase and lowercase letters), is saved as `NC_039897.vadr.fa`, with
+the model name as its name, and a BLAST nucleotide database is created
+from it. This sequence is the same as the reference sequence except
+for case, `U` in place of `T`, and positions where the reference
+has an ambiguous nucleotide (such as `N`) or, for a model built with a
+secondary structure (`--stk`), a non-canonical base pair. The final
 step is to create the model info file:
 
 ```
 # Building CM (should take roughly 10-30 minutes)              ... done. [  477.0 seconds]
 # Pressing CM file                                             ... done. [    0.4 seconds]
+# Building BLAST nucleotide database                           ... done. [    0.7 seconds]
 # Creating model info file                                     ... done. [    0.0 seconds]
 ```
 When all steps are complete, `v-build.pl` ends by outputting a list of
 relevant output files with brief descriptions:
 
 ```
-# Output printed to screen saved in:                                 NC_039897.vadr.log
-# List of executed commands saved in:                                NC_039897.vadr.cmd
-# List and description of all output files saved in:                 NC_039897.vadr.filelist
-# fasta file for NC_039897 saved in:                                 NC_039897.vadr.fa
-# feature table format file for NC_039897 saved in:                  NC_039897.vadr.tbl
-# feature table format file for YP_009538340.1 saved in:             NC_039897.vadr.YP_009538340.1.tbl
-# feature table format file for YP_009538341.1 saved in:             NC_039897.vadr.YP_009538341.1.tbl
-# feature table format file for YP_009538342.1 saved in:             NC_039897.vadr.YP_009538342.1.tbl
-# Stockholm alignment file for NC_039897 saved in:                   NC_039897.vadr.stk
-# nucleotide blastn db fasta sequence file for NC_039897 saved in:   NC_039897.vadr.fa
-# BLAST db .nhr file for NC_039897 saved in:                         NC_039897.vadr.fa.nhr
-# BLAST db .nin file for NC_039897 saved in:                         NC_039897.vadr.fa.nin
-# BLAST db .nsq file for NC_039897 saved in:                         NC_039897.vadr.fa.nsq
-# BLAST db .ndb file for NC_039897 saved in:                         NC_039897.vadr.fa.ndb
-# BLAST db .not file for NC_039897 saved in:                         NC_039897.vadr.fa.not
-# BLAST db .ntf file for NC_039897 saved in:                         NC_039897.vadr.fa.ntf
-# BLAST db .nto file for NC_039897 saved in:                         NC_039897.vadr.fa.nto
-# fasta sequence file for CDS from NC_039897 saved in:               NC_039897.vadr.cds.fa
-# fasta sequence file for translated CDS from NC_039897 saved in:    NC_039897.vadr.protein.fa
-# BLAST db .phr file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.phr
-# BLAST db .pin file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.pin
-# BLAST db .psq file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.psq
-# BLAST db .pdb file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.pdb
-# BLAST db .pot file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.pot
-# BLAST db .ptf file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.ptf
-# BLAST db .pto file for NC_039897 saved in:                         NC_039897.vadr.protein.fa.pto
-# HMMER model db file for NC_039897 saved in:                        NC_039897.vadr.protein.hmm
-# hmmbuild build output (concatenated) saved in:                     NC_039897.vadr.protein.hmmbuild
-# binary HMM and p7 HMM filter file saved in:                        NC_039897.vadr.protein.hmm.h3m
-# SSI index for binary HMM file saved in:                            NC_039897.vadr.protein.hmm.h3i
-# optimized p7 HMM filters (MSV part) saved in:                      NC_039897.vadr.protein.hmm.h3f
-# optimized p7 HMM filters (remainder) saved in:                     NC_039897.vadr.protein.hmm.h3p
-# hmmpress output file saved in:                                     NC_039897.vadr.hmmpress
-# CM file saved in:                                                  NC_039897.vadr.cm
-# cmbuild output file saved in:                                      NC_039897.vadr.cmbuild
-# binary CM and p7 HMM filter file saved in:                         NC_039897.vadr.cm.i1m
-# SSI index for binary CM file saved in:                             NC_039897.vadr.cm.i1i
-# optimized p7 HMM filters (MSV part) saved in:                      NC_039897.vadr.cm.i1f
-# optimized p7 HMM filters (remainder) saved in:                     NC_039897.vadr.cm.i1p
-# cmpress output file saved in:                                      NC_039897.vadr.cmpress
-# VADR 'model info' format file for NC_039897 saved in:              NC_039897.vadr.minfo
+# Output printed to screen saved in:                                                               NC_039897.vadr.log
+# List of executed commands saved in:                                                              NC_039897.vadr.cmd
+# List and description of all output files saved in:                                               NC_039897.vadr.filelist
+# reference fasta file for NC_039897 as fetched (not read by any VADR program) saved in:           NC_039897.vadr.ref.fa
+# feature table format file for NC_039897 saved in:                                                NC_039897.vadr.tbl
+# feature table format file for YP_009538340.1 saved in:                                           NC_039897.vadr.YP_009538340.1.tbl
+# feature table format file for YP_009538341.1 saved in:                                           NC_039897.vadr.YP_009538341.1.tbl
+# feature table format file for YP_009538342.1 saved in:                                           NC_039897.vadr.YP_009538342.1.tbl
+# Stockholm alignment file for NC_039897 saved in:                                                 NC_039897.vadr.stk
+# fasta sequence file for CDS from NC_039897 saved in:                                             NC_039897.vadr.cds.fa
+# fasta sequence file for translated CDS from NC_039897 saved in:                                  NC_039897.vadr.protein.fa
+# BLAST db .phr file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.phr
+# BLAST db .pin file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pin
+# BLAST db .psq file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.psq
+# BLAST db .pdb file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pdb
+# BLAST db .pot file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pot
+# BLAST db .ptf file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.ptf
+# BLAST db .pto file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pto
+# HMMER model db file for NC_039897 saved in:                                                      NC_039897.vadr.protein.hmm
+# hmmbuild build output (concatenated) saved in:                                                   NC_039897.vadr.protein.hmmbuild
+# binary HMM and p7 HMM filter file saved in:                                                      NC_039897.vadr.protein.hmm.h3m
+# SSI index for binary HMM file saved in:                                                          NC_039897.vadr.protein.hmm.h3i
+# optimized p7 HMM filters (MSV part) saved in:                                                    NC_039897.vadr.protein.hmm.h3f
+# optimized p7 HMM filters (remainder) saved in:                                                   NC_039897.vadr.protein.hmm.h3p
+# hmmpress output file saved in:                                                                   NC_039897.vadr.hmmpress
+# CM file saved in:                                                                                NC_039897.vadr.cm
+# cmbuild output file saved in:                                                                    NC_039897.vadr.cmbuild
+# binary CM and p7 HMM filter file saved in:                                                       NC_039897.vadr.cm.i1m
+# SSI index for binary CM file saved in:                                                           NC_039897.vadr.cm.i1i
+# optimized p7 HMM filters (MSV part) saved in:                                                    NC_039897.vadr.cm.i1f
+# optimized p7 HMM filters (remainder) saved in:                                                   NC_039897.vadr.cm.i1p
+# cmpress output file saved in:                                                                    NC_039897.vadr.cmpress
+# nucleotide blastn db fasta sequence file for NC_039897 (CM consensus from cmemit -c) saved in:   NC_039897.vadr.fa
+# BLAST db .nhr file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nhr
+# BLAST db .nin file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nin
+# BLAST db .nsq file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nsq
+# BLAST db .ndb file for NC_039897 saved in:                                                       NC_039897.vadr.fa.ndb
+# BLAST db .not file for NC_039897 saved in:                                                       NC_039897.vadr.fa.not
+# BLAST db .ntf file for NC_039897 saved in:                                                       NC_039897.vadr.fa.ntf
+# BLAST db .nto file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nto
+# VADR 'model info' format file for NC_039897 saved in:                                            NC_039897.vadr.minfo
 #
 # All output files created in directory ./NC_039897/
 ```
@@ -206,12 +213,17 @@ the files with the following suffixes:
 | file suffix | description | reference |
 |--------|-----------------------|-------------|
 | `.protein.fa.p{hr,in,sq,db,ot,tf,to}` | BLAST protein database index files, created by `makeblastdb` | binary files, not meant to be human-readable |
+| `.fa` | the model's sequence for the BLAST nucleotide database: the CM consensus sequence as output by `cmemit -c` (RNA, uppercase and lowercase), named after the model; for a model built with `--skipbuild`, the reference sequence (DNA, uppercase) | https://en.wikipedia.org/wiki/FASTA_format |
 | `.fa.n{hr,in,sq,db,ot,tf,to}` | BLAST nucleotide database index files, created by `makeblastdb` | binary files, not meant to be human-readable |
 | `.cm` | Infernal 1.1x covariance model file | http://eddylab.org/infernal/Userguide.pdf (section 9: "File and output formats") |
 | `.cm.i1{m,i,f,p}` | Infernal 1.1x covariance model index files, created by `cmpress` | binary files, not meant to be human-readable |
 | `.hmm` | HMMER 3.x HMM file | http://eddylab.org/software/hmmer/Userguide.pdf ("HMMER profile HMM files" section) |
 | `.hmm.h3{m,i,f,p}` | HMMER 3.x covariance model index files, created by `hmmpress` | binary files, not meant to be human-readable |
 | `.minfo`  | VADR model info file | [description of format](formats.md#minfo) |
+
+The `.ref.fa` file holds the reference sequence exactly as fetched
+(or as given with `--infa`). It is a record of what the model was
+built from; no VADR program reads it.
 
 You can use only this model to annotate sequences
 with `v-annotate.pl` that are similar to `NC_039897` using the
@@ -344,7 +356,7 @@ User's Guide manual page for `cmbuild` (section 8 of http://eddylab.org/infernal
 
 | ......option...... | explanation | 
 |--------|-------------| 
-| `--skipbuild` | skip the `cmbuild` step; this is mostly useful for debugging purposes, but also possibly for creating a different `.minfo` file using options like `--fadd` and/or `--qadd` for an already created model without the need to wait for the slow `cmbuild` step | 
+| `--skipbuild` | skip the `cmbuild` step; this is mostly useful for debugging purposes, but also possibly for creating a different `.minfo` file using options like `--fadd` and/or `--qadd` for an already created model without the need to wait for the slow `cmbuild` step. Because no CM is built, the `.fa` file holds the reference sequence (DNA, uppercase), not the CM consensus | 
 | `--onlyurl` | output the url for the GenBank feature table file (or GenBank-format file if `--gb` also used, and exit; possibly helpful if `v-build.pl` is having trouble fetching from GenBank, you can manually download the feature table file from a browswer with the output url and use the downloaded file with `--inft` | 
 
 ### `v-build.pl` options for optional output files<a name="options-output"></a>
@@ -375,7 +387,9 @@ for coronavirus annotation
 (https://github.com/NLM-DIR/vadr/wiki/Coronavirus-annotation), you should
 also use the `--skipbuild` option with `v-build.pl`. If you do, no CM
 files will be created so you can skip steps 4 and 8 below and ignore
-any other steps involving a `.cm` file.
+any other steps involving a `.cm` file, and the `.vadr.fa` files will
+hold the reference sequences (DNA, uppercase) instead of CM consensus
+sequences.
 
 2. Create a new directory call it `my-vadr-model-dir`, for example.
 
@@ -398,6 +412,13 @@ database from it with the command:
 ```
 $VADRBLASTDIR/makeblastdb -dbtype nucl -in my-vadr-model-dir/my.vadr.fa
 ```
+For each model, this file must hold the CM consensus sequence as
+output by `cmemit -c` (RNA, uppercase and lowercase), named after the
+model; that is what `v-build.pl` writes to `.vadr.fa`. Do not use the
+`.vadr.ref.fa` files here. Optionally, you can concatenate the
+`.vadr.ref.fa` files into `my.vadr.ref.fa` and keep it with the
+library as a record of the reference sequences; no VADR program
+reads it.
 
 7. Create an Easel index `.ssi` file for the `.vadr.fa` file you created and
 moved in step 6 with the command: 
