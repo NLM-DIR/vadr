@@ -19552,11 +19552,6 @@ sub classify_based_on_alignment {
         for($apos_p = 0; $apos_p < $full_alen; $apos_p++) {
           $seq_char = $full_seq_sqstring_A[$apos_p];
           $mdl_char = $full_mdl_sqstring_A[$apos_p];
-          # exclude N (and other non-ACGT letters, same convention as the
-          # tr/A-MO-Z// test above used to decide the NN region, brief
-          # 26_1117-004): an N can never match, so counting it as an
-          # observed/informative position would make an all-N stretch
-          # look like a real mismatch instead of no data.
           $seq_is_res = ($seq_char =~ m/[A-Z]/) ? 1 : 0;
           $mdl_is_res = ($mdl_char =~ m/[A-Z]/) ? 1 : 0;
 
