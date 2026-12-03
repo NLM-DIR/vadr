@@ -18966,6 +18966,8 @@ sub determine_intron_index {
 #           
 # Dies:     if alignment does not have RF annotation
 #           if alignment nongap RF length is not equal to $mdl_length
+#           if group (subgroup) is read from the alignment and any
+#           sequence in it has no #=GS GP (SG) annotation
 #
 #################################################################
 sub validate_and_copy_classification_alignment_file { 
@@ -19027,6 +19029,29 @@ sub validate_and_copy_classification_alignment_file {
       }
       if((defined $sg_idx) && ($msa->hasGS_given_tagidx_sqidx($sg_idx, $i))) { 
         $mdl_alninfo_HHR->{$seqname}{"subgroup"} = $msa->getGS_given_tagidx_sqidx($sg_idx, $i);
+      }
+    }
+  }
+
+  # if group (subgroup) is read from this alignment, every sequence
+  # must have GP (SG) annotation, otherwise a sequence whose nearest
+  # neighbor is one without it gets no group (subgroup)
+  # (brief 26_1117-007)
+  foreach my $grp_tag_AR (["group", "GP"], ["subgroup", "SG"]) {
+    my ($grp_key, $gs_tag) = @{$grp_tag_AR};
+    if((defined $mdl_info_HR->{$grp_key}) && (defined vdr_ModelInfoCheckForFileKey($mdl_info_HR->{$grp_key}))) {
+      my @missing_A = ();
+      for($i = 0; $i < $msa->nseq; $i++) {
+        my $seqname = $msa->get_sqname($i);
+        if(! defined $mdl_alninfo_HHR->{$seqname}{$grp_key}) {
+          $seqname =~ s/^\Q$dir_tail\E\///; # remove the prefix added above
+          push(@missing_A, $seqname);
+        }
+      }
+      my $nmissing = scalar(@missing_A);
+      if($nmissing > 0) {
+        ofile_FAIL(sprintf("ERROR, for model $mdl_name, the model info file reads $grp_key from alignment file $orig_aln_file, but %d of %d sequences in it have no #=GS $gs_tag annotation: %s%s\nAdd a line '#=GS <seqname> $gs_tag <$grp_key>' for each of them.",
+                           $nmissing, $msa->nseq, join(", ", @missing_A[0..(($nmissing < 10) ? ($nmissing-1) : 9)]), ($nmissing > 10) ? ", ..." : ""), 1, $FH_HR);
       }
     }
   }
