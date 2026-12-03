@@ -50,6 +50,7 @@ MODEL evB group:":FILE:evB.stk" subgroup:":FILE:evB.stk" cmfile:"evB.cm" length:
 
 **Key points:**
 - Both `group` and `subgroup` must reference the same alignment file
+- To classify by group only, use `:FILE:` for `group` and leave `subgroup` out (`v-annotate.pl` does not accept `subgroup` read from a file without `group`)
 - The syntax is `:FILE:<filename>` where `<filename>` is the Stockholm alignment file
 - The alignment file should be in the same directory as the `.minfo` file or in `$VADRMODELDIR`
 - You can disable this feature with `--ignore_nnclass`
@@ -117,7 +118,7 @@ MK012537.1    TTAAAACAGCCTGTGGGTTGT...
   - Any **non-gap character** (letter, uppercase or lowercase) indicates a nongap RF position used in calculations
   - Any **gap character** (`.` or `-`) indicates an insert column (gap RF position) ignored in calculations
   - Uppercase vs. lowercase letters indicate conservation level (uppercase = more conserved)
-- All sequences must have both GP and SG annotations
+- Every sequence must have a `GP` annotation if the model info file reads `group` from the alignment, and an `SG` annotation if it reads `subgroup` from it. With `group` but no `subgroup` read from the alignment (see [Model Info File Setup](#minfo-setup)), only `GP` is needed. `v-annotate.pl` stops with an error at startup if any sequence lacks a needed annotation, since a sequence whose nearest neighbor lacked it would get no group or subgroup. This is checked for every model in the model info file, but not with `--ignore_nnclass`.
 
 ## Classification Region Specification<a name="region-spec"></a>
 

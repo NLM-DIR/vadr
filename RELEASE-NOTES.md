@@ -12,6 +12,16 @@
       which corrects it and which `vadr-install.sh` now installs (see
       below); existing installs with 1.7-1 or 1.7-2 must update to
       1.7-3. `flavi` version 1.2-1 is accepted (PR #141).
+    - `v-annotate.pl` now stops with an error at startup if a model
+      info file reads `group` (`subgroup`) from a classification
+      alignment (`:FILE:`) in which any sequence has no `#=GS` `GP`
+      (`SG`) annotation. Previously a sequence whose nearest neighbor
+      lacked the annotation silently got no group (subgroup). Every
+      model in the `.minfo` file is checked, unless `--ignore_nnclass`
+      is used. A model library with such an alignment must add the
+      missing annotation (or, if only groups are wanted, stop reading
+      `subgroup` from the alignment) before it can be used with this
+      release.
     - model info files that use the new `insertn_mdl_exc`,
       `deletin_mdl_exc` or `indfstr_mdl_exc` exception keys (see below)
       require this release or later: earlier versions of `v-annotate.pl`
