@@ -1,0 +1,5 @@
+#seq  seq                       seq                                sub                    seq    mdl         num                          sub    score  diff/  seq   
+#idx  name                      len  p/f   ant  model1     grp1    grp1   score  sc/nt    cov    cov  bias  hits  str  model2     grp2    grp2    diff     nt  alerts
+#---  -----------------------  ----  ----  ---  ---------  ------  ----  ------  -----  -----  -----  ----  ----  ---  ---------  ------  ----  ------  -----  ------
+1     NC_001474-1-1500-shuf5p  1500  FAIL  yes  NC_001474  Dengue  2     2680.0  1.861  0.960  0.134     0     1    +  NC_001477  Dengue  1     2367.0  1.601  -     
+2     KX577695.1               2325  PASS  yes  NC_001474  Dengue  2     3455.0  1.487  1.000  0.217     0     1    +  NC_001477  Dengue  1     3211.0  1.278  -     

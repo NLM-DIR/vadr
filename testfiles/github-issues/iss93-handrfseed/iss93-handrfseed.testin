@@ -1,0 +1,49 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output        
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after 
+# command is run and all output files have been checked.
+#
+# All 'out:' and 'exp:' lines following a 'command:' line (and before the 
+# next 'command:' line, will be checked after that command runs. The first
+# 'out:' file is compared against the first 'exp:' file, the second 
+# 'out:' file is compared against the second 'exp:' file, the second 'out:'
+# file, etc.
+#
+# GitHub issue #93: -s with alignment output (--out_stk, --out_afa)
+# failed in esl-alimerge for a CM built with cmbuild --hand whose RF
+# annotation differs from its consensus sequence (toy-nnmask's RF
+# annotation is DNA and partly lowercase). The expected alignments
+# carry the CM's RF annotation.
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f -s --out_stk --out_afa --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nnmask $VADRSCRIPTSDIR/testfiles/toy-nnmask-seqs.fa va-iss93-hand > va-iss93-hand.out
+desc: iss93-handrfseed-hand
+out: va-iss93-hand/va-iss93-hand.vadr.pass.tbl
+out: va-iss93-hand/va-iss93-hand.vadr.fail.tbl
+out: va-iss93-hand/va-iss93-hand.vadr.alt.list
+out: va-iss93-hand/va-iss93-hand.vadr.toy-nnmask.align.stk
+out: va-iss93-hand/va-iss93-hand.vadr.toy-nnmask.align.afa
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-hand.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-hand.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-hand.vadr.alt.list
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-hand.vadr.toy-nnmask.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-hand.vadr.toy-nnmask.align.afa
+rmdir: va-iss93-hand
+#
+# Control: same options with a CM without RF annotation. Expected
+# files are from v-annotate.pl before the issue #93 fix.
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f -s --pv_skip --out_stk --out_afa --mdir $VADRSCRIPTSDIR/testfiles/models --mkey entoy100a $VADRSCRIPTSDIR/testfiles/entoy100a-fs2.fa va-iss93-std > va-iss93-std.out
+desc: iss93-handrfseed-std
+out: va-iss93-std/va-iss93-std.vadr.pass.tbl
+out: va-iss93-std/va-iss93-std.vadr.fail.tbl
+out: va-iss93-std/va-iss93-std.vadr.alt.list
+out: va-iss93-std/va-iss93-std.vadr.ENTOY100A.align.stk
+out: va-iss93-std/va-iss93-std.vadr.ENTOY100A.align.afa
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-std.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-std.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-std.vadr.alt.list
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-std.vadr.ENTOY100A.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss93-handrfseed/va-iss93-std.vadr.ENTOY100A.align.afa
+rmdir: va-iss93-std
