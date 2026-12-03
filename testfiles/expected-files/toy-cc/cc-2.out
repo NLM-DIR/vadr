@@ -12,5 +12,5 @@
     x:         20:x>U
     case-only: 12:U>u
 #
-INCONSISTENT: 1 of 1 model(s) have differences
+INCONSISTENT: 1 of 1 model(s) have differences or missing #=GS GP/SG annotation
 exit status: 1

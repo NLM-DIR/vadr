@@ -12,7 +12,7 @@
     x:         20:x>U
     case-only: 12:U>u
 #
-INCONSISTENT: 1 of 1 model(s) have differences
+INCONSISTENT: 1 of 1 model(s) have differences or missing #=GS GP/SG annotation
 #
 # --fix: wrote cc-3.fix/toy-cc-letter.fa (corrected sequence(s): toy-cc)
 # --fix: wrote cc-3.fix/toy-cc-letter.stk (corrected RF for model toy-cc)

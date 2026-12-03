@@ -34,6 +34,11 @@
 # sequence, whose <key>.fa is that sequence in uppercase DNA, do not
 # follow this convention and are reported as inconsistent.
 #
+# A classification alignment must also have #=GS GP annotation for
+# every sequence if the model info file reads group from it, and #=GS
+# SG annotation for every sequence if it reads subgroup from it;
+# otherwise the model is INCONSISTENT.
+#
 # With --fix <dir>, corrected copies of the fasta file and of each
 # classification alignment with a difference are written to <dir>;
 # the input files are never modified.
@@ -55,9 +60,11 @@ $usage .= "  For each model in <model dir>/<model key>.minfo, compares the conse
 $usage .= "  <model key>.cm (cmemit -c) with the model's sequence in <model key>.fa and with the\n";
 $usage .= "  gapless #=GC RF annotation of its classification alignment (group/subgroup ':FILE:'\n";
 $usage .= "  in the model info file), if any. Differences are reported as letter, 'x' placeholder,\n";
-$usage .= "  case-only, or T/U-only (alphabet) differences.\n\n";
+$usage .= "  case-only, or T/U-only (alphabet) differences. Also requires #=GS GP (group) and SG\n";
+$usage .= "  (subgroup) annotation for every sequence of a classification alignment that the model\n";
+$usage .= "  info file reads group and subgroup from.\n\n";
 $usage .= "  Exit status: 0 if all agree exactly, 1 if there are any differences (including case\n";
-$usage .= "               and T/U), 2 on an error\n\n";
+$usage .= "               and T/U) or missing GP/SG annotation, 2 on an error\n\n";
 $usage .= "  OPTIONS:\n";
 $usage .= "    -m <f>       : use CM file <f> instead of <model dir>/<model key>.cm\n";
 $usage .= "    -i <f>       : use model info file <f> instead of <model dir>/<model key>.minfo\n";
@@ -171,9 +178,11 @@ for(my $m = 0; $m < $nmdl; $m++) {
           my $nseq = scalar(@{$aln_HR->{"seq_A"}});
           my @no_A = grep { ! defined $aln_HR->{"gs_HH"}{$_}{$tag} } @{$aln_HR->{"seq_A"}};
           if(scalar(@no_A) > 0) {
-            printf("  WARNING: %d of %d sequences in %s have no #=GS %s annotation, so they have no %s (e.g. %s)\n",
-                   scalar(@no_A), $nseq, basename($aln_file), $tag, $grp_key, $no_A[0]);
-            $nwarn++;
+            printf("  ERROR: %d of %d sequences in %s have no #=GS %s annotation (%s is read from it): %s\n",
+                   scalar(@no_A), $nseq, basename($aln_file), $tag, $grp_key, join(" ", @no_A[0..((scalar(@no_A) < $opt_maxpos) ? $#no_A : $opt_maxpos-1)]) . ((scalar(@no_A) > $opt_maxpos) ? " ..." : ""));
+            push(@res_AH, { "model" => $name, "what" => "gs-" . $tag, "file" => basename($aln_file), "length" => $nseq,
+                            "status" => "INCONSISTENT", "positions" => join(",", @no_A) });
+            $nfail++;
           }
         }
       }
@@ -188,7 +197,7 @@ for(my $m = 0; $m < $nmdl; $m++) {
 my $nmdl_fail = scalar(keys %{{ map { $_->{"model"} => 1 } grep { $_->{"status"} eq "INCONSISTENT" } @res_AH }});
 printf("#\n");
 if($nfail > 0) {
-  printf("INCONSISTENT: %d of %d model(s) have differences\n", $nmdl_fail, $nmdl);
+  printf("INCONSISTENT: %d of %d model(s) have differences or missing #=GS GP/SG annotation\n", $nmdl_fail, $nmdl);
 }
 else {
   printf("CONSISTENT: all %d model(s) identical\n", $nmdl);
@@ -456,7 +465,12 @@ sub fix {
   my @unfixable_A = grep { ($_->{"status"} eq "INCONSISTENT") && (($_->{"nletter"} // "-") eq "-") } @{$res_AHR};
   printf("#\n");
   foreach my $res_HR (@unfixable_A) {
-    printf("# --fix: cannot fix model %s %s (%s): not found or length differs\n", $res_HR->{"model"}, $res_HR->{"what"}, $res_HR->{"file"});
+    if($res_HR->{"what"} =~ m/^gs\-(\S+)$/) {
+      printf("# --fix: cannot fix model %s %s: #=GS %s annotation must be added by hand\n", $res_HR->{"model"}, $res_HR->{"file"}, $1);
+    }
+    else {
+      printf("# --fix: cannot fix model %s %s (%s): not found or length differs\n", $res_HR->{"model"}, $res_HR->{"what"}, $res_HR->{"file"});
+    }
   }
   if(scalar(@fixable_A) == 0) {
     printf("# --fix: nothing to correct, no files written\n");

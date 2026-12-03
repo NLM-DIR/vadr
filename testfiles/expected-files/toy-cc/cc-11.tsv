@@ -1,0 +1,4 @@
+#model	what	file	length	cmlen	nletter	nx	ncase	nalpha	status	positions
+toy-cc	fasta	toy-cc.fa	32	32	0	0	0	0	IDENTICAL	-
+toy-cc	rf	toy-cc-nosg.stk	32	32	0	0	0	0	IDENTICAL	-
+toy-cc	gs-SG	toy-cc-nosg.stk	3	-	-	-	-	-	INCONSISTENT	refseq_E18
