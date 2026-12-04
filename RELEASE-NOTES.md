@@ -83,7 +83,9 @@
     - nearest-neighbor (group/subgroup) classification: a region with
       too few observed nucleotides falls back to the full sequence;
       with `-r`, replaced positions are not counted; `:FILE:` values
-      are no longer reported as a group/subgroup (PRs #115, #135 and #136)
+      are no longer reported as a group/subgroup (PRs #115, #135 and
+      #136); `nnptrgcl` also fires when the region is mostly Ns or
+      deletions, with new description and detail text (PR TBD)
     - overlapping hits are counted once in `.sqc` coverage and, with
       `-s` or `-r`, in `blastn` scores, which can add a `lowcovrg` alert
       (PR #108)
@@ -94,6 +96,19 @@
       classification (PRs #117 and #129)
 
   * **`v-annotate.pl`: new options and output files**
+    - new `--nn_altnosub` option: in nearest-neighbor (group/subgroup)
+      classification, a sequence classified on an alternative region
+      (`nnalrgcl` alert, too few nucleotides in the classification
+      region) whose top two nearest neighbors are nearly tied
+      (`nnindfcl` alert) is reported with its group but subgroup `-`,
+      and "subgroup not reported" is added to the `nnalrgcl` detail.
+      Off by default; default output is unchanged. With the option,
+      not every sequence receives a subgroup. The documentation now
+      says exactly when a nearest-neighbor classification has no
+      subgroup, and that `indfclas` and `nnindfcl` both mean the
+      reported subgroup is uncertain. See
+      [`nn-classification.md`](documentation/nn-classification.md#subgroup-reported)
+      (PR TBD).
     - new `--ncf <s>` option sets the policy for non-coding feature
       (ncf) type features (`stem_loop`, `ncRNA`, `regulatory`,
       `primer_bind`, `misc_feature`, `repeat_region` and
@@ -325,6 +340,24 @@
       PASS/FAIL and feature tables are unchanged. See
       [`annotate.md`](documentation/annotate.md#options-replace)
       (PR #135).
+    - the `nnptrgcl` (PARTIAL_REGION_CLASSIFICATION_NN) alert's
+      coverage is now the fraction of the classification region's
+      positions at which the sequence has a nucleotide (not a gap, not
+      an N, not a `-r` replaced position), instead of the fraction of
+      the region the sequence spans. It now also fires when a sequence
+      spans the region but is mostly Ns or deletions in it, so a
+      classification based on few nucleotides is still flagged now that
+      Ns no longer lower the identity (see the bug fix below). Its long
+      description and detail text changed (e.g. `363 of 927 positions
+      in region 2389..3315:+ are nucleotides (0.392<0.500); sequence
+      spans 2515..2877:+`), and the
+      `--nn_partclass` help now calls it a coverage threshold. For a
+      sequence with no Ns or deletions in the region, the alert is
+      unchanged. Only this non-fatal alert can change; PASS/FAIL,
+      group/subgroup values and feature tables are unchanged. The
+      `nnalrgcl` (ALT_REGION_CLASSIFICATION_NN) long description now
+      also says "(not gaps or Ns)", matching how it has been computed
+      since PR #136 (PR TBD).
     - for a model that uses nearest-neighbor classification
       (`:FILE:` group and subgroup values in the `.minfo` file),
       sequences that are not classified by nearest neighbor (e.g.
@@ -370,6 +403,27 @@
       (github issue #127; PR #128)
     - fixes `--split --origfa`, which deleted the input file when the
       input ended up in a single chunk (github issue #132; PR #131)
+    - fixes nearest-neighbor (group/subgroup) classification's second-best
+      match: an operator precedence bug could let a reference of the same
+      subgroup as the best match become the reported second-best match,
+      which could suppress a legitimate `nnindfcl` alert (PR TBD)
+    - fixes a crash (`model and sequence MSAs have different lengths`)
+      classifying a model library with two or more models that each use
+      `:FILE:` nearest-neighbor classification in the same `--mdir`; the
+      `--keep`-only `.<model>.model.stk` output file is now named per
+      model (previously a single, unnamespaced `.model.stk` file was
+      overwritten by each model in turn, so only the last model's own
+      classification worked) (PR TBD)
+    - nearest-neighbor (group/subgroup) classification's identity
+      calculation no longer counts an ambiguous (`N`) residue as an
+      observed/informative position, in either sequence or reference;
+      an `N` can never match, so counting it inflated the denominator
+      and could report a misleadingly low identity (previously as low
+      as 0.0000) and a spurious `LOW_ID_CLASSIFICATION_NN` (`nnloidcl`)
+      alert for a sequence whose only difference from its nearest
+      neighbor was Ns. If no reference sequence has even one
+      informative position left, no NN call is made (group/subgroup
+      `-`) instead of an arbitrary tied winner (PR TBD)
     - with `--split`, a run in which a chunk fails now exits with an
       error within about two minutes, naming the failed chunk and quoting
       its error, and stops the other workers; previously the run could
@@ -456,11 +510,36 @@
       held-out folds written with `--cv`. See the
       [exceptions section of `annotate.md`](documentation/annotate.md#exceptionspropose)
       (PR #134).
+    - new miniscript `miniscripts/vadr-check-model-consensus.pl` checks
+      that each model's CM consensus sequence, its sequence in the
+      model library's fasta file and the `#=GC RF` annotation of its
+      classification alignment agree. They can disagree without any
+      error when RF letters are edited for a CM built with
+      `cmbuild --hand`. The RF annotation and fasta sequence must be the
+      CM consensus exactly, including case and `U` (not `T`); any
+      difference gives exit status 1, as does a classification
+      alignment sequence without the `#=GS` `GP`/`SG` annotation the
+      model info file needs. Models built by `v-build.pl`
+      from this release pass it (see the `v-build.pl` entry above). `--fix <dir>` writes corrected
+      copies of the fasta file and alignments. See
+      [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
+      The same section notes that `cmbuild -O` output lacks the
+      `#=GS` group and subgroup annotation that classification needs.
+      The RF annotation in the nearest-neighbor classification
+      documentation examples, and of its tutorial alignment
+      (`documentation/nn-files/toy-nn.stk`), is now the CM consensus.
     - `README.md` has a new top section with a logo, links and example
       output (PRs #121 and #123); GitHub links in the documentation now
       point to `NLM-DIR/vadr`; documentation fixes, including the
       `misc_not_failure` option description and the nearest-neighbor
       classification alignment requirements
+    - the `--fstminntt` and `--fstminnti` help text and their
+      `annotate.md` descriptions now say what the code does: `<n>` is
+      the minimum length of a region in an unexpected frame that
+      triggers a frameshift alert (a region of length `<n>` is
+      reported). They previously described `<n>` as the maximum length
+      allowed without an alert, which was off by one. Behavior is
+      unchanged
 
 ---
 ### VADR 1.7.3 release (September 2026)

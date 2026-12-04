@@ -284,7 +284,7 @@ opt_Add("--lowsc",      "real",      0.3,       $g,   undef,   undef,           
 opt_Add("--indefclass", "real",      0.03,      $g,   undef,   undef,            "indfclas/INDEFINITE_CLASSIFICATION bits per nucleotide diff threshold is <x>",    "indfcls/INDEFINITE_CLASSIFICATION bits per nucleotide diff threshold is <x>",     \%opt_HH, \@opt_order_A);
 opt_Add("--nn_indefclass","real",    0.05,      $g,   undef,   undef,            "nnindfcl/INDEFINITE_CLASSIFICATION_NN fractional identity threshold is <x>",      "nnindfcl/INDEFINITE_CLASSIFICATION_NN fractional identity threshold is <x>",      \%opt_HH, \@opt_order_A);
 opt_Add("--nn_lowidclass","real",    0.75,      $g,   undef,   undef,            "nnloidcl/LOW_ID_CLASSIFICATION_NN fractional identity threshold is <x>",          "loidcl/LOW_ID_CLASSIFICATION_NN fractional identity threshold is <x>",            \%opt_HH, \@opt_order_A);
-opt_Add("--nn_partclass","real",     0.5,       $g,   undef,   undef,            "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional identity threshold is <x>",  "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional identity threshold is <x>",  \%opt_HH, \@opt_order_A);
+opt_Add("--nn_partclass","real",     0.5,       $g,   undef,   undef,            "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional coverage threshold is <x>",  "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional coverage threshold is <x>",  \%opt_HH, \@opt_order_A);
 opt_Add("--incspec",    "real",      0.2,       $g,   undef,   undef,            "inc{group,subgrp}/INCORRECT_{GROUP,SUBGROUP}' bits/nt threshold is <x>",          "inc{group,subgrp}/INCORRECT_{GROUP,SUBGROUP} bits/nt threshold is <x>",           \%opt_HH, \@opt_order_A);
 opt_Add("--lowcov",     "real",      0.9,       $g,   undef,   undef,            "lowcovrg/LOW_COVERAGE fractional coverage threshold is <x>",                      "lowcovrg/LOW_COVERAGE fractional coverage threshold is <x>",                      \%opt_HH, \@opt_order_A);
 opt_Add("--dupregolp",  "integer",   20,        $g,   undef,   undef,            "dupregin/DUPLICATE_REGIONS minimum model overlap is <n>",                         "dupregin/DUPLICATE_REGIONS minimum model overlap is <n>",                         \%opt_HH, \@opt_order_A);
@@ -305,8 +305,8 @@ opt_Add("--biasfract",  "real",      0.25,      $g,   undef,   undef,           
 opt_Add("--nmiscftrthr","integer",   4,         $g,   undef,   undef,            "nmiscftr/TOO_MANY_MISC_FEATURES reported if <n> or more misc_features",           "nmiscftr/TOO_MANY_MISC_FEATURES reported if <n> or more misc_features",           \%opt_HH, \@opt_order_A);
 opt_Add("--indefann",   "real",      0.8,       $g,   undef,   undef,            "indf{5,3}lc{c,n}/INDEFINITE_ANNOTATION_{START,END} non-mat_peptide min allowed post probability is <x>",         "indf{5,3}lc{c,n}/'INDEFINITE_ANNOTATION_{START,END} non-mat_peptide min allowed post probability is <x>", \%opt_HH, \@opt_order_A);
 opt_Add("--indefann_mp","real",      0.6,       $g,   undef,   undef,            "indf{5,3}lc{c,n}/INDEFINITE_ANNOTATION_{START,END} mat_peptide min allowed post probability is <x>",             "indf{5,3}lc{c,n}/'INDEFINITE_ANNOTATION_{START,END} mat_peptide min allowed post probability is <x>", \%opt_HH, \@opt_order_A);
-opt_Add("--fstminntt",  "integer",    4,        $g,   undef,   undef,            "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed terminal nt length w/o alert is <n>",   "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed terminal nt length w/o alert is <n>", \%opt_HH, \@opt_order_A);
-opt_Add("--fstminnti",  "integer",    6,        $g,   undef,   undef,            "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed internal nt length w/o alert is <n>",   "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed internal nt length w/o alert is <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--fstminntt",  "integer",    4,        $g,   undef,   undef,            "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min terminal nt length that triggers alert is <n>",   "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min terminal nt length that triggers alert is <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--fstminnti",  "integer",    6,        $g,   undef,   undef,            "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min internal nt length that triggers alert is <n>",   "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min internal nt length that triggers alert is <n>", \%opt_HH, \@opt_order_A);
 opt_Add("--fsthighthr", "real",      0.8,       $g,   undef,"--glsearch",        "fsthicf{t,i}/POSSIBLE_FRAMESHIFT_HIGH_CONF minimum average probability for alert is <x>",                  "fsthicf{t,i}/POSSIBLE_FRAMESHIFT_HIGH_CONF minimum average probability for alert is <x>", \%opt_HH, \@opt_order_A);
 opt_Add("--fstlowthr",  "real",      0.0,       $g,   undef,"--glsearch",        "fstlocf{t,i}/POSSIBLE_FRAMESHIFT_LOW_CONF minimum average probability for alert is <x>",                   "fstlocf{t,i}/POSSIBLE_FRAMESHIFT_LOW_CONF minimum average probability for alert is <x>", \%opt_HH, \@opt_order_A);
 opt_Add("--xalntol",    "integer",   5,         $g,   undef,   undef,            "indf{5,3}{st,lg}/INDEFINITE_ANNOTATION_{START,END} max allowed nt diff blastx start/end is <n>",   "indf{5,3}{st,lg}/INDEFINITE_ANNOTATION_{START,END} max allowed nt diff blastx start/end is <n>", \%opt_HH, \@opt_order_A);
@@ -475,6 +475,7 @@ opt_Add("--forcedcrins",  "boolean", 0,             $g,"--cmindi",  undef,    "f
 opt_Add("--xnoid",        "boolean", 0,             $g,    undef,"--pv_hmmer,--pv_skip", "ignore blastx hits that are full length and 100% identical",  "ignore blastx hits that are full length and 100% identical", \%opt_HH, \@opt_order_A);
 opt_Add("--intlen",       "integer", 40,            $g,    undef,"--ignore_canonss", "set min length of intron to check for splice sites to <n>",       "set min length of intron to check for splice sites to <n>", \%opt_HH, \@opt_order_A);
 opt_Add("--nn_regionlen", "integer", 40,            $g,    undef,"--ignore_nnclass,--ignore_nnregion", "set min subsequence length for NN-based classification to <n>",   "set min subsequence length for NN-based classification to <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--nn_altnosub",  "boolean", 0,             $g,    undef,"--ignore_nnclass,--ignore_nnregion", "do not report NN subgroup for alternative region calls with nnalrgcl and nnindfcl", "do not report NN subgroup if classified on alternative region (nnalrgcl) and top two nearly tied (nnindfcl)", \%opt_HH, \@opt_order_A);
 
 # This section needs to be kept in sync (manually) with the opt_Add() section above
 my %GetOptions_H = ();
@@ -696,7 +697,8 @@ my $options_okay =
                 'forcedcrins'   => \$GetOptions_H{"--forcedcrins"},
                 'xnoid'         => \$GetOptions_H{"--xnoid"},
                 'intlen=s'      => \$GetOptions_H{"--intlen"},
-                'nn_regionlen=s'=> \$GetOptions_H{"--nn_regionlen"});
+                'nn_regionlen=s'=> \$GetOptions_H{"--nn_regionlen"},
+                'nn_altnosub'   => \$GetOptions_H{"--nn_altnosub"});
 
 my $total_seconds = -1 * ofile_SecondsSinceEpoch(); # by multiplying by -1, we can just add another secondsSinceEpoch call at end to get total time
 my $execname_opt  = $GetOptions_H{"--execname"};
@@ -6253,8 +6255,8 @@ sub add_frameshift_alerts_for_one_sequence {
   my $FH_HR = \%{$ofile_info_HHR->{"FH"}};
 
   my $do_output_frameshift_stk = ((opt_Get("--keep", $opt_HHR)) || (opt_Get("--out_fsstk", $opt_HHR))) ? 1 : 0;
-  my $fst_min_ntt    = opt_Get("--fstminntt",   $opt_HHR); # maximum allowed nt length of unexpected frame at 3' end without a frameshift alert 
-  my $fst_min_nti    = opt_Get("--fstminnti",   $opt_HHR); # maximum allowed nt length of internal region unexpected frame without a frameshift alert 
+  my $fst_min_ntt    = opt_Get("--fstminntt",   $opt_HHR); # minimum nt length of unexpected frame at 3' end that triggers a frameshift alert 
+  my $fst_min_nti    = opt_Get("--fstminnti",   $opt_HHR); # minimum nt length of internal region in unexpected frame that triggers a frameshift alert 
   my $fst_high_ppthr = opt_Get("--fsthighthr",  $opt_HHR); # minimum average probability for fsthicnf frameshift alert  
   my $fst_low_ppthr  = opt_Get("--fstlowthr",   $opt_HHR); # minimum average probability for fslowcnf frameshift alert 
   my $nmaxins        = opt_Get("--nmaxins",     $opt_HHR); # maximum allowed insertion length in nucleotide alignment
@@ -19005,7 +19007,11 @@ sub validate_and_copy_classification_alignment_file {
   my $dir_tail = $out_root;
   $dir_tail =~ s/^.+\///;
   $dir_tail =~ s/\.vadr//;
-  my $output_aln_file = $out_root . ".model.stk";
+  # namespaced by $mdl_name: $out_root is the same for every model in one
+  # run, so an unnamespaced path would have each model's copy overwrite
+  # the previous one in a multi-model (e.g. combined-library) run
+  # (brief 26_1117-004, fix B).
+  my $output_aln_file = $out_root . "." . $mdl_name . ".model.stk";
 
   # modify the sequence names so that we know we won't ever have an input sequence
   # that is identical to a sequence in this alignment (which would cause a problem when
@@ -19320,6 +19326,7 @@ sub classify_based_on_alignment {
   my $nn_indefclass_thr = opt_Get("--nn_indefclass", $opt_HHR) - $small_value;
   my $nn_lowidclass_thr = opt_Get("--nn_lowidclass", $opt_HHR) - $small_value;
   my $nn_partclass_thr  = opt_Get("--nn_partclass",  $opt_HHR) - $small_value;
+  my $do_nn_altnosub    = opt_Get("--nn_altnosub",   $opt_HHR);
   # related to recombination detection
   my $rc_thresh = opt_Get("--rc_thresh", $opt_HHR) - $small_value; # minimum per-base bit score difference to report recombination
   my $rc_minlen = opt_Get("--rc_minlen", $opt_HHR);  # minimum number of non-gap positions in each segment
@@ -19512,6 +19519,7 @@ sub classify_based_on_alignment {
       $apos_stop  = ($seq_rf_stop  < $rf_stop_pos)  ? $seq_rf_stop  : $rf_stop_pos;
     }
     my $possibly_subseq_sqstring = substr($seq_sqstring, ($apos_start - 1), ($apos_stop - $apos_start + 1));
+    my $nnregion_nres = undef; # number of observed residues in the specified region, used for nnptrgcl below
     if($using_defined_nn_region) { 
       # if the region has less than $min_nnregion_length observed residues, 
       # revert to full sequence (seq_rf_start..seq_rf_stop includes all nongap
@@ -19521,6 +19529,7 @@ sub classify_based_on_alignment {
       # (Before brief 26_0602-062 this check counted alignment columns, and
       # with -r a second check counted residues as here, brief 26_0602-060.)
       my $nres = ($possibly_subseq_sqstring =~ tr/A-MO-Z//);
+      $nnregion_nres = $nres;
       if($nres < $min_nnregion_length) { 
         $apos_start = $seq_rf_start;
         $apos_stop  = $seq_rf_stop;
@@ -19977,8 +19986,13 @@ sub classify_based_on_alignment {
         for($apos_p = 0; $apos_p < $alen_p; $apos_p++) {
           $seq_char = $nn_seq_sqstring_A[$apos_p];
           $mdl_char = $nn_mdl_sqstring_A[$apos_p];
-          $seq_is_res = ($seq_char =~ m/[A-Z]/) ? 1 : 0;
-          $mdl_is_res = ($mdl_char =~ m/[A-Z]/) ? 1 : 0;
+          # exclude N (and other non-ACGT letters, same convention as the
+          # tr/A-MO-Z// test above used to decide the NN region, brief
+          # 26_1117-004): an N can never match, so counting it as an
+          # observed/informative position would make an all-N stretch
+          # look like a real mismatch instead of no data.
+          $seq_is_res = ($seq_char =~ m/[A-MO-Z]/) ? 1 : 0;
+          $mdl_is_res = ($mdl_char =~ m/[A-MO-Z]/) ? 1 : 0;
 
           $fwd_logscore_AA[$midx][$apos_p] = ($apos_p > 0) ? $fwd_logscore_AA[$midx][($apos_p-1)] : 0;
           $fwd_npos_AA[$midx][$apos_p]     = ($apos_p > 0) ? $fwd_npos_AA[$midx][($apos_p-1)]     : 0;
@@ -20034,7 +20048,7 @@ sub classify_based_on_alignment {
       for($apos_p = 0; $apos_p < $alen_p; $apos_p++) {
         $seq_char = $seq_sqstring_A[$apos_p];
         $mdl_char = $mdl_sqstring_A[$apos_p];
-        next if($seq_char !~ m/[A-Z]/ || $mdl_char !~ m/[A-Z]/);
+        next if($seq_char !~ m/[A-MO-Z]/ || $mdl_char !~ m/[A-MO-Z]/); # exclude N, see comment above
         
         if($seq_char eq $mdl_char) {
           $nmatch++;
@@ -20052,129 +20066,167 @@ sub classify_based_on_alignment {
         $max_nnregion_len = $npos_A[$midx];
       } 
     }
-    # we divide max_nnregion_len by 2 so we don't automatically choose the one model with the max (if only one model has the max)
-    # this should be rare, min_nnregion_length may be 40, max_nnregion may be 20 before this (meaning most aligned positions any model 
-    # has with this seq is 20), and it will be 10 afterwards. This means we'll consider any model that has at least 10 matching positions
-    # with this seq as its possible nearest neighbor
-    $max_nnregion_len /= 2; 
-    $max_nnregion_len = int($max_nnregion_len);
-    my $eff_min_nnregion_length = ($min_nnregion_length < $max_nnregion_len) ? $min_nnregion_length : $max_nnregion_len;
-    $midx = 0;
-    while($npos_A[$midx] < $eff_min_nnregion_length) { 
-      $midx++;
-      if($midx >= $mdl_nseq) { 
-        ofile_FAIL("ERROR, in $sub_name, unexpectedly unable to find sequence with min number of matches on second pass", 1, $FH_HR);
-      }
-    }
-    my $max1        = $pid_A[$midx];    # max fractional id across all seqs
-    my $argmax1     = $midx;            # mdl idx of current max1
-    my $max1_sqname = $mdl_msa->get_sqname($argmax1);
-    my $max1_grp =
-      ( defined $mdl_alninfo_HHR->{$max1_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"group"} : "-";
-    my $max1_subgrp =
-      ( defined $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} : "-";
+    # if no model sequence has even one informative (non-ambiguous) aligned
+    # position with this sequence's NN region (e.g. the region is entirely
+    # Ns), there is no real nearest-neighbor comparison to make: report no
+    # NN call at all (model1/model2/group/subgroup left undefined, printed
+    # as "-" downstream) rather than falling through to an arbitrary,
+    # identity-0 tied "winner" (brief 26_1117-004).
+    my $no_nn_call = ($max_nnregion_len == 0) ? 1 : 0;
 
-    my $max2        = undef;   # second best fractional id across all seqs in different subgroup from $max1 (if subgroup undef it is different from all subgroups)
-    my $argmax2     = undef;   # mdl idx of current max2
-    my $max2_sqname = undef;
-    my $max2_grp    = undef;
-    my $max2_subgrp = undef;
-    $midx++; # move on to next model
-    for ( ; $midx < $mdl_nseq ; $midx++ ) {
-      if ( $npos_A[$midx] >= $eff_min_nnregion_length ) {
-        my $cur_pid = $pid_A[$midx];
-        my $cur_sqname = $mdl_msa->get_sqname($midx);
-        my $cur_grp    = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"group"} : "-";
-        my $cur_subgrp = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} : "-";
-        my $cur_matches_max1_subgrp =
-            ( ( $max1_grp ne "-" ) && ( $max1_subgrp ne "-" ) && ( $max1_grp eq $cur_grp ) && ( $max1_subgrp eq $cur_subgrp ) ) ? 1 : 0;
-        if ( $cur_pid > $max1 ) {
-          # new max1, first update max2 if necessary
-          if ( ( ( !defined $max2 ) || ( $cur_pid > $max2 ) ) && ( !$cur_matches_max1_subgrp ) ) {
-             # update max2 to be equal to old max1
-            ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp );
-          }
-
-          # update max1
-          ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
-        }
-        else { # not a new max, but maybe a new max2
-          if ( (! defined $max2 ) || ( $cur_pid > $max2 ) && ( !$cur_matches_max1_subgrp ) ) { 
-             # update max2 to be equal to current model sequence
-             ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
-          }
+    if (! $no_nn_call) {
+      # we divide max_nnregion_len by 2 so we don't automatically choose the one model with the max (if only one model has the max)
+      # this should be rare, min_nnregion_length may be 40, max_nnregion may be 20 before this (meaning most aligned positions any model 
+      # has with this seq is 20), and it will be 10 afterwards. This means we'll consider any model that has at least 10 matching positions
+      # with this seq as its possible nearest neighbor
+      $max_nnregion_len /= 2; 
+      $max_nnregion_len = int($max_nnregion_len);
+      my $eff_min_nnregion_length = ($min_nnregion_length < $max_nnregion_len) ? $min_nnregion_length : $max_nnregion_len;
+      $midx = 0;
+      while($npos_A[$midx] < $eff_min_nnregion_length) { 
+        $midx++;
+        if($midx >= $mdl_nseq) { 
+          ofile_FAIL("ERROR, in $sub_name, unexpectedly unable to find sequence with min number of matches on second pass", 1, $FH_HR);
         }
       }
-      #printf("\t\tfwd_nmatch_AA[$midx][%d]: %.3f (%s)\n", ($alen_p-1), $fwd_nmatch_AA[$midx][($alen_p-1)], $mdl_msa->get_sqname($midx));
-    }
-    $cls_output_HHR->{$seqname}{"model1_pid"} = $max1;
-  
-    my $max1_sqname2print = $max1_sqname;
-    $max1_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
-    $cls_output_HHR->{$seqname}{"model1_seq"} = $max1_sqname2print;
-    $cls_output_HHR->{$seqname}{"group1"}     = ( defined $max1_grp ) ? $max1_grp : "-";
-    $cls_output_HHR->{$seqname}{"subgroup1"}  = ( defined $max1_subgrp ) ? $max1_subgrp : "-";
+      my $max1        = $pid_A[$midx];    # max fractional id across all seqs
+      my $argmax1     = $midx;            # mdl idx of current max1
+      my $max1_sqname = $mdl_msa->get_sqname($argmax1);
+      my $max1_grp =
+        ( defined $mdl_alninfo_HHR->{$max1_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"group"} : "-";
+      my $max1_subgrp =
+        ( defined $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} : "-";
 
-    #printf("\twinner for $seqname is $max1_sqname ($max)\n");
+      my $max2        = undef;   # second best fractional id across all seqs in different subgroup from $max1 (if subgroup undef it is different from all subgroups)
+      my $argmax2     = undef;   # mdl idx of current max2
+      my $max2_sqname = undef;
+      my $max2_grp    = undef;
+      my $max2_subgrp = undef;
+      $midx++; # move on to next model
+      for ( ; $midx < $mdl_nseq ; $midx++ ) {
+        if ( $npos_A[$midx] >= $eff_min_nnregion_length ) {
+          my $cur_pid = $pid_A[$midx];
+          my $cur_sqname = $mdl_msa->get_sqname($midx);
+          my $cur_grp    = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"group"} : "-";
+          my $cur_subgrp = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} : "-";
+          my $cur_matches_max1_subgrp =
+              ( ( $max1_grp ne "-" ) && ( $max1_subgrp ne "-" ) && ( $max1_grp eq $cur_grp ) && ( $max1_subgrp eq $cur_subgrp ) ) ? 1 : 0;
+          if ( $cur_pid > $max1 ) {
+            # new max1, first update max2 if necessary
+            if ( ( ( !defined $max2 ) || ( $cur_pid > $max2 ) ) && ( !$cur_matches_max1_subgrp ) ) {
+               # update max2 to be equal to old max1
+              ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp );
+            }
 
-    if ( defined $max2 ) {
-      $cls_output_HHR->{$seqname}{"model2_pid"} = $max2;
-      my $max2_sqname2print = $max2_sqname;
-      $max2_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
-      $cls_output_HHR->{$seqname}{"model2_seq"} = $max2_sqname2print;
-      $cls_output_HHR->{$seqname}{"group2"}     = ( defined $max2_grp ) ? $max2_grp : "-";
-      $cls_output_HHR->{$seqname}{"subgroup2"}  = ( defined $max2_subgrp ) ? $max2_subgrp : "-";
+            # update max1
+            ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
+          }
+          else { # not a new max, but maybe a new max2
+            if ( ( (! defined $max2 ) || ( $cur_pid > $max2 ) ) && ( !$cur_matches_max1_subgrp ) ) {
+               # update max2 to be equal to current model sequence
+               ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
+            }
+          }
+        }
+        #printf("\t\tfwd_nmatch_AA[$midx][%d]: %.3f (%s)\n", ($alen_p-1), $fwd_nmatch_AA[$midx][($alen_p-1)], $mdl_msa->get_sqname($midx));
+      }
+      $cls_output_HHR->{$seqname}{"model1_pid"} = $max1;
+
+      my $max1_sqname2print = $max1_sqname;
+      $max1_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
+      $cls_output_HHR->{$seqname}{"model1_seq"} = $max1_sqname2print;
+      $cls_output_HHR->{$seqname}{"group1"}     = ( defined $max1_grp ) ? $max1_grp : "-";
+      $cls_output_HHR->{$seqname}{"subgroup1"}  = ( defined $max1_subgrp ) ? $max1_subgrp : "-";
 
       #printf("\twinner for $seqname is $max1_sqname ($max)\n");
-    }
-    else {  
-      # $max2 is undef
-      $cls_output_HHR->{$seqname}{"model2_pid"} = "-";
-      $cls_output_HHR->{$seqname}{"model2_seq"} = "-";
-      $cls_output_HHR->{$seqname}{"group2"}     = "-";
-      $cls_output_HHR->{$seqname}{"subgroup2"}  = "-";
-    }
 
-    my $mdl_nn_cls_key = ":GROUP:" . $max1_grp . ":SUBGROUP:" . $max1_subgrp;
-    if ( !defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} ) {
-      $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} = 0;
-    }
-    $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key}++;
+      if ( defined $max2 ) {
+        $cls_output_HHR->{$seqname}{"model2_pid"} = $max2;
+        my $max2_sqname2print = $max2_sqname;
+        $max2_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
+        $cls_output_HHR->{$seqname}{"model2_seq"} = $max2_sqname2print;
+        $cls_output_HHR->{$seqname}{"group2"}     = ( defined $max2_grp ) ? $max2_grp : "-";
+        $cls_output_HHR->{$seqname}{"subgroup2"}  = ( defined $max2_subgrp ) ? $max2_subgrp : "-";
+
+        #printf("\twinner for $seqname is $max1_sqname ($max)\n");
+      }
+      else {  
+        # $max2 is undef
+        $cls_output_HHR->{$seqname}{"model2_pid"} = "-";
+        $cls_output_HHR->{$seqname}{"model2_seq"} = "-";
+        $cls_output_HHR->{$seqname}{"group2"}     = "-";
+        $cls_output_HHR->{$seqname}{"subgroup2"}  = "-";
+      }
+
+      my $mdl_nn_cls_key = ":GROUP:" . $max1_grp . ":SUBGROUP:" . $max1_subgrp;
+      if ( !defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} ) {
+        $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} = 0;
+      }
+      $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key}++;
+    } # end of 'if (! $no_nn_call)'
+
     $cls_output_HHR->{$seqname}{"nnregion_mdl"} = ($using_defined_nn_region) ?
       vdr_CoordsSegmentCreate( $rf_start_pos, $rf_stop_pos, "+", $FH_HR ) :
       vdr_CoordsSegmentCreate( 1,             $alen,        "+", $FH_HR );
     $cls_output_HHR->{$seqname}{"nnregion_seq"} = vdr_CoordsSegmentCreate( $apos_start, $apos_stop, "+", $FH_HR );
 
-    # report any alerts
-    if(defined $cls_output_HHR->{$seqname}{"model2_pid"}) { 
-      my $id_diff = abs($cls_output_HHR->{$seqname}{"model1_pid"} - $cls_output_HHR->{$seqname}{"model2_pid"});
-      if($id_diff < $nn_indefclass_thr) { 
-        my $errmsg = sprintf("(%.3f-%.3f)=%.3f<%.3f", 
-          $cls_output_HHR->{$seqname}{"model1_pid"}, 
-          $cls_output_HHR->{$seqname}{"model2_pid"},
-          $id_diff, $nn_indefclass_thr);
-        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnindfcl", $seqname, $errmsg, $FH_HR);
+    # report any alerts that depend on an actual NN call having been made
+    my $nnindfcl_reported = 0; # set to 1 if nnindfcl is reported, used for --nn_altnosub below
+    if (! $no_nn_call) {
+      if(defined $cls_output_HHR->{$seqname}{"model2_pid"}) { 
+        my $id_diff = abs($cls_output_HHR->{$seqname}{"model1_pid"} - $cls_output_HHR->{$seqname}{"model2_pid"});
+        if($id_diff < $nn_indefclass_thr) { 
+          $nnindfcl_reported = 1;
+          my $errmsg = sprintf("(%.3f-%.3f)=%.3f<%.3f", 
+            $cls_output_HHR->{$seqname}{"model1_pid"}, 
+            $cls_output_HHR->{$seqname}{"model2_pid"},
+            $id_diff, $nn_indefclass_thr);
+          alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnindfcl", $seqname, $errmsg, $FH_HR);
+        }
       }
-    }
-    if($cls_output_HHR->{$seqname}{"model1_pid"} < $nn_lowidclass_thr) { 
-      my $errmsg = sprintf("%.3f<%.3f", 
-          $cls_output_HHR->{$seqname}{"model1_pid"}, 
-          $nn_lowidclass_thr);
-      alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnloidcl", $seqname, $errmsg, $FH_HR);
+      if($cls_output_HHR->{$seqname}{"model1_pid"} < $nn_lowidclass_thr) { 
+        my $errmsg = sprintf("%.3f<%.3f", 
+            $cls_output_HHR->{$seqname}{"model1_pid"}, 
+            $nn_lowidclass_thr);
+        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnloidcl", $seqname, $errmsg, $FH_HR);
+      }
     }
     if ($specified_defined_nn_region) {
       if (! $using_defined_nn_region) {
         my $errmsg = sprintf("region used %s != %s", $cls_output_HHR->{$seqname}{"nnregion_seq"}, $specified_defined_nn_region_coords);
+        # with --nn_altnosub, if the alternative region call is also a
+        # near-tie (nnindfcl), do not report the subgroup: in such calls the
+        # top subgroup is often wrong (brief 26_1117-008). The group is still
+        # reported.
+        if(($do_nn_altnosub) && ($nnindfcl_reported) && (! $no_nn_call) && 
+           ($cls_output_HHR->{$seqname}{"subgroup1"} ne "-")) { 
+          my $grp1 = $cls_output_HHR->{$seqname}{"group1"};
+          my $old_key = ":GROUP:" . $grp1 . ":SUBGROUP:" . $cls_output_HHR->{$seqname}{"subgroup1"};
+          my $new_key = ":GROUP:" . $grp1 . ":SUBGROUP:-";
+          $mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key}--;
+          if($mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key} == 0) { delete $mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key}; }
+          if(! defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key}) { $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key} = 0; }
+          $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key}++;
+          $cls_output_HHR->{$seqname}{"subgroup1"} = "-";
+          $errmsg .= "; subgroup not reported";
+        }
         alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnalrgcl", $seqname, $errmsg, $FH_HR);
       }
       else {
-        my $fract_used = (vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_seq"}, $FH_HR) / 
-                          vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR));
+        # fraction of the specified region's positions at which the sequence
+        # has an observed residue (not a gap, not an N, and with -r not a
+        # replaced N), the same definition used above to decide whether to
+        # use the region. Before brief 26_1117-008 this was the fraction of
+        # the region spanned by the sequence, so a sequence that spanned the
+        # region but was mostly N or gap in it was not flagged.
+        my $nnregion_len = vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR);
+        my $fract_used = $nnregion_nres / $nnregion_len;
         if($fract_used < $nn_partclass_thr) {
-          my $errmsg = sprintf("%s overlaps %s only %.3f<%.3f",
-            $cls_output_HHR->{$seqname}{"nnregion_seq"}, 
+          my $errmsg = sprintf("%d of %d positions in region %s are nucleotides (%.3f<%.3f); sequence spans %s",
+            $nnregion_nres, $nnregion_len, 
             $cls_output_HHR->{$seqname}{"nnregion_mdl"}, 
-            $fract_used, $nn_partclass_thr);
+            $fract_used, $nn_partclass_thr,
+            $cls_output_HHR->{$seqname}{"nnregion_seq"});
           alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnptrgcl", $seqname, $errmsg, $FH_HR);
         }
       }
