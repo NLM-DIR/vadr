@@ -5,6 +5,7 @@
 * [How It Works](#how-it-works)
 * [Model Info File Setup](#minfo-setup)
 * [Stockholm Alignment File Format](#stk-format)
+* [Checking that the Consensus Sequences Agree](#consensus-check)
 * [Classification Region Specification](#region-spec)
 * [Output Files](#output)
 * [Related Alerts](#alerts)
@@ -22,7 +23,7 @@ In this mode, after a sequence is aligned to its best-matching model, VADR compa
 
 To enable nearest-neighbor based classification, you need:
 
-1. **A Stockholm format classification alignment file** (`.stk`) - The alignment's nongap reference (RF) columns must correspond to the consensus positions of the covariance model (CM), so it must have the same number of nongap RF positions as the model. Typically this is the seed alignment used to build the CM (use `cmbuild -O` to output it when building your CM), but it does not have to be. For example, the seed alignment merged with additional full-length sequences aligned to the CM (e.g. with `cmalign` and `esl-alimerge`, keeping the RF annotation unchanged) also qualifies. See [Stockholm Alignment File Format](#stk-format).
+1. **A Stockholm format classification alignment file** (`.stk`) - The alignment's nongap reference (RF) columns must correspond to the consensus positions of the covariance model (CM), so it must have the same number of nongap RF positions as the model. Typically this is the seed alignment used to build the CM, but it does not have to be (do not use the alignment written by `cmbuild -O` as is: it lacks the `#=GS` group and subgroup annotation, see [below](#consensus-check)). For example, the seed alignment merged with additional full-length sequences aligned to the CM (e.g. with `cmalign` and `esl-alimerge`, keeping the RF annotation unchanged) also qualifies. See [Stockholm Alignment File Format](#stk-format).
 2. **Group and subgroup annotations** in the classification alignment file using `#=GS` markup
 3. **A modified model info file** (`.minfo`) that references the classification alignment file using special `:FILE:` syntax
 4. **(Optional) Region boundaries** specified in the alignment file for region-specific classification
@@ -117,7 +118,7 @@ AB426608.1    TTAAAACAGCCTGTGGGTTGT...
 HM777023.1    TTAAAACAGCCTGTGGGTTCT...
 KF311743.1    TTAAAACAGCCTGTGGGTTCT...
 MK012537.1    TTAAAACAGCCTGTGGGTTGT...
-#=GC RF       TTAAAACAGCCTGTGGGTTgT...
+#=GC RF       UUAAAACAGCCUGUGGGUUgU...
 //
 ```
 
@@ -128,7 +129,36 @@ MK012537.1    TTAAAACAGCCTGTGGGTTGT...
   - Any **non-gap character** (letter, uppercase or lowercase) indicates a nongap RF position used in calculations
   - Any **gap character** (`.` or `-`) indicates an insert column (gap RF position) ignored in calculations
   - Uppercase vs. lowercase letters indicate conservation level (uppercase = more conserved)
+  - The nongap letters should be the CM's consensus sequence exactly, as output by `cmemit -c`: RNA (`U`, not `T`), with its uppercase and lowercase letters (see [below](#consensus-check))
 - All sequences must have both GP and SG annotations
+
+## Checking that the Consensus Sequences Agree<a name="consensus-check"></a>
+
+A model built from a classification (seed) alignment has three representations of its consensus sequence, which should agree: the CM's consensus sequence (as output by `cmemit -c`), the model's sequence in the blastn fasta file (`<model key>.fa`), and the nongap letters of the classification alignment's `#=GC RF` annotation. When a CM is built with `cmbuild --hand`, the RF letters only designate which columns are consensus columns: they do not affect any CM parameter, and `cmbuild` does not change them. So if RF letters are edited by hand (for example, to turn insert columns into consensus columns), or are kept from an earlier version of the alignment, the three can disagree without any error being reported. The CM file's annotation lines then record the edited RF letters too, and so do alignments output by `v-annotate.pl` (e.g. with `--out_stk`), which have the RF annotation `cmalign` outputs for the model.
+
+The miniscript `miniscripts/vadr-check-model-consensus.pl` checks this. Run it after editing the RF annotation of a seed or classification alignment, after building or rebuilding a CM with `cmbuild --hand`, and before releasing a model library:
+
+```
+perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl <model dir> <model key>
+```
+
+For each model in `<model dir>/<model key>.minfo`, it compares the CM consensus with the model's sequence in `<model key>.fa` and with the RF annotation of the model's classification alignment (the `:FILE:` file), if there is one, and reports each differing position (in model coordinates) as one of:
+
+- a letter difference
+- an `x`: RF annotation can mark a consensus column with `x` instead of a letter
+- a case-only difference, e.g. `a` instead of `A`
+- a `T`/`U` difference
+
+Any difference, including a case-only or `T`/`U` difference, gives exit status 1: the RF annotation and the fasta sequence should be the CM consensus exactly. The script also gives exit status 1 if any sequence of a classification alignment lacks `#=GS` `GP` annotation when the model info file reads `group` from that alignment, or `SG` annotation when it reads `subgroup` from it (a model info file with `group` but no `subgroup` read from the alignment needs only `GP`). Options `-m`, `-i` and `-n` name the CM, model info and fasta files if they are not `<model dir>/<model key>.cm`, `.minfo` and `.fa`, `--stk <f>` also checks alignment `<f>` (for a library with one model), and `--tsv <f>` saves the results in a tab-delimited file.
+
+With `--fix <dir>`, the script writes corrected copies of the fasta file and of each classification alignment that has differences to `<dir>`, using the CM consensus exactly. It never modifies its input files. In a corrected alignment only the letters of the `#=GC RF` lines change; gap columns and all other lines are unchanged. After checking the corrected files and copying them into the model directory:
+
+- rebuild the CM from the corrected alignment with the same `cmbuild` options, so that its annotation lines are updated (its parameters do not change), and run `cmpress` on it
+- regenerate the fasta file's BLAST database and index: `makeblastdb -in <model key>.fa -dbtype nucl` and `esl-sfetch --index <model key>.fa`
+
+**Do not use `cmbuild -O` to correct the RF annotation.** With `--hand`, `cmbuild -O` writes the RF annotation of the input alignment out unchanged. Its output alignment also lacks the `#=GS` `GP` and `SG` annotation and the `#=GF VADR-classification-rf-start-pos` and `VADR-classification-rf-stop-pos` lines, so using it as the classification alignment would remove every group and subgroup assignment.
+
+**The same convention applies to every model**, including models built by `v-build.pl` from a single sequence: `<model key>.fa` holds the CM consensus as output by `cmemit -c`. `v-build.pl` writes it that way (see [building a VADR model library](build.md#library)), so its models pass this check. Models built with `v-build.pl` from VADR 1.7.3 or earlier have the reference sequence itself, in uppercase DNA, as `<model key>.fa` and are reported as inconsistent: case and `T`/`U` differences, and possibly letter differences at ambiguous nucleotides (e.g. `N`) in the reference sequence and at base pairs where the reference sequence has a non-canonical pair, which the CM consensus replaces with a canonical one. Such models work with `v-annotate.pl` as before. Models built with `v-build.pl --skipbuild` have no CM, so they cannot be checked; their `<model key>.fa` also holds the reference sequence.
 
 ## Classification Region Specification<a name="region-spec"></a>
 
@@ -257,7 +287,7 @@ Create a file `toy-nn.stk` with three reference sequences from different serotyp
 refseq_E30    AAAAACGGGGCCCCCTTTTTAAAA..GGGGGGGG
 refseq_E18    AAAAACGGGGTTTTTTTTTTAAAA..GGGGGGGG
 refseq_CVB5   AAAAACGGGGAAAAATTTTTAAAAaaGGGGGGGG
-#=GC RF       AAAAACGGGGCCCCCTTTTAAAAA..GGGGGGGG
+#=GC RF       AAAAACGGGGuuuuuUUUUUAAAA..GGGGGGGG
 //
 ```
 
@@ -269,6 +299,7 @@ refseq_CVB5   AAAAACGGGGAAAAATTTTTAAAAaaGGGGGGGG
   - **Uppercase letters** = more highly conserved nongap RF positions
   - **Lowercase letters** = less well conserved nongap RF positions
   - **Gaps (periods or dashes)** = insert columns (gap RF positions) that **are ignored** for percent identity calculation
+  - The nongap RF letters are the consensus sequence (`cmemit -c`) of the CM built from this alignment in Step 2
 - Insert columns appear at alignment positions 25-26 (`..`, `..`, `aa` in sequences, `..` in RF)
 - All three sequences share identical nongap RF nucleotides in flanking regions
 - They differ in the classification region (nongap RF positions 7-18)

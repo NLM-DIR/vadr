@@ -64,6 +64,7 @@ for t in \
     do-nnmask-tests.sh \
     do-mdlexc-tests.sh \
     do-idl-tests.sh \
+    do-consensus-tests.sh \
     do-insseg-tests.sh \
     do-codonstart-tests.sh \
     do-parentguard-tests.sh \

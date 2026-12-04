@@ -1,0 +1,15 @@
+# CM file:                 toy-cc.cm
+# model info file:         toy-cc-nogs.minfo
+# fasta file:              toy-cc.fa
+# number of models:        1
+#
+# model toy-cc
+  CM consensus (cmemit -c)                32 positions
+  toy-cc.fa sequence toy-cc               32 positions, identical
+  toy-cc-nogs.stk RF                      32 positions, identical
+  ERROR: 3 of 3 sequences in toy-cc-nogs.stk have no #=GS GP annotation (group is read from it): refseq_E30 refseq_E18 refseq_CVB5
+  ERROR: 3 of 3 sequences in toy-cc-nogs.stk have no #=GS SG annotation (subgroup is read from it): refseq_E30 refseq_E18 refseq_CVB5
+  NOTE: toy-cc-nogs.stk has no #=GF VADR-classification-rf-{start,stop}-pos lines, classification uses all positions
+#
+INCONSISTENT: 1 of 1 model(s) have differences or missing #=GS GP/SG annotation
+exit status: 1
