@@ -1,0 +1,4 @@
+MODEL toy-nnA group:":FILE:toy-nnA.stk" subgroup:":FILE:toy-nnA.stk" cmfile:"toy-nnA.cm" length:"32"
+FEATURE toy-nnA type:"gene" coords:"1..32:+" gene:"TEST"
+MODEL toy-nnB group:":FILE:toy-nnB.stk" subgroup:":FILE:toy-nnB.stk" cmfile:"toy-nnB.cm" length:"40"
+FEATURE toy-nnB type:"gene" coords:"1..40:+" gene:"TEST"

@@ -1,0 +1,9 @@
+#                                   num   num   num
+#idx  model       group  subgroup  seqs  pass  fail
+#---  ----------  -----  --------  ----  ----  ----
+1     toy-nnmask  TOY    A            2     2     0
+1     toy-nnmask  TOY    -            1     0     1
+#---  ----------  -----  --------  ----  ----  ----
+-     *all*       -      -            3     2     1
+-     *none*      -      -            0     0     0
+#---  ----------  -----  --------  ----  ----  ----

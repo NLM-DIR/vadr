@@ -1,0 +1,5 @@
+#seq  seq                       seq                            sub                   seq    mdl         num                      sub   score  diff/  seq   
+#idx  name                      len  p/f   ant  model1   grp1  grp1  score  sc/nt    cov    cov  bias  hits  str  model2   grp2  grp2   diff     nt  alerts
+#---  ------------------------  ---  ----  ---  -------  ----  ----  -----  -----  -----  -----  ----  ----  ---  -------  ----  ----  -----  -----  ------
+1     seqA_should_match_modelA   32  PASS  yes  toy-nnA  GA    A1     33.9  1.059  1.000  1.000     0     1    +  toy-nnA  GA    A2     21.0  0.656  -     
+2     seqB_should_match_modelB   40  PASS  yes  toy-nnB  GB    B1     43.1  1.078  1.000  1.000   2.9     1    +  toy-nnA  GB    B2     29.8  0.745  -     

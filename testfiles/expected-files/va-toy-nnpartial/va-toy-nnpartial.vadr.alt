@@ -1,0 +1,6 @@
+#      seq                                       ftr   ftr   ftr  alert           alert                                seq  seq     mdl  mdl  alert 
+#idx   name                          model       type  name  idx  code      fail  description                       coords  len  coords  len  detail
+#----  ----------------------------  ----------  ----  ----  ---  --------  ----  --------------------------------  ------  ---  ------  ---  ------
+1.1.1  seq1_A_region_mostly_N        toy-nnmask  -     -       -  nnptrgcl  no    PARTIAL_REGION_CLASSIFICATION_NN       -    -       -    -  only part of the specified alignment region used to find nearest neighbor b/c sequence has nucleotides (not gaps or Ns) at too few positions in region [25 of 80 positions in region 61..140:+ are nucleotides (0.312<0.500); sequence spans 61..140:+]
+#
+2.1.1  seq2_A_region_mostly_deleted  toy-nnmask  -     -       -  nnptrgcl  no    PARTIAL_REGION_CLASSIFICATION_NN       -    -       -    -  only part of the specified alignment region used to find nearest neighbor b/c sequence has nucleotides (not gaps or Ns) at too few positions in region [25 of 80 positions in region 61..140:+ are nucleotides (0.312<0.500); sequence spans 61..140:+]
