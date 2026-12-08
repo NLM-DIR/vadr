@@ -76,14 +76,16 @@ comment lines):
 ```
 dengue    $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 --group Dengue --nomisc --noprotid --mkey flavi -r
 hcv       $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --mkey flavi --group HCV
-flavi     $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --nomisc
+zika      $VADRINSTALLDIR/vadr-models-zika     --split --cpu 1 -r --nomisc --r_file $MDIR/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15
+flavi     $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --nomisc --mlist $MDIR/flavi-no-zika.mlist
 norovirus $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 --group Norovirus --nomisc --noprotid --mkey calici -r
 calici    $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 -r --nomisc 
 sarscov2  $VADRINSTALLDIR/vadr-models-sarscov2 --split --cpu 4 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
 corona    $VADRINSTALLDIR/vadr-models-corona   --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch 
 flu       $VADRINSTALLDIR/vadr-models-flu      --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocomp --nomisc --forcegene
 rsv       $VADRINSTALLDIR/vadr-models-rsv      --split --cpu 1 -r --xnocomp --nomisc 
-mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 2000 --alt_pass discontn,dupregin --s_overhang 150
+mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --xnumali 20
+ebola     $VADRINSTALLDIR/vadr-models-ebola    --split --cpu 1 -r --nomisc
 ```
 (Each line prefixed with `#` is a comment line and is ignored by
 `v-scan.pl`.) All other lines have 3 or more fields:
@@ -176,8 +178,9 @@ suggested amount of RAM **per thread** for each virus is:
 |-------------|----------------------------|
 | sarscov2    | 2Gb |
 | flu         | 4Gb |
-| dengue, hcv, flavi, norovirus, calici, corona, mpxv | 8Gb |
+| dengue, hcv, zika, flavi, norovirus, calici, corona, mpxv | 8Gb |
 | rsv         |  16Gb |
+| ebola       |  22Gb |
 
 #### Adding libraries to the config file<a name="add2config"></a>
 
@@ -211,9 +214,9 @@ v-scan.pl -h
 You'll see something like the following output:
 ```
 # v-scan.pl :: scan and annotate sequences against VADR model libraries 
-# VADR 1.7.3 (Sep 2026)
+# VADR 1.8 (Dec 2026)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# date:    Tue Sep 29 14:51:04 2026
+# date:    Tue Dec  8 15:47:54 2026
 #
 Usage: v-scan.pl [-options] <fasta file to annotate> <output directory to create>
 ```
@@ -647,7 +650,7 @@ v-scan.pl --l_dir
 ```
 ############################################################
 #
-# VADR 1.7 (Sep 2025)
+# VADR 1.8 (Dec 2026)
 #
 # config file: /home/nawrocki/vadr-install-dir/default.vadr.config
 #
@@ -657,6 +660,7 @@ v-scan.pl --l_dir
 #-----------  ---------  ---------
 dengue        flavi      /home/nawrocki/vadr-install-dir/vadr-models-flavi
 hcv           flavi      /home/nawrocki/vadr-install-dir/vadr-models-flavi
+zika          "          /home/nawrocki/vadr-install-dir/vadr-models-zika
 flavi         "          /home/nawrocki/vadr-install-dir/vadr-models-flavi
 norovirus     calici     /home/nawrocki/vadr-install-dir/vadr-models-calici
 calici        "          /home/nawrocki/vadr-install-dir/vadr-models-calici
@@ -665,8 +669,7 @@ corona        "          /home/nawrocki/vadr-install-dir/vadr-models-corona
 flu           "          /home/nawrocki/vadr-install-dir/vadr-models-flu
 rsv           "          /home/nawrocki/vadr-install-dir/vadr-models-rsv
 mpxv          "          /home/nawrocki/vadr-install-dir/vadr-models-mpxv
-#
-
+ebola         "          /home/nawrocki/vadr-install-dir/vadr-models-ebola
 #
 ```
 
@@ -685,14 +688,16 @@ v-scan.pl --l_opt
 #-----------  ---------------------
 dengue        --split --cpu 1 --group Dengue --nomisc --noprotid --mkey flavi -r
 hcv           --split --cpu 1 -r --mkey flavi --group HCV
-flavi         --split --cpu 1 -r --nomisc
+zika          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-zika/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15
+flavi         --split --cpu 1 -r --nomisc --mlist /home/nawrocki/vadr-install-dir/vadr-models-flavi/flavi-no-zika.mlist
 norovirus     --split --cpu 1 --group Norovirus --nomisc --noprotid --mkey calici -r
 calici        --split --cpu 1 -r --nomisc
 sarscov2      --split --cpu 4 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
 corona        --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
 flu           --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocomp --nomisc --forcegene
 rsv           --split --cpu 1 -r --xnocomp --nomisc
-mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 2000 --alt_pass discontn,dupregin --s_overhang 150
+mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --xnumali 20
+ebola         --split --cpu 1 -r --nomisc
 #
 ```
 
@@ -706,43 +711,60 @@ v-scan.pl --l_mdl
 ```
 # List of models in each library:
 #
-#idx   model key  options key  model name  length  group          subgroup
-#----  ---------  -----------  ----------  ------  -------------  --------
-1.1    flavi      dengue       NC_001477    10735  Dengue         1       
-1.2    flavi      dengue       NC_001474    10723  Dengue         2       
-1.3    flavi      dengue       NC_001475    10707  Dengue         3       
-1.4    flavi      dengue       NC_002640    10649  Dengue         4       
-1.5    flavi      hcv          NC_004102     9646  HCV            1       
-1.6    flavi      hcv          NC_038882     9599  HCV            1       
-1.7    flavi      hcv          NC_009823     9711  HCV            2       
-1.8    flavi      hcv          NC_009824     9456  HCV            3       
-1.9    flavi      hcv          NC_009825     9355  HCV            4       
-1.10   flavi      hcv          NC_009826     9343  HCV            5       
-1.11   flavi      hcv          NC_009827     9628  HCV            6       
-1.12   flavi      hcv          NC_030791     9443  HCV            7       
-1.13   flavi      "            NC_040815     8684  -              -       
-1.14   flavi      "            NC_040788    10311  -              -       
-1.15   flavi      "            NC_040776    10794  -              -       
+#idx   model key  options key  model name  length  group           subgroup
+#----  ---------  -----------  ----------  ------  --------------  --------
+1.1    zika       "            zika         10808  :FILE:zika.stk  :FILE:zika.stk
+#----  ---------  -----------  ----------  ------  --------------  --------
+2.1    flavi      dengue       NC_001477    10735  Dengue          1       
+2.2    flavi      dengue       NC_001474    10723  Dengue          2       
+2.3    flavi      dengue       NC_001475    10707  Dengue          3       
+2.4    flavi      dengue       NC_002640    10649  Dengue          4       
+2.5    flavi      hcv          NC_004102     9646  HCV             1       
+2.6    flavi      hcv          NC_038882     9599  HCV             1       
+2.7    flavi      hcv          NC_009823     9711  HCV             2       
+2.8    flavi      hcv          NC_009824     9456  HCV             3       
+2.9    flavi      hcv          NC_009825     9355  HCV             4       
+2.10   flavi      hcv          NC_009826     9343  HCV             5       
+2.11   flavi      hcv          NC_009827     9628  HCV             6       
+2.12   flavi      hcv          NC_030791     9443  HCV             7       
+2.13   flavi      "            NC_040815     8684  -               -       
+2.14   flavi      "            NC_040788    10311  -               -       
+2.15   flavi      "            NC_040776    10794  -               -       
 ..snip..
-1.153  flavi      "            NC_001837     9550  -              -       
-1.154  flavi      "            NC_001710     9392  -              -       
-1.155  flavi      "            NC_001461    12573  -              -       
-1.156  flavi      "            NC_031327    10588  -              -       
-#----  ---------  -----------  ----------  ------  -------------  --------
-2.1    calici     norovirus    NC_001959     7654  Norovirus      GI      
-2.2    calici     norovirus    NC_008311     7382  Norovirus      GV      
-2.3    calici     norovirus    NC_029645     7313  Norovirus      GIII    
-2.4    calici     norovirus    NC_029646     7518  Norovirus      GII     
+2.153  flavi      "            NC_001837     9550  -               -       
+2.154  flavi      "            NC_001710     9392  -               -       
+2.155  flavi      "            NC_001461    12573  -               -       
+2.156  flavi      "            NC_031327    10588  -               -       
+#----  ---------  -----------  ----------  ------  --------------  --------
+3.1    calici     norovirus    NC_001959     7654  Norovirus       GI      
+3.2    calici     norovirus    NC_008311     7382  Norovirus       GV      
+3.3    calici     norovirus    NC_029645     7313  Norovirus       GIII    
+3.4    calici     norovirus    NC_029646     7518  Norovirus       GII     
 ..snip..
-5.67   flu        "            CY125947      1426  fluA-seg6      N11     
-5.68   flu        "            CY125948      1027  fluA-seg7      -       
-5.69   flu        "            CY125949       895  fluA-seg8      -       
-5.70   flu        "            ON637239      1686  fluA-seg4      H19     
-#----  ---------  -----------  ----------  ------  -------------  --------
-6.1    rsv        "            KY654518     15277  RSV            A       
-6.2    rsv        "            MZ516105     15276  RSV            B       
-#----  ---------  -----------  ----------  ------  -------------  --------
-7.1    mpxv       "            NC_063383   197209  Orthopoxvirus  Monkeypox_virus
+#----  ---------  -----------  ----------  ------  --------------  --------
+4.1    sarscov2   "            NC_045512    29903  Sarbecovirus    SARS-CoV-2
+#----  ---------  -----------  ----------  ------  --------------  --------
+5.1    corona     "            NC_045512    29903  Sarbecovirus    SARS-CoV-2
+..snip..
+6.67   flu        "            CY125947      1426  fluA-seg6       N11     
+6.68   flu        "            CY125948      1027  fluA-seg7       -       
+6.69   flu        "            CY125949       895  fluA-seg8       -       
+6.70   flu        "            ON637239      1686  fluA-seg4       H19     
+#----  ---------  -----------  ----------  ------  --------------  --------
+7.1    rsv        "            KY654518     15277  RSV             A       
+7.2    rsv        "            MZ516105     15276  RSV             B       
+#----  ---------  -----------  ----------  ------  --------------  --------
+8.1    mpxv       "            NC_063383   197209  MPXV            IIb     
+8.2    mpxv       "            PP601216    195613  MPXV            Ib      
+8.3    mpxv       "            PP601206    196806  MPXV            Ia      
+8.4    mpxv       "            PV993193    199364  MPXV            IIa     
+#----  ---------  -----------  ----------  ------  --------------  --------
+9.1    ebola      "            NC_014372    18935  Ebola           TaiForest
+9.2    ebola      "            KC545396     18939  Ebola           Bundibugyo
+9.3    ebola      "            NC_039345    19043  Ebola           Bombali 
+9.4    ebola      "            NC_002549    18959  Ebola           Zaire   
+9.5    ebola      "            NC_006432    18875  Ebola           Sudan   
+9.6    ebola      "            NC_004161    18891  Ebola           Reston  
 ```
 
 ---
