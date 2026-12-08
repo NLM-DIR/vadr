@@ -39,6 +39,13 @@
 # SG annotation for every sequence if it reads subgroup from it;
 # otherwise the model is INCONSISTENT.
 #
+# The CM consensus is computed from the CM file itself: cmemit reads a
+# CM from its cmpress'd binary files (<cm>.i1m etc.) when they exist,
+# so a CM file replaced without re-running cmpress would otherwise be
+# checked as the old model. If pressed files exist and give a different
+# consensus than the CM file, the model is INCONSISTENT (the pressed
+# files are out of date, and VADR programs would use the old model).
+#
 # With --fix <dir>, corrected copies of the fasta file and of each
 # classification alignment with a difference are written to <dir>;
 # the input files are never modified.
@@ -47,6 +54,7 @@ use strict;
 use warnings;
 use Getopt::Long;
 use Cwd qw(abs_path);
+use File::Temp qw(tempdir);
 require "sqp_utils.pm";
 require "sqp_ofile.pm";
 require "vadr.pm";
@@ -62,9 +70,12 @@ $usage .= "  gapless #=GC RF annotation of its classification alignment (group/s
 $usage .= "  in the model info file), if any. Differences are reported as letter, 'x' placeholder,\n";
 $usage .= "  case-only, or T/U-only (alphabet) differences. Also requires #=GS GP (group) and SG\n";
 $usage .= "  (subgroup) annotation for every sequence of a classification alignment that the model\n";
-$usage .= "  info file reads group and subgroup from.\n\n";
+$usage .= "  info file reads group and subgroup from. The CM consensus is computed from the CM file\n";
+$usage .= "  itself, not from its cmpress'd files (<cm>.i1m etc.); if those exist and give a\n";
+$usage .= "  different consensus, they are out of date and the model is reported as inconsistent.\n\n";
 $usage .= "  Exit status: 0 if all agree exactly, 1 if there are any differences (including case\n";
-$usage .= "               and T/U) or missing GP/SG annotation, 2 on an error\n\n";
+$usage .= "               and T/U), missing GP/SG annotation or out-of-date pressed CM files,\n";
+$usage .= "               2 on an error\n\n";
 $usage .= "  OPTIONS:\n";
 $usage .= "    -m <f>       : use CM file <f> instead of <model dir>/<model key>.cm\n";
 $usage .= "    -i <f>       : use model info file <f> instead of <model dir>/<model key>.minfo\n";
@@ -112,7 +123,12 @@ my $nmdl = scalar(@mdl_info_AH);
 if((defined $opt_stk) && ($nmdl != 1)) { error_exit("--stk requires a model info file with exactly one model, $minfo_file has $nmdl"); }
 
 # the three sequences for each model
-my %cm_cons_H = cm_consensus($execs_H{"cmemit"}, $cm_file);
+my %cm_cons_H = cm_consensus($execs_H{"cmemit"}, $cm_file, 1);
+# consensus from the cmpress'd files, if any, which cmemit and the VADR programs read instead of $cm_file
+my %press_cons_H = ();
+my @press_file_A = grep { -e $_ } map { $cm_file . ".i1" . $_ } ("m", "i", "f", "p");
+if(scalar(@press_file_A) > 0) { %press_cons_H = cm_consensus($execs_H{"cmemit"}, $cm_file, 0); }
+my $nmdl_stale = 0;
 my %fa_H      = read_fasta($fa_file);
 my %aln_H     = (); # alignment file => parsed alignment (see read_stockholm())
 
@@ -135,6 +151,12 @@ for(my $m = 0; $m < $nmdl; $m++) {
     printf("  ERROR: model info file length (%d) differs from CM consensus length (%d)\n", $mlen, length($cm_cons));
     push(@res_AH, { "model" => $name, "what" => "minfo-length", "file" => basename($minfo_file), "length" => $mlen, "cmlen" => length($cm_cons), "status" => "INCONSISTENT" });
     $nfail++;
+  }
+  if((scalar(@press_file_A) > 0) && ((! defined $press_cons_H{$name}) || ($press_cons_H{$name} ne $cm_cons))) {
+    printf("  ERROR: the cmpress'd files of %s give a different consensus, they are out of date (run cmpress -F)\n", basename($cm_file));
+    push(@res_AH, { "model" => $name, "what" => "cmpress", "file" => basename($cm_file), "cmlen" => length($cm_cons), "status" => "INCONSISTENT" });
+    $nfail++;
+    $nmdl_stale++;
   }
 
   # fasta file
@@ -198,6 +220,9 @@ my $nmdl_fail = scalar(keys %{{ map { $_->{"model"} => 1 } grep { $_->{"status"}
 printf("#\n");
 if($nfail > 0) {
   printf("INCONSISTENT: %d of %d model(s) have differences or missing #=GS GP/SG annotation\n", $nmdl_fail, $nmdl);
+  if($nmdl_stale > 0) {
+    printf("  (%d of %d model(s) differ in the out-of-date cmpress'd files of %s: run cmpress -F %s)\n", $nmdl_stale, $nmdl, basename($cm_file), basename($cm_file));
+  }
 }
 else {
   printf("CONSISTENT: all %d model(s) identical\n", $nmdl);
@@ -319,17 +344,31 @@ sub diff_positions {
 #              libraries built from alignments have used it for
 #              <key>.fa.
 #
+#              cmemit reads the CM from the cmpress'd files
+#              (<cm_file>.i1m etc.) instead of <cm_file> when they
+#              exist. With $no_press, cmemit is run on a symbolic link
+#              to <cm_file> in a temporary directory, which has no
+#              pressed files, so the consensus is that of <cm_file>
+#              itself even if its pressed files are out of date.
+#
 # Arguments:
 #   $cmemit:   path to cmemit
 #   $cm_file:  CM file
+#   $no_press: '1' to ignore pressed files of $cm_file
 #
 # Returns:     hash: model name => consensus
 #
 #################################################################
 sub cm_consensus {
-  my ($cmemit, $cm_file) = @_;
+  my ($cmemit, $cm_file, $no_press) = @_;
   my %cons_H = ();
-  my $cmd = "$cmemit -c $cm_file";
+  my $emit_file = $cm_file;
+  if($no_press) {
+    my $tmp_dir = tempdir("vadr-check-model-consensus.XXXXXX", TMPDIR => 1, CLEANUP => 1);
+    $emit_file = $tmp_dir . "/" . basename($cm_file);
+    symlink(abs_path($cm_file), $emit_file) || error_exit("unable to create symbolic link $emit_file to $cm_file");
+  }
+  my $cmd = "$cmemit -c $emit_file";
   open(my $cm_FH, "-|", $cmd) || error_exit("unable to run $cmd");
   my $name = undef;
   while(my $line = <$cm_FH>) {

@@ -519,7 +519,9 @@
       CM consensus exactly, including case and `U` (not `T`); any
       difference gives exit status 1, as does a classification
       alignment sequence without the `#=GS` `GP`/`SG` annotation the
-      model info file needs. Models built by `v-build.pl`
+      model info file needs. The CM consensus is computed from the CM
+      file itself, not from its `cmpress` files, which are reported
+      if they are out of date. Models built by `v-build.pl`
       from this release pass it (see the `v-build.pl` entry above). `--fix <dir>` writes corrected
       copies of the fasta file and alignments. See
       [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
