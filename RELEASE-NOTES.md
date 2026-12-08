@@ -1,6 +1,6 @@
 # VADR 1.x release notes 
 
-### Unreleased changes (draft)
+### VADR 1.8 release (December 2026)
   * **Compatibility: read before upgrading**
     - `v-annotate.pl` now stops with an error at startup if a model
       info (`.minfo`) file gives a `mat_peptide` a parent feature that
@@ -21,7 +21,25 @@
       is used. A model library with such an alignment must add the
       missing annotation (or, if only groups are wanted, stop reading
       `subgroup` from the alignment) before it can be used with this
-      release.
+      release (PR #156).
+    - `v-annotate.pl` now stops with an error at startup if a model
+      info file has an `alternative_ftr_set_subn` value that is not of
+      the form `<set>.<n>` or a feature index (for example, one that
+      contains whitespace). Such values were previously used as is,
+      silently changing which feature of an alternative feature set
+      was annotated. `--ignore_afsetsubn` skips the check (github
+      issue #88; PR #151).
+    - `v-annotate.pl` now stops with an error at startup if a model's
+      sequence in the `blastn` database fasta file (`<key>.fa`, or the
+      file given with `-n`) does not have the model's length. Seed
+      (`-s`), N-replacement (`-r`), `--glsearch` and `--minimap2`
+      coordinates are positions in that sequence, so a wrong file
+      previously gave wrong model coordinates without an error. All
+      model libraries that `vadr-install.sh` installs pass the check
+      (PR #150).
+    - the `mpxv` model library that `vadr-install.sh` now installs
+      (1.7-2) has no protein HMM files, so `v-annotate.pl --pv_hmmer`
+      cannot be used with it (see the model libraries section below).
     - model info files that use the new `insertn_mdl_exc`,
       `deletin_mdl_exc` or `indfstr_mdl_exc` exception keys (see below)
       require this release or later: earlier versions of `v-annotate.pl`
@@ -44,7 +62,8 @@
       in the new `.vadr.ref.fa` file, which no VADR program reads.
       Scripts that expect `<key>.fa` to hold the reference sequence in
       uppercase DNA may need updating. Libraries built with earlier
-      versions are unaffected until rebuilt (see `v-build.pl` below).
+      versions are unaffected until rebuilt (see `v-build.pl` below;
+      PR #152).
     - several output files change format (see below); scripts that
       parse them may need updating, in particular for the new `.alc`
       columns, the new `annotated_frame:N;` field in frameshift alert
@@ -85,7 +104,7 @@
       with `-r`, replaced positions are not counted; `:FILE:` values
       are no longer reported as a group/subgroup (PRs #115, #135 and
       #136); `nnptrgcl` also fires when the region is mostly Ns or
-      deletions, with new description and detail text (PR TBD)
+      deletions, with new description and detail text (PR #154)
     - overlapping hits are counted once in `.sqc` coverage and, with
       `-s` or `-r`, in `blastn` scores, which can add a `lowcovrg` alert
       (PR #108)
@@ -108,7 +127,7 @@
       subgroup, and that `indfclas` and `nnindfcl` both mean the
       reported subgroup is uncertain. See
       [`nn-classification.md`](documentation/nn-classification.md#subgroup-reported)
-      (PR TBD).
+      (PR #154).
     - new `--ncf <s>` option sets the policy for non-coding feature
       (ncf) type features (`stem_loop`, `ncRNA`, `regulatory`,
       `primer_bind`, `misc_feature`, `repeat_region` and
@@ -357,7 +376,7 @@
       group/subgroup values and feature tables are unchanged. The
       `nnalrgcl` (ALT_REGION_CLASSIFICATION_NN) long description now
       also says "(not gaps or Ns)", matching how it has been computed
-      since PR #136 (PR TBD).
+      since PR #136 (PR #154).
     - for a model that uses nearest-neighbor classification
       (`:FILE:` group and subgroup values in the `.minfo` file),
       sequences that are not classified by nearest neighbor (e.g.
@@ -406,14 +425,14 @@
     - fixes nearest-neighbor (group/subgroup) classification's second-best
       match: an operator precedence bug could let a reference of the same
       subgroup as the best match become the reported second-best match,
-      which could suppress a legitimate `nnindfcl` alert (PR TBD)
+      which could suppress a legitimate `nnindfcl` alert (PR #154)
     - fixes a crash (`model and sequence MSAs have different lengths`)
       classifying a model library with two or more models that each use
       `:FILE:` nearest-neighbor classification in the same `--mdir`; the
       `--keep`-only `.<model>.model.stk` output file is now named per
       model (previously a single, unnamespaced `.model.stk` file was
       overwritten by each model in turn, so only the last model's own
-      classification worked) (PR TBD)
+      classification worked) (PR #154)
     - nearest-neighbor (group/subgroup) classification's identity
       calculation no longer counts an ambiguous (`N`) residue as an
       observed/informative position, in either sequence or reference;
@@ -423,7 +442,7 @@
       alert for a sequence whose only difference from its nearest
       neighbor was Ns. If no reference sequence has even one
       informative position left, no NN call is made (group/subgroup
-      `-`) instead of an arbitrary tied winner (PR TBD)
+      `-`) instead of an arbitrary tied winner (PR #154)
     - with `--split`, a run in which a chunk fails now exits with an
       error within about two minutes, naming the failed chunk and quoting
       its error, and stops the other workers; previously the run could
@@ -440,7 +459,7 @@
       output alignments now always have the RF annotation `cmalign`
       outputs for the model; for those `flu` and `calici` models, `-s`
       alignments that were output before now differ only in the case
-      of some RF characters (github issue #93).
+      of some RF characters (github issue #93; PR #149).
 
   * **`v-scan.pl`**
     - with `-m`, new output files combine all libraries and list every
@@ -489,13 +508,36 @@
       (`--out_stk`, `--keep`, etc.) no longer fail with "All alignments
       must have identical #=GC RF annotation".
     - the `--skipbuild` help no longer says that the BLAST nucleotide
-      database is not created (it always was)
+      database is not created (it always was) (PR #152)
 
-  * **other scripts and documentation**
-    - `vadr-install.sh` now installs `flavi` model library version
-      1.7-3 instead of 1.7-2. 1.7-3 fixes the parent of every HCV
+  * **Model libraries installed by `vadr-install.sh`**
+    - new `ebola` library, version 1.7-2: six ebolavirus models (Zaire,
+      Sudan, Bundibugyo, Tai Forest, Reston and Bombali). It is
+      installed by default, so `vadr-install.sh` now installs nine
+      libraries (`--models` can leave it out). `v-annotate.pl` needs
+      about 22 GB of RAM per CPU with these models. `vadr.config` has a
+      new `ebola` line for `v-scan.pl` (`--split --cpu 1 -r --nomisc`).
+    - `mpxv` 1.4.2-1 -> 1.7-2: four models, one per clade (Ia, Ib, IIa
+      and IIb; 1.4.2-1 had only the clade IIb model `NC_063383`), with
+      group `MPXV` and the clade as subgroup. 1.7-2 has no protein HMM
+      files, so `--pv_hmmer` is not supported with it. Its recommended
+      `v-annotate.pl` options changed; the `mpxv` line of `vadr.config`
+      now uses them (`--r_lowsimxl 5000 --s_overhang 1000 --lowsim5seq
+      30 --lowsim3seq 30 --xnumali 20` replace `--r_lowsimxl 2000
+      --s_overhang 150`). It requires VADR 1.7 or later.
+    - `corona` 1.3-3 -> 1.6.3-1.
+    - `flavi` 1.7-2 -> 1.7-3. 1.7-3 fixes the parent of every HCV
       `mat_peptide` and has no other changes; this release of
       `v-annotate.pl` refuses 1.7-1 and 1.7-2 (PR #144)
+    - the other library versions are unchanged: `calici` 1.7-2, `zika`
+      1.7.1-2, `sarscov2` 1.6.3-1, `flu` 1.7-2 and `rsv` 1.7-1.
+
+  * **other scripts and documentation**
+    - `vadr-install.sh` downloads VADR from `github.com/NLM-DIR/vadr`
+      (previously from `github.com/ncbi/vadr`, which redirects there),
+      and the link to the installation documentation it prints at the
+      end now works (it used the version number, which is not a git
+      tag)
     - `v-build.pl`: fixes `--cmnoh3pri`, which failed with "Unknown
       option" (PR #118)
     - `miniscripts/annotate-tbl2gff.pl`: removes an undocumented `-f`
@@ -529,7 +571,8 @@
       `#=GS` group and subgroup annotation that classification needs.
       The RF annotation in the nearest-neighbor classification
       documentation examples, and of its tutorial alignment
-      (`documentation/nn-files/toy-nn.stk`), is now the CM consensus.
+      (`documentation/nn-files/toy-nn.stk`), is now the CM consensus
+      (PRs #155 and #158).
     - `README.md` has a new top section with a logo, links and example
       output (PRs #121 and #123); GitHub links in the documentation now
       point to `NLM-DIR/vadr`; documentation fixes, including the
@@ -541,7 +584,7 @@
       triggers a frameshift alert (a region of length `<n>` is
       reported). They previously described `<n>` as the maximum length
       allowed without an alert, which was off by one. Behavior is
-      unchanged
+      unchanged (PR #153)
 
 ---
 ### VADR 1.7.3 release (September 2026)
