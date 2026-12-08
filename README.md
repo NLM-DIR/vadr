@@ -8,7 +8,7 @@
 
 <h3 align="center">Viral Annotation DefineR: validate and annotate viral sequences using reference models</h3>
 
-<p align="center">Version 1.7.3; September 2026</p>
+<p align="center">Version 1.8; December 2026</p>
 
 <p align="center">
   <a href="https://github.com/NLM-DIR/vadr/tags"><img src="https://img.shields.io/github/v/tag/NLM-DIR/vadr?label=version" alt="latest version"></a>

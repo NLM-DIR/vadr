@@ -157,8 +157,8 @@ my $executable    = (defined $execname_opt) ? $execname_opt : "v-scan.pl";
 my $usage         = "Usage: $executable [-options] <fasta file to annotate> <output directory to create>";
 my $synopsis      = "$executable :: scan and annotate sequences against VADR model libraries ";
 my $date          = scalar localtime();
-my $version       = "1.7.3";
-my $releasedate   = "Sep 2026";
+my $version       = "1.8";
+my $releasedate   = "Dec 2026";
 my $pkgname       = "VADR";
 
 # make *STDOUT file handle 'hot' so it automatically flushes whenever we print to it
