@@ -93,3 +93,24 @@ command: perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl -n $VADR
 desc: consensus-12-grponly
 out: cc-12.out
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-12.out
+#
+# 13: CM file replaced by a different CM (toy-cc-alt.stk differs at
+# position 1) with cp, without re-running cmpress (cmbuild will not
+# overwrite a CM file that has pressed files), so its cmpress'd files
+# are those of the old CM, which agrees with the fasta file and RF: the
+# consensus must come from the CM file, and the out-of-date pressed
+# files are reported, exit 1
+command: rm -rf cc-13.d; mkdir cc-13.d; cp $VADRSCRIPTSDIR/testfiles/models/toy-cc.cm $VADRSCRIPTSDIR/testfiles/models/toy-cc.minfo $VADRSCRIPTSDIR/testfiles/models/toy-cc.fa $VADRSCRIPTSDIR/testfiles/models/toy-cc.stk cc-13.d; $VADRINFERNALDIR/cmpress cc-13.d/toy-cc.cm > /dev/null; $VADRINFERNALDIR/cmbuild --hand --noss -F -n toy-cc cc-13.alt.cm $VADRSCRIPTSDIR/testfiles/models/toy-cc-alt.stk > /dev/null; cp cc-13.alt.cm cc-13.d/toy-cc.cm; rm cc-13.alt.cm; perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl --tsv cc-13.tsv cc-13.d toy-cc > cc-13.out; echo "exit status: $?" >> cc-13.out
+desc: consensus-13-stale-press
+out: cc-13.out
+out: cc-13.tsv
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-13.out
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-13.tsv
+#
+# 14: as 13 after cmpress -F: no out-of-date pressed files, the
+# position 1 differences remain, exit 1
+command: $VADRINFERNALDIR/cmpress -F cc-13.d/toy-cc.cm > /dev/null; perl $VADRSCRIPTSDIR/miniscripts/vadr-check-model-consensus.pl cc-13.d toy-cc > cc-14.out; echo "exit status: $?" >> cc-14.out
+desc: consensus-14-repressed
+out: cc-14.out
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/toy-cc/cc-14.out
+rmdir: cc-13.d
