@@ -14,7 +14,7 @@
 # or to only build files (after running in 'download' mode):
 # vadr-install.sh <"linux" or "macosx-silicon" or "macosx-intel"> build
 # 
-# to choose which of the model libraries are downloaded (default: all eight),
+# to choose which of the model libraries are downloaded (default: all nine),
 # add --models followed by a comma-separated list of library names, or 'all' or
 # 'none'. Use --list-models to print the library names and their versions:
 # vadr-install.sh <"linux" or "macosx-silicon" or "macosx-intel"> --models flu,rsv
@@ -60,11 +60,12 @@ VVERSION="vadr-$VERSION"
 CALICIVERSION="1.7-2"
 FLAVIVERSION="1.7-3"
 ZIKAVERSION="1.7.1-2"
-CORONAVERSION="1.3-3"
+CORONAVERSION="1.6.3-1"
 SARSCOV2VERSION="1.6.3-1"
 FLUVERSION="1.7-2"
 RSVVERSION="1.7-1"
-MPXVVERSION="1.4.2-1"
+MPXVVERSION="1.7-2"
+EBOLAVERSION="1.7-2"
 # hmmer (not needed in this release, we can use infernal's hmmer executables)
 #HVERSION="3.4"
 # R2DT (used only by 'v-annotate.pl --draw_r2dt')
@@ -88,7 +89,7 @@ LISTMODELS=0
 
 # the model libraries, in the order they are downloaded, and which of them to
 # download. SELECTEDMODELS is all of them unless --models says otherwise.
-ALLMODELS="calici flavi zika corona sarscov2 flu rsv mpxv"
+ALLMODELS="calici flavi zika corona sarscov2 flu rsv mpxv ebola"
 SELECTEDMODELS="$ALLMODELS"
 
 # model_version(): echo the version of model library $1, from the pinned
@@ -106,6 +107,7 @@ model_version () {
         flu)      echo "$FLUVERSION" ;;
         rsv)      echo "$RSVVERSION" ;;
         mpxv)     echo "$MPXVVERSION" ;;
+        ebola)    echo "$EBOLAVERSION" ;;
     esac
 }
 
@@ -129,11 +131,12 @@ model_size () {
         calici)   echo 71394880 ;;
         flavi)    echo 219797108 ;;
         zika)     echo 1435731 ;;
-        corona)   echo 199367695 ;;
+        corona)   echo 199397051 ;;
         sarscov2) echo 4282450 ;;
         flu)      echo 39870557 ;;
         rsv)      echo 5484325 ;;
-        mpxv)     echo 6462871 ;;
+        mpxv)     echo 785678 ;;
+        ebola)    echo 14446934 ;;
     esac
 }
 
@@ -347,7 +350,7 @@ or to only download files:
 or to only build the software (after running in download mode):
   $0 <"linux" or "macosx-silicon" or "macosx-intel"> build
 
-To download only some of the model libraries (all eight are downloaded by default):
+To download only some of the model libraries (all nine are downloaded by default):
   $0 <"linux" or "macosx-silicon" or "macosx-intel"> --models <list>
   where <list> is a comma-separated list of library names, for example flu,rsv
   or 'all' or 'none'. --models can be combined with 'download' and can go before
@@ -519,11 +522,11 @@ if [ "$DOWNLOADORBUILD" != "build" ]; then
     echo "------------------------------------------------------------"
     # vadr
     echo "Downloading vadr ... "
-    fetch https://github.com/ncbi/vadr/archive/$VVERSION.zip $VVERSION.zip
+    fetch https://github.com/NLM-DIR/vadr/archive/$VVERSION.zip $VVERSION.zip
     extract $VVERSION.zip vadr-$VVERSION vadr
     # for a test build of a release, comment out above fetch and extract and uncomment block below
     # ------------------------------------------------------------
-    #git clone https://github.com/ncbi/vadr.git vadr
+    #git clone https://github.com/NLM-DIR/vadr.git vadr
     #cd vadr
     #git checkout release-$VERSION
     #rm -rf .git
@@ -922,7 +925,7 @@ EOF
     echo ""
     echo "********************************************************"
     echo "The final step is to update your environment variables."
-    echo "(See https://github.com/ncbi/vadr/blob/$VERSION/documentation/install.md for more information.)"
+    echo "(See https://github.com/NLM-DIR/vadr/blob/$VVERSION/documentation/install.md for more information.)"
     echo ""
     echo "If you are using the bash or zsh shell (zsh is default in MacOS/X as"
     echo "of v10.15 (Catalina)), add the following lines to the end of your"

@@ -37,7 +37,7 @@ check_error () {
     echo "$out" | grep -q '^FETCH ' && fail "$desc: something would have been downloaded"
 }
 
-ALL="calici flavi zika corona sarscov2 flu rsv mpxv"
+ALL="calici flavi zika corona sarscov2 flu rsv mpxv ebola"
 
 check_selection "no flag" "$ALL" linux
 check_selection "all" "$ALL" linux --models all
@@ -68,7 +68,7 @@ check_error "none with a name" linux --models none,flu
 # --list-models: one line per library plus a final 'total' line, each library
 # selectable with --models, no platform needed
 n=`sh $INSTALLSCRIPT --list-models | grep -v '^total ' | wc -l`
-if [ "$n" -ne 8 ]; then fail "--list-models printed $n library lines, expected 8"; fi
+if [ "$n" -ne 9 ]; then fail "--list-models printed $n library lines, expected 9"; fi
 for m in `sh $INSTALLSCRIPT --list-models | grep -v '^total ' | awk '{ print $1 }'`; do
     n=`models_fetched linux --models $m | wc -l`
     if [ "$n" -ne 1 ]; then fail "--list-models names $m but --models $m selects $n libraries"; fi
