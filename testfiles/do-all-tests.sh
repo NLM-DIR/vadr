@@ -56,6 +56,7 @@ for t in \
     do-lowsimexc-tests.sh \
     do-ss-tests.sh \
     do-extrant-tests.sh \
+    do-minfo-tests.sh \
     do-pvcoords-tests.sh \
     do-xnumali-tests.sh \
     do-noannotn-tests.sh \
