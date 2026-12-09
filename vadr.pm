@@ -90,6 +90,8 @@ require "sqp_utils.pm";
 # 
 # vdr_FeatureTypeAndTypeIndexString()
 # vdr_FeatureTypeIndex()
+# vdr_FeatureTypeAndTypeIndexFileString()
+# vdr_SafeFileNameString()
 # vdr_FeatureTypeIsCds()
 # vdr_FeatureTypeIsCdsOrIdStartAndStop()
 # vdr_FeatureTypeIsMatPeptide()
@@ -1966,6 +1968,76 @@ sub vdr_FeatureTypeIndex {
   }
   
   return $type_idx;
+}
+
+#################################################################
+# Subroutine:  vdr_FeatureTypeAndTypeIndexFileString()
+# Incept:      EPN, Wed Dec  9 2026 (w/Claude)
+#
+# Purpose:     Return a string giving feature type and type index
+#              separated by '.' (e.g. "CDS.2") for feature $ftr_idx,
+#              safe for use in a file name: characters outside
+#              [A-Za-z0-9._-] are removed from the type
+#              (e.g. "5'UTR.1" becomes "5UTR.1").
+#
+#              The type index counts features whose file-safe
+#              types are identical, so two different types that
+#              become the same string after removal (e.g. "5'UTR"
+#              and "5UTR") get different indices and never share
+#              a file name. If no feature type in the model has
+#              characters removed, the return value is identical
+#              to vdr_FeatureTypeAndTypeIndexString($ftr_info_AHR,
+#              $ftr_idx, ".").
+#
+#              Use this only for file names; feature types in file
+#              contents use vdr_FeatureTypeAndTypeIndexString().
+# 
+# Arguments: 
+#   $ftr_info_AHR:   REF to hash of arrays with information on the features, PRE-FILLED
+#   $ftr_idx:        index we are interested in
+# 
+# Returns:     String
+#
+################################################################# 
+sub vdr_FeatureTypeAndTypeIndexFileString { 
+  my $nargs_expected = 2;
+  my $sub_name = "vdr_FeatureTypeAndTypeIndexFileString";
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+  my ($ftr_info_AHR, $ftr_idx) = @_;
+
+  my $safe_type = vdr_SafeFileNameString($ftr_info_AHR->[$ftr_idx]{"type"});
+  my $type_idx = 1;
+  for(my $ftr_idx2 = 0; $ftr_idx2 < $ftr_idx; $ftr_idx2++) { 
+    if(vdr_SafeFileNameString($ftr_info_AHR->[$ftr_idx2]{"type"}) eq $safe_type) { $type_idx++; }
+  }
+  
+  return $safe_type . "." . $type_idx;
+}
+
+#################################################################
+# Subroutine:  vdr_SafeFileNameString()
+# Incept:      EPN, Wed Dec  9 2026 (w/Claude)
+#
+# Purpose:     Return $str with all characters outside [A-Za-z0-9._-]
+#              removed, so it can be used in a file name, including
+#              one passed unquoted to a shell command
+#              (e.g. "5'UTR" becomes "5UTR").
+# 
+# Arguments: 
+#   $str:     string to make safe for a file name
+# 
+# Returns:     $str with unsafe characters removed
+#
+################################################################# 
+sub vdr_SafeFileNameString { 
+  my $nargs_expected = 1;
+  my $sub_name = "vdr_SafeFileNameString";
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+  my ($str) = @_;
+
+  $str =~ s/[^A-Za-z0-9\.\_\-]//g;
+
+  return $str;
 }
 
 #################################################################
@@ -8580,7 +8652,7 @@ sub vdr_MergePerFeatureFastaFiles {
     my $mdl_name = $mdl_info_AHR->[$mdl_idx]{"name"};
     my $nftr = scalar(@{$ftr_info_HAHR->{$mdl_name}});
     for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
-      my $ftr_out_sfx    = "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexString($ftr_info_HAHR->{$mdl_name}, $ftr_idx, ".") . ".fa";
+      my $ftr_out_sfx    = "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexFileString($ftr_info_HAHR->{$mdl_name}, $ftr_idx) . ".fa";
       my $ftr_ofile_key  = $mdl_name . ".pfa." . $ftr_idx;
       my $ftr_ofile_desc = "model " . $mdl_name . " feature " . vdr_FeatureTypeAndTypeIndexString($ftr_info_HAHR->{$mdl_name}, $ftr_idx, "#") . " predicted seqs";
       vdr_MergeOutputConcatenateOnly($out_root_no_vadr, $ftr_out_sfx, $ftr_ofile_key, $ftr_ofile_desc, 0, $chunk_outdir_AR, $opt_HHR, $ofile_info_HHR);
