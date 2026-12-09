@@ -1,0 +1,36 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output        
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after 
+# command is run and all output files have been checked.
+#
+# Per-feature FASTA file names for feature types with characters outside
+# [A-Za-z0-9._-]. The hcv.1 model has 5'UTR and 3'UTR features; their
+# file names drop the ' (5UTR.1, 3UTR.1) while the feature type in file
+# contents (FASTA headers, .ftr) stays 5'UTR/3'UTR. With --split, the
+# per-chunk files are concatenated with a shell 'cat', which failed on
+# the ' before file names were made safe.
+# hcv.safefnames.fa: the model's own reference sequence, RefSeq NC_009823.
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --split --out_allfasta --mdir $VADRSCRIPTSDIR/testfiles/models --mkey hcv.1 $VADRSCRIPTSDIR/testfiles/hcv.safefnames.fa va-hcv.safefnames.split > va-hcv.safefnames.split.out
+desc: annotate-hcv-safefnames-split
+out: va-hcv.safefnames.split/va-hcv.safefnames.split.vadr.NC_009823.5UTR.1.fa
+out: va-hcv.safefnames.split/va-hcv.safefnames.split.vadr.NC_009823.3UTR.1.fa
+out: va-hcv.safefnames.split/va-hcv.safefnames.split.vadr.ftr
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-hcv.safefnames/va-hcv.safefnames.vadr.NC_009823.5UTR.1.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-hcv.safefnames/va-hcv.safefnames.vadr.NC_009823.3UTR.1.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-hcv.safefnames/va-hcv.safefnames.vadr.ftr
+rmdir: va-hcv.safefnames.split
+#
+# same without --split
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --out_allfasta --mdir $VADRSCRIPTSDIR/testfiles/models --mkey hcv.1 $VADRSCRIPTSDIR/testfiles/hcv.safefnames.fa va-hcv.safefnames > va-hcv.safefnames.out
+desc: annotate-hcv-safefnames-nosplit
+out: va-hcv.safefnames/va-hcv.safefnames.vadr.NC_009823.5UTR.1.fa
+out: va-hcv.safefnames/va-hcv.safefnames.vadr.NC_009823.3UTR.1.fa
+out: va-hcv.safefnames/va-hcv.safefnames.vadr.ftr
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-hcv.safefnames/va-hcv.safefnames.vadr.NC_009823.5UTR.1.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-hcv.safefnames/va-hcv.safefnames.vadr.NC_009823.3UTR.1.fa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-hcv.safefnames/va-hcv.safefnames.vadr.ftr
+rmdir: va-hcv.safefnames

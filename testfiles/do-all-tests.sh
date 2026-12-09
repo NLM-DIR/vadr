@@ -68,6 +68,7 @@ for t in \
     do-consensus-tests.sh \
     do-insseg-tests.sh \
     do-codonstart-tests.sh \
+    do-safefnames-tests.sh \
     do-parentguard-tests.sh \
     do-vbuild-tests.sh \
     do-dcons-tests.sh \

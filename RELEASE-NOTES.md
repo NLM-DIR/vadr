@@ -403,6 +403,13 @@
       (github issue #127; PR #128)
     - fixes `--split --origfa`, which deleted the input file when the
       input ended up in a single chunk (github issue #132; PR #131)
+    - fixes a crash (`cat ... failed`) with `--split` and
+      `--out_allfasta` (or `--keep`) on models with a feature type that
+      contains a `'`, such as the `5'UTR` and `3'UTR` features of the
+      HCV models in the `flavi` model library. Per-feature output file
+      names no longer contain characters outside `[A-Za-z0-9._-]`, so
+      they are e.g. `...5UTR.1.fa` instead of `...5'UTR.1.fa`; feature
+      types inside output files are unchanged (PR TBD)
     - fixes nearest-neighbor (group/subgroup) classification's second-best
       match: an operator precedence bug could let a reference of the same
       subgroup as the best match become the reported second-best match,
