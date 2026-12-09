@@ -8,7 +8,7 @@
 
 <h3 align="center">Viral Annotation DefineR: validate and annotate viral sequences using reference models</h3>
 
-<p align="center">Version 1.7.3; September 2026</p>
+<p align="center">Version 1.8; December 2026</p>
 
 <p align="center">
   <a href="https://github.com/NLM-DIR/vadr/tags"><img src="https://img.shields.io/github/v/tag/NLM-DIR/vadr?label=version" alt="latest version"></a>
@@ -27,9 +27,9 @@
 VADR is a suite of tools for classifying and analyzing sequences
 homologous to a set of reference models of viral genomes or gene
 families. It includes models that can be used to validate and annotate
-Norovirus, Dengue virus, SARS-CoV-2 virus as well as other
+Norovirus, Dengue virus, Zika virus, SARS-CoV-2 virus as well as other
 flaviviruses, caliciviruses, and coronaviruses, plus influenza virus,
-mpox virus, and respiratory syncytial virus (RSV). Additional models
+mpox virus, respiratory syncytial virus (RSV) and ebolaviruses. Additional models
 are [available to download](#models) or can be created using the
 `v-build.pl` program. VADR is used by GenBank staff to evaluate
 incoming sequence submissions of some viruses.
@@ -74,8 +74,8 @@ to set the environment variables VADR relies on (details:
 [installation instructions](documentation/install.md#top)).
 
 To classify and annotate a FASTA file `my.fa` containing any mix of
-flavivirus, calicivirus, coronavirus, influenza, RSV or mpox
-sequences:
+flavivirus (including Zika virus), calicivirus, coronavirus,
+influenza, RSV, mpox or ebolavirus sequences:
 
 ```
 v-scan.pl -m my.fa out
@@ -116,8 +116,9 @@ features) and reports them to the user in the form of *alerts*.  A
 subset of alerts are *fatal* and cause a sequence to *fail*. A
 sequence *passes* if zero fatal alerts are reported for it.  VADR is
 used by GenBank staff to evaluate incoming sequence submissions of
-some viruses (currently Norovirus, Dengue virus, and SARS-CoV-2).
-Submitted Norovirus, Dengue virus and SARS-CoV-2 sequences that pass
+some viruses (currently Norovirus, Dengue virus, SARS-CoV-2 and
+influenza virus). Submitted Norovirus, Dengue virus, SARS-CoV-2 and
+influenza virus sequences that pass
 `v-annotate.pl` are accepted into GenBank.
 
 The homology search and alignment components of VADR scripts, the most
@@ -133,12 +134,15 @@ with [VADR installation](documentation/install.md#top).
 
 | library      | model key (short name) | rigorously tested? | number of models | notes | 
 |--------------|------------------------|--------------------|------------------|-------|
-| *Caliciviridae*      | calici | norovirus models only      | 49  | norovirus models used by GenBank |
+| *Caliciviridae*      | calici | norovirus models only      | 51  | norovirus models used by GenBank |
 | *Flaviviridae*       | flavi  | dengue and HCV models only | 156 | dengue models used by GenBank |
+| Zika virus           | zika   | yes                        | 1   | |
 | *Coronaviridae*      | corona | SARS-CoV-2 only            | 55  | SARS-CoV-2 models used by GenBank |
+| SARS-CoV-2           | sarscov2 | yes                      | 1   | SARS-CoV-2 model used by GenBank |
 | influenza            | flu    | yes                        | 70  | [described in Database article](https://pubmed.ncbi.nlm.nih.gov/39297389/) |
-| Mpox                 | mpxv   | yes                        | 1   | | 
-| respiratory syncytial virus (RSV) | rsv    | yes                        | 2   | | 
+| Mpox                 | mpxv   | yes                        | 4   | one model per clade (Ia, Ib, IIa, IIb) |
+| respiratory syncytial virus (RSV) | rsv    | yes                        | 2   | |
+| ebolaviruses         | ebola  | -                          | 6   | needs about 22 GB of RAM per CPU |
 
 Additional models are available. See [this
 page](https://github.com/NLM-DIR/vadr/wiki/Available-VADR-model-files)

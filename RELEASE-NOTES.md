@@ -1,554 +1,675 @@
 # VADR 1.x release notes 
 
-### Unreleased changes (draft)
-  * **Compatibility: read before upgrading**
-    - `v-annotate.pl` now stops with an error at startup if a model
-      info (`.minfo`) file gives a `mat_peptide` a parent feature that
-      is not a `CDS`. Every model in the `.minfo` file is checked, not
-      only the ones a run uses. The HCV models in versions 1.7-1 and
-      1.7-2 of the `flavi` model library have this problem, so this
-      release refuses those two versions for all sequences, including
-      dengue and other non-HCV sequences. Use `flavi` version 1.7-3,
-      which corrects it and which `vadr-install.sh` now installs (see
-      below); existing installs with 1.7-1 or 1.7-2 must update to
-      1.7-3. `flavi` version 1.2-1 is accepted (PR #141).
-    - `v-annotate.pl` now stops with an error at startup if a model
-      info file reads `group` (`subgroup`) from a classification
-      alignment (`:FILE:`) in which any sequence has no `#=GS` `GP`
-      (`SG`) annotation. Previously a sequence whose nearest neighbor
-      lacked the annotation silently got no group (subgroup). Every
-      model in the `.minfo` file is checked, unless `--ignore_nnclass`
-      is used. A model library with such an alignment must add the
-      missing annotation (or, if only groups are wanted, stop reading
-      `subgroup` from the alignment) before it can be used with this
-      release.
-    - model info files that use the new `insertn_mdl_exc`,
-      `deletin_mdl_exc` or `indfstr_mdl_exc` exception keys (see below)
-      require this release or later: earlier versions of `v-annotate.pl`
-      stop with an "invalid exception key" error. The existing
-      `insertn_exc`, `deletin_exc` and `indfstr_exc` keys are still
-      accepted and keep their meaning (PR #126).
-    - on negative strand CDSs, an `insertn_exc` or `deletin_exc` value
-      now applies at the same model position to both the nucleotide-
-      and protein-based alert (`insertnn`/`insertnp`,
-      `deletinn`/`deletinp`), the position shown in either alert's
-      `mdl coords` field. Previously the two alerts looked up different
-      positions for the same insertion or deletion. Positive strand
-      behavior is unchanged. A model with such exceptions on a negative
-      strand CDS may need its values checked (PR #109).
-    - for models built with this version of `v-build.pl`, the
-      `.vadr.fa` file (the sequence that goes into a library's
-      `<key>.fa` file) is the CM consensus sequence as output by
-      `cmemit -c`, in RNA with uppercase and lowercase letters, not the
-      GenBank sequence. The GenBank sequence, exactly as fetched, is now
-      in the new `.vadr.ref.fa` file, which no VADR program reads.
-      Scripts that expect `<key>.fa` to hold the reference sequence in
-      uppercase DNA may need updating. Libraries built with earlier
-      versions are unaffected until rebuilt (see `v-build.pl` below).
-    - several output files change format (see below); scripts that
-      parse them may need updating, in particular for the new `.alc`
-      columns, the new `annotated_frame:N;` field in frameshift alert
-      details, and the new `noannotn` alert details.
+## Contents
 
-  * **Changes in default output** (details in the entries below)
-    - `.alc`: three new columns, and the `yes*` value is no longer used
-      (PR #130)
-    - new `.fcd` output file, written by every run; `.ftr` `p_from`
-      and `p_to` are now always sequence coordinates (PR #122)
-    - `blastx` now reports all alignments by default (`-num_alignments`
-      is the number of proteins in the model's blastx database, not
-      20), and `blastx` hits are chosen per CDS in a new way; for
-      models with more than 20 proteins, protein-validation alerts and
-      PASS/FAIL can change (PRs #111, #119 and #120)
-    - protein-validation alerts (`indfantp`, `indfstrp`, `cdsstopp`,
-      `insertnp`, `deletinp`) report exact model coordinates (PR #125)
-    - corrected sequence coordinates for `blastx`-based alerts on
-      negative strand CDSs, and for `insertnp` on both strands (PR #109)
-    - `codon_start` for some 5'-truncated CDSs, an internal stop
-      codon check that now always runs, and a new `annotated_frame:N;`
-      field in every frameshift alert's details (PR #140)
-    - `cause:`/`restore:`/`intermediate:` text of some frameshift
-      alerts on multi-segment (spliced or ribosomal slippage) CDSs
-      (PRs #142 and #143)
-    - coordinates, and in rare cases confidence (high vs low) or
-      presence, of frameshift alerts whose region begins at or crosses
-      a segment boundary of a CDS with an intron or other gap between
-      segments; such coordinates can now have more than one segment
-      (PR #146)
-    - feature tables no longer contain the children (e.g.
-      `mat_peptide`s) of a CDS that is output as a `misc_feature`
-      (PR #114)
-    - the `noannotn` alert details say which of three causes applied
-      (PR #112)
-    - nearest-neighbor (group/subgroup) classification: a region with
-      too few observed nucleotides falls back to the full sequence;
-      with `-r`, replaced positions are not counted; `:FILE:` values
-      are no longer reported as a group/subgroup (PRs #115, #135 and
-      #136); `nnptrgcl` also fires when the region is mostly Ns or
-      deletions, with new description and detail text (PR TBD)
-    - overlapping hits are counted once in `.sqc` coverage and, with
-      `-s` or `-r`, in `blastn` scores, which can add a `lowcovrg` alert
-      (PR #108)
-    - `.dcr` `did swap` field is `yes` only if the swap was performed
-      (PR #116)
-    - `v-scan.pl -m`: new combined output files, and sequences that
-      match no library by `blastn` are rescanned with HMM-based
-      classification (PRs #117 and #129)
+- [1.8 (December 2026)](#vadr-18-release-december-2026)
+  - [Highlights](#highlights) · [Compatibility: read before upgrading](#compatibility-read-before-upgrading) · [Changes in default output](#changes-in-default-output) · [`v-annotate.pl`: new options and output files](#v-annotatepl-new-options-and-output-files) · [`v-annotate.pl`: other behavior changes](#v-annotatepl-other-behavior-changes) · [`v-annotate.pl`: bug fixes](#v-annotatepl-bug-fixes) · [`v-scan.pl`](#v-scanpl) · [`v-build.pl`](#v-buildpl) · [Model libraries installed by `vadr-install.sh`](#model-libraries-installed-by-vadr-installsh) · [other scripts and documentation](#other-scripts-and-documentation)
+- [1.7.3 (September 2026)](#vadr-173-release-september-2026)
+- [1.7.2 (September 2026): Hotfix](#vadr-172-release-september-2026-hotfix)
+- [1.7.1 (September 2026)](#vadr-171-release-september-2026)
+- [1.7 (September 2025): Major update](#vadr-17-release-september-2025-major-update)
+- [1.6.4 (June 2024): Bug fix](#vadr-164-release-june-2024-bug-fix-release)
+- [1.6.3 (December 2023): (very) Minor update](#vadr-163-release-december-2023-very-minor-update)
+- [1.6.2 (December 2023): Bug fix](#vadr-162-release-december-2023-bug-fix-release)
+- [1.6.1 (November 2023): (very) Minor update](#vadr-161-release-november-2023-very-minor-update)
+- [1.6 (November 2023): Major update](#vadr-16-release-november-2023-major-update)
+- [1.5.1 (February 2023): Bug fix](#vadr-151-release-february-2023-bug-fix-release)
+- [1.5 (September 2022): Major update](#vadr-15-release-september-2022-major-update)
+- [1.4.2 (July 2022): Minor update](#vadr-142-release-july-2022-minor-update)
+- [1.4.1 (January 2022): Bug fix](#vadr-141-release-january-2022-bug-fix-release)
+- [1.4 (December 2021): Major update](#vadr-14-release-december-2021-major-update)
+- [1.3 (July 2021): Major update](#vadr-13-release-july-2021-major-update)
+- [1.2.1 (June 2021): Bug fix update](#vadr-121-release-june-2021-bug-fix-update)
+- [1.2 (April 2021): Major update](#vadr-12-release-april-2021-major-update)
+- [1.1.3 (February 2021): Minor update](#vadr-113-release-february-2021-minor-update)
+- [1.1.2 (November 2020): Minor update](#vadr-112-release-november-2020-minor-update)
+- [1.1.1 (July 2020): Minor update](#vadr-111-release-july-2020-minor-update)
+- [1.1 (May 2020): Major update](#vadr-11-release-may-2020-major-update)
+- [1.0.6 (April 2020): Bug fix](#vadr-106-release-april-2020-bug-fix-release)
+- [1.0.5 (March 2020): Minor update](#vadr-105-release-march-2020-minor-update)
+- [1.0.4 (March 2020): Bug fix](#vadr-104-release-march-2020-bug-fix-release)
+- [1.0.3 (March 2020): Minor update](#vadr-103-release-march-2020-minor-update)
+- [1.0.2 (January 2020): Bug fix](#vadr-102-release-january-2020-bug-fix-release)
+- [1.0.1 (December 2019): Minor update](#vadr-101-release-december-2019-minor-update)
+- [1.0 (November 2019): First major](#vadr-10-release-november-2019-first-major-release)
 
-  * **`v-annotate.pl`: new options and output files**
-    - new `--nn_altnosub` option: in nearest-neighbor (group/subgroup)
-      classification, a sequence classified on an alternative region
-      (`nnalrgcl` alert, too few nucleotides in the classification
-      region) whose top two nearest neighbors are nearly tied
-      (`nnindfcl` alert) is reported with its group but subgroup `-`,
-      and "subgroup not reported" is added to the `nnalrgcl` detail.
-      Off by default; default output is unchanged. With the option,
-      not every sequence receives a subgroup. The documentation now
-      says exactly when a nearest-neighbor classification has no
-      subgroup, and that `indfclas` and `nnindfcl` both mean the
-      reported subgroup is uncertain. See
-      [`nn-classification.md`](documentation/nn-classification.md#subgroup-reported)
-      (PR TBD).
-    - new `--ncf <s>` option sets the policy for non-coding feature
-      (ncf) type features (`stem_loop`, `ncRNA`, `regulatory`,
-      `primer_bind`, `misc_feature`, `repeat_region` and
-      `misc_structure`) that have alerts that are normally fatal. The
-      default, `--ncf fail`, is unchanged from previous versions. With
-      `--ncf drop`, an ncf type feature never affects whether a
-      sequence passes or fails; the sequence passes or fails exactly as
-      it would if its model had no ncf type features. GenBank uses
-      `misc_feature` only for CDS with errors and drops features of
-      these types that have errors, instead of converting them to
-      `misc_feature`s or annotating them with notes; GenBank runs
-      `v-annotate.pl` with `--ncf drop`. (`misc_structure` is not an
-      INSDC feature type; it is written to the feature tables
-      unchanged.) With `--ncf drop`:
-      - alerts for ncf type features are non-fatal (reported in `.alt`
-        and `.ftr` but not in `.alt.list` or `.fail.tbl` notes);
-      - an alert that would be fatal for another feature type causes
-        the feature to be dropped from both `.pass.tbl` and
-        `.fail.tbl`;
-      - a completely deleted ncf type feature gets the non-fatal
-        `deletina` alert instead of the fatal `deletins` alert;
-      - a low similarity region that overlaps an ncf type feature is
-        reported as `lowsim5s`/`lowsim3s`/`lowsimis` (using the
-        sequence-level thresholds) unless it also overlaps another
-        feature; the ncf type feature gets its (non-fatal)
-        feature-level low similarity alert and is dropped.
 
-      For model libraries with ncf type features (e.g. `sarscov2`,
-      `corona`, `flavi`, `zika`, `hav`, `hrv`, `ev`), some sequences
-      that fail only because of alerts in such features pass with
-      `--ncf drop`, and sequences with a low similarity region inside
-      such a feature may fail with a sequence-level `lowsim*s` alert if
-      the region reaches the sequence-level length threshold. See
-      [`annotate.md`](documentation/annotate.md#ncf) (PR #124).
-    - new `.minfo` FEATURE key `ncf_always_fail:"1"` opts an ncf type
-      feature out of `--ncf drop`: its alerts cause failure as with
-      `--ncf fail`. It has no effect with `--ncf fail`. It is an error
-      for any other feature type, or together with
-      `misc_not_failure:"1"` on the same feature (PR #124).
-    - with `--ncf drop`, `misc_not_failure:"1"` on an ncf type feature
-      is an error unless the new legacy option `--mnf_legacy` is also
-      used (or `--ignore_mnf`). With `--mnf_legacy`, such a feature is
-      still dropped if it has an alert that would otherwise be fatal,
-      but it absorbs an overlapping low similarity region shorter than
-      `--lowsim5lftr`, `--lowsim3lftr` or `--lowsimilftr` (default 30),
-      so that no sequence-level alert is reported for it, as with
-      `--ncf fail`. The `sarscov2` and `corona` models have
-      `misc_not_failure:"1"` on the `s2m` `stem_loop` and need
-      `--mnf_legacy` with `--ncf drop`. `misc_not_failure` on ncf type
-      features is not recommended for new models. See
-      [`annotate.md`](documentation/annotate.md#ncf-mnf-legacy) (PR #124).
-    - new `--ncf misc` policy, for runs not intended for GenBank
-      submission: every ncf type feature is treated as if it had
-      `misc_not_failure:"1"`. An alert that can be made non-fatal by
-      `misc_not_failure` does not fail the sequence; instead the
-      feature is output as a `misc_feature` with a `similar to X` note
-      (X is the feature's product or gene, or its type if it has
-      neither). Other fatal alerts still fail the sequence. As with
-      `--ncf drop`, a low similarity region that overlaps an ncf type
-      feature is also judged at the sequence level as if the feature
-      were not annotated, and a completely deleted ncf type feature
-      gets the non-fatal `deletina` alert. A feature with
-      `misc_not_failure:"1"` in the model info file still absorbs
-      overlapping low similarity regions and does not count towards
-      the `nmiscftr` threshold, as with `--ncf fail`, so `--ncf misc`
-      never fails a sequence that `--ncf fail` passes because of it.
-      `ncf_always_fail:"1"` opts a feature out, as with `--ncf drop`;
-      `--mnf_legacy` cannot be used with `--ncf misc`. See
-      [`annotate.md`](documentation/annotate.md#ncf) (PR #148).
-    - new `.minfo` exception keys `insertn_mdl_exc`, `deletin_mdl_exc`
-      and `indfstr_mdl_exc`: the recommended alternatives to the
-      existing `insertn_exc`, `deletin_exc` and `indfstr_exc` keys, for
-      the `insertnp`/`insertnn`, `deletinp`/`deletinn` and
-      `indfstrp`/`indfstrn` alerts respectively. The new keys' values
-      are exact model positions, as shown in an alert's `mdl coords`
-      field (see the exact protein-validation alert coordinates
-      below). The existing keys are retained for existing models and,
-      for the protein-validation alerts `insertnp`/`deletinp`/
-      `indfstrp` only, still match on the approximate,
-      protein-position-derived position used by VADR 1.7.3 and
-      earlier (the nucleotide-based alerts `insertnn`/`deletinn`/
-      `indfstrn` always matched, and still match, on the exact
-      position, under either key name). A feature (or `MODEL` line,
-      for `indfstr_exc`/`indfstr_mdl_exc`) that defines both the
-      existing and the new key for the same alert is a `v-annotate.pl`
-      error. See the
-      [exceptions section of `annotate.md`](documentation/annotate.md#exceptionsmdl)
-      for when to use which key. Using these keys requires this release
-      (see Compatibility above; PR #126).
-    - new `--out_idl` option creates a per-indel tabular output file
-      (`.idl`) with one line for each insertion and deletion in a CDS
-      longer than the default maximum length, whether or not an
-      exception exempts it, with its approximate and exact model
-      positions and the maximum length that applied. The format is
-      described [here](documentation/formats.md#idl) (PR #134).
-    - new `.fcd` output file, written by every run, with one line per
-      annotated CDS recording the protein-validation hit that was
-      selected for it: the query type (full sequence or predicted CDS),
-      the library protein, its raw score, the number of tied proteins,
-      and the hit's sequence and model coordinates. With `--pv_hmmer`
-      it is written from the HMMER hits; with `--pv_skip` it has only a
-      header. The format is described [here](documentation/formats.md#fcd).
-      Also, the `.ftr` `p_from` and `p_to` fields were sequence
-      coordinates when the selected `blastx` hit was to the full
-      sequence but positions in the predicted CDS when it was to the
-      CDS; they are now always sequence coordinates (PR #122).
-    - new `--mm2_z <n>` option sets minimap2's z-drop for `--minimap2`
-      seeding, default 10000 (minimap2's `-x asm20` default is 200).
-      With the default of 200, minimap2 split alignments at large
-      indels into records that VADR discarded. Only `--minimap2` runs
-      are affected (`mpxv` in the standard `v-scan.pl` configuration);
-      they are faster, with few alert differences (PR #107).
+### VADR 1.8 release (December 2026)
 
-  * **`v-annotate.pl`: other behavior changes**
-    - `.alc` output file format change: three columns are added after
-      `num seqs`, before the long description. `non-fatal` is `all`
-      for alerts that do not cause failure; for alerts that do, it is
-      `-` if every instance is fatal, or the reasons for the non-fatal
-      instances (`drop` for non-coding features dropped with
-      `--ncf drop`, `mnf` for `misc_not_failure` features), e.g.
-      `drop:15,mnf:2`. `seqs fail` is the number of sequences with at
-      least one fatal instance of the alert, and `seqs alone` the
-      number of sequences for which it is the only fatal alert code.
-      The `causes failure` column is now always `yes` or `no`: the
-      `yes*` value, which meant that `misc_not_failure` could make the
-      alert non-fatal for at least one feature in the model library,
-      is no longer used. The `.alc` file format is described
-      [here](documentation/formats.md#alc) (PR #130).
-    - `blastx` `-num_alignments` now defaults to the number of
-      proteins in the model's blastx database, so every protein with a
-      hit is reported (previously the `--xnumali` default was 20).
-      `--xnumali <n>` still sets it. For models with more than 20
-      proteins in their blastx database, the protein that belongs to a
-      CDS could be left out, giving a spurious fatal `indfantn` alert.
-      With all alignments reported, alignments of the full sequence
-      that the limit used to hide could cause other false alerts, so
-      `blastx` hits are now chosen per CDS: up to four candidates (the
-      highest-scoring and longest alignment of either query, and of the
-      predicted CDS alone) compete in the existing fewest-fatal-alerts
-      choice, and an alignment of the full sequence is used for a CDS
-      only if it is on the CDS's strand and in the expected location.
-      For models with 20 or fewer proteins (most current model
-      libraries), output is unchanged by the new default. For models
-      with many proteins, protein-validation alerts and PASS/FAIL can
-      change, mostly from FAIL to PASS, and `blastx` takes longer
-      (e.g. 2-3x overall for `cox1` and `cytb`). For a model with an
-      average of at least two proteins per CDS, each predicted CDS is
-      now searched only against its own feature's proteins, which gives
-      the same output and is much faster on large protein libraries
-      (about 16x for protein validation with an HIV-1 model of about
-      3,000 proteins) (PRs #111, #119 and #120).
-    - the `indfantp`, `indfstrp`, `cdsstopp`, `insertnp` and
-      `deletinp` protein-validation alerts now report exact,
-      alignment-derived model coordinates, instead of approximate,
-      protein-position-derived coordinates; the `mdl coords` field of
-      an alert of one of these types in the `.alt` output file can now
-      always be read directly as a model position. Model coordinates
-      are now also reported where they used to be `-`, for
-      `indfantp`/`indfstrp` with `--pv_hmmer` and for hits to library
-      proteins longer than the reference CDS (PR #125).
-    - `codon_start` for a 5'-truncated CDS whose first nucleotides are
-      aligned in a different frame from most of the CDS is now the
-      frame of most of the CDS (the dominant frame), unless a
-      `mat_peptide` start or stop lies in that first region. The
-      `cdsstopn`/`mutendex`/`mutendns` internal stop check now always
-      runs, in the `codon_start` frame; it used to be skipped for such
-      CDSs, so a CDS could pass with internal stops in its
-      `codon_start` frame. Every frameshift alert's details now end
-      with `annotated_frame:N;`, the frame reported as `codon_start`.
-      On recent GenBank samples, about 0.6% of sequences changed,
-      almost all of which already failed. (github issue #139; PR #140)
-    - fixes which indels frameshift alerts (`fsthicft`, `fsthicfi`,
-      `fstlocft`, `fstlocfi`, `fstukcft`, `fstukcfi`) report as
-      `cause:`, `restore:` and `intermediate:` on multi-segment CDSs:
-      indels at the start of a segment other than the first are now
-      reported, a deletion at a segment boundary is reported only if it
-      changes the frame, and a deletion spanning a segment boundary
-      (e.g. a ribosomal slippage position) is reported as one deletion.
-      Previously `cause:` could be blank (with a Perl "uninitialized
-      value" warning) or name the wrong indel. Alert codes,
-      coordinates and PASS/FAIL are unchanged (PRs #142 and #143).
-    - a frameshift alert's region in a CDS with more than one segment
-      (e.g. a spliced CDS) now includes only positions in the CDS's
-      segments. Previously, a region that began at or crossed a segment
-      boundary included the sequence and model positions between the
-      segments (e.g. an intron), which counted toward its length
-      (`--fstminnti`, `--fstminntt`), its `shifted_avgpp` (and so high
-      vs low confidence) and its `fst_exc` exemption check, and were
-      reported in its coordinates: for HIV-1 tat/rev, spans of 2-3 kb
-      for shifts of tens of nucleotides. Such a region is now reported
-      with one coordinate segment per CDS segment it overlaps. CDSs
-      whose segments overlap or are adjacent (e.g. ribosomal slippage)
-      are unchanged. In 21,599 HIV-1 genomes, 200 of 5,743 frameshift
-      alerts changed coordinates, one changed from high to low
-      confidence, and no sequence changed PASS/FAIL. See
-      [`alerts.md`](documentation/alerts.md#example-frameshift) (PR #146).
-    - a feature whose parent CDS is output as a `misc_feature` is now
-      left out of the feature table, instead of being output with a
-      `protein_id` that matches no CDS (a side effect of the 1.7.1
-      change that lets only CDS features become `misc_feature`s).
-      `protein_id` values are numbered as before 1.7.1. Submitter notes
-      are unchanged. None of GenBank's current model and option
-      configurations produce such features (PR #114).
-    - the `noannotn` (NO_ANNOTATION) alert's details, previously always
-      `[-]`, now say which of its three causes applied: no match in the
-      classification stage, a match in the `-r` N-replacement
-      pre-screen but not in classification, or a match in
-      classification but not in coverage determination (PR #112).
-    - nearest-neighbor (group/subgroup) classification now uses the
-      classification region only if it contains at least
-      `--nn_regionlen` observed nucleotides (not gaps, not Ns, not `-r`
-      replaced positions), in every run. Previously, without `-r`,
-      alignment columns were counted, so a region that was all N or
-      mostly gap was classified on almost nothing; now the full
-      sequence is used and an `nnalrgcl` alert is reported, and that
-      alert's long description says the sequence has too few
-      nucleotides in the specified region. If half the classification
-      region length (rounded up) is less than `--nn_regionlen`, that is
-      the minimum (previously the region length). Only group/subgroup
-      values and the non-fatal `nn*cl` alerts can change, and only in
-      models with a nearest-neighbor classification alignment;
-      PASS/FAIL and feature tables are unchanged (PR #136).
-    - with `-r`, positions in which Ns were replaced no longer count
-      toward nearest-neighbor (group/subgroup) classification, because
-      they come from a sequence in the `-r` blastn DB and biased the
-      classification toward it. Only group/subgroup values and the
-      non-fatal `nn*cl` alerts can change, and only for sequences with
-      Ns in models with a nearest-neighbor classification alignment;
-      PASS/FAIL and feature tables are unchanged. See
-      [`annotate.md`](documentation/annotate.md#options-replace)
-      (PR #135).
-    - the `nnptrgcl` (PARTIAL_REGION_CLASSIFICATION_NN) alert's
-      coverage is now the fraction of the classification region's
-      positions at which the sequence has a nucleotide (not a gap, not
-      an N, not a `-r` replaced position), instead of the fraction of
-      the region the sequence spans. It now also fires when a sequence
-      spans the region but is mostly Ns or deletions in it, so a
-      classification based on few nucleotides is still flagged now that
-      Ns no longer lower the identity (see the bug fix below). Its long
-      description and detail text changed (e.g. `363 of 927 positions
-      in region 2389..3315:+ are nucleotides (0.392<0.500); sequence
-      spans 2515..2877:+`), and the
-      `--nn_partclass` help now calls it a coverage threshold. For a
-      sequence with no Ns or deletions in the region, the alert is
-      unchanged. Only this non-fatal alert can change; PASS/FAIL,
-      group/subgroup values and feature tables are unchanged. The
-      `nnalrgcl` (ALT_REGION_CLASSIFICATION_NN) long description now
-      also says "(not gaps or Ns)", matching how it has been computed
-      since PR #136 (PR TBD).
-    - for a model that uses nearest-neighbor classification
-      (`:FILE:` group and subgroup values in the `.minfo` file),
-      sequences that are not classified by nearest neighbor (e.g.
-      reverse complemented sequences, or all sequences with
-      `--ignore_nnclass`) are now reported with group and subgroup `-`
-      instead of the `:FILE:` value, and are counted in a `-` row of
-      the `.mdl` file (PR #115).
-    - overlapping hits are now counted once in sequence and model
-      coverage (`.sqc`), which could exceed 1.0 and hide a `lowcovrg`
-      alert; and, with `-s` or `-r`, in `blastn` classification scores,
-      using the best-scoring hit at each position, so that a more
-      divergent model with more fragmented hits no longer outscores a
-      closer one. Overlapping hits are most common with `-s`. `.sqc`
-      scores and coverage can drop, and a sequence whose true coverage
-      is below the `lowcovrg` threshold now gets a `lowcovrg` alert
-      (PR #108).
-    - the `.dcr` file's `did swap` field is now `yes` only if the
-      swap was performed; it used to be `yes` whenever the swap was
-      proposed, including swaps that an earlier doctoring of the same
-      sequence prevented (PR #116).
-    - with `--split`, `--wait` is now real elapsed time (the default
-      of 500 minutes previously lasted about 200 hours; PR #110).
+#### Highlights
 
-  * **`v-annotate.pl`: bug fixes**
-    - fixes a fatal error (`vdr_CoordsSegmentCreate, stop is invalid`)
-      during protein validation of a negative strand CDS with a
-      `blastx` insertion near its 5' end, and wrong sequence
-      coordinates of `insertnp`, `deletinp`, `indf5pst`, `indf3pst`
-      and `indfstrp` alerts, mostly on negative strand CDSs; `insertnn`
-      on a negative strand CDS now reports the model position after
-      which the insertion occurs in the CDS direction, as `insertnp`
-      does. Tied `blastx` hits (e.g. in `discontn` alert details) are
-      now listed in a fixed order (PR #109).
-    - fixes an alignment doctoring crash (`failed to account for all
-      nucleotides`) when the residue closest to a gapped start or stop
-      codon position is in an insert column; doctoring is now declined
-      in that case, as with `--nodcr` (github issue #106; PR #116)
-    - fixes a crash (`unable to parse frame_stok`) on a CDS segment
-      whose nucleotides all align as inserts, seen with long runs of
-      Ns in coding regions (github issue #137; PR #138)
-    - fixes a `--glsearch` crash (`does not begin with The best
-      scores`) on queries at least 1.33 times as long as the model
-      (github issue #127; PR #128)
-    - fixes `--split --origfa`, which deleted the input file when the
-      input ended up in a single chunk (github issue #132; PR #131)
-    - fixes a crash (`cat ... failed`) with `--split` and
-      `--out_allfasta` (or `--keep`) on models with a feature type that
-      contains a `'`, such as the `5'UTR` and `3'UTR` features of the
-      HCV models in the `flavi` model library. Per-feature output file
-      names no longer contain characters outside `[A-Za-z0-9._-]`, so
-      they are e.g. `...5UTR.1.fa` instead of `...5'UTR.1.fa`; feature
-      types inside output files are unchanged (PR TBD)
-    - fixes nearest-neighbor (group/subgroup) classification's second-best
-      match: an operator precedence bug could let a reference of the same
-      subgroup as the best match become the reported second-best match,
-      which could suppress a legitimate `nnindfcl` alert (PR TBD)
-    - fixes a crash (`model and sequence MSAs have different lengths`)
-      classifying a model library with two or more models that each use
-      `:FILE:` nearest-neighbor classification in the same `--mdir`; the
-      `--keep`-only `.<model>.model.stk` output file is now named per
-      model (previously a single, unnamespaced `.model.stk` file was
-      overwritten by each model in turn, so only the last model's own
-      classification worked) (PR TBD)
-    - nearest-neighbor (group/subgroup) classification's identity
-      calculation no longer counts an ambiguous (`N`) residue as an
-      observed/informative position, in either sequence or reference;
-      an `N` can never match, so counting it inflated the denominator
-      and could report a misleadingly low identity (previously as low
-      as 0.0000) and a spurious `LOW_ID_CLASSIFICATION_NN` (`nnloidcl`)
-      alert for a sequence whose only difference from its nearest
-      neighbor was Ns. If no reference sequence has even one
-      informative position left, no NN call is made (group/subgroup
-      `-`) instead of an arbitrary tied winner (PR TBD)
-    - with `--split`, a run in which a chunk fails now exits with an
-      error within about two minutes, naming the failed chunk and quoting
-      its error, and stops the other workers; previously the run could
-      wait for many hours. `--split --wait <n>` without `-p`, which
-      failed on every input, now works (PR #110).
-    - fixes `-s` with alignment output (`--out_stk`, `--out_afa`,
-      `--out_rpstk`, `--out_rpafa`, `--keep` or `--draw_r2dt`), which
-      could fail in `esl-alimerge` ("All alignments must have identical
-      #=GC RF annotation") when any sequence had an end aligned with
-      `cmalign`. This happened with CMs built with `cmbuild --hand` whose
-      RF annotation differs from the consensus sequence, and with some
-      CMs without basepairs, including 68 `flu` models and two `calici`
-      (norovirus) models. Annotation was not affected. With `-s`,
-      output alignments now always have the RF annotation `cmalign`
-      outputs for the model; for those `flu` and `calici` models, `-s`
-      alignments that were output before now differ only in the case
-      of some RF characters (github issue #93).
+- Before upgrading: `v-annotate.pl` now refuses version 1.7-1 or 1.7-2 of the `flavi` model library (use 1.7-3), and model libraries with malformed `alternative_ftr_set_subn` values or with classification alignments missing `GP`/`SG` annotation. See [Compatibility](#compatibility-read-before-upgrading).
+- `vadr-install.sh` now installs nine model libraries by default: the new `ebola` library (six ebolavirus species), the `mpxv` library with one model per clade, and an updated `corona` library. See [Model libraries](#model-libraries-installed-by-vadr-installsh).
+- New `--ncf` option controls whether alerts for non-coding features (such as `stem_loop` and `ncRNA`) can make a sequence FAIL. See [new options](#v-annotatepl-new-options-and-output-files).
+- `blastx` protein validation now considers all alignments and chooses hits per CDS in a new way, which can change protein-validation alerts and PASS/FAIL for models with more than 20 proteins. See [Changes in default output](#changes-in-default-output).
+- Output format changes: three new `.alc` columns, a new `.fcd` file, `.ftr` protein coordinates always given as sequence coordinates, and a new `annotated_frame:` field in frameshift alert details. See [Changes in default output](#changes-in-default-output).
+- Since VADR 1.4, a CDS truncated at its 5' end could PASS with a `codon_start` whose reading frame has internal stop codons; this release checks that frame, so such sequences can now FAIL. See [other behavior changes](#v-annotatepl-other-behavior-changes).
+- Overlapping `blastn` hits are now counted once, so `.sqc` coverage no longer exceeds 1.0. See [Changes in default output](#changes-in-default-output).
+- `v-scan.pl -m` writes combined output files for all libraries and rescans unmatched sequences with HMM-based classification; `vadr.config` now uses `--ncf drop` for several libraries. See [`v-scan.pl`](#v-scanpl).
+- Many bug fixes, including a crash of `--split` with `--out_allfasta` or `--keep` on models with feature types such as `5'UTR`. See [bug fixes](#v-annotatepl-bug-fixes).
+#### Compatibility: read before upgrading
 
-  * **`v-scan.pl`**
-    - with `-m`, new output files combine all libraries and list every
-      input sequence in input order: `.vadr.slb` (a per-sequence table
-      of library, model, group, subgroup and `PASS`/`FAIL`/`NO-MATCH`),
-      `.vadr.alt.list`, `.vadr.pass.tbl`, `.vadr.fail.tbl`,
-      `.vadr.pass.list`, `.vadr.fail.list`, `.vadr.pass.fa` and
-      `.vadr.fail.fa`. A sequence that matched no library, which
-      previously could be missing from every output file, is
-      `NO-MATCH` in `.slb` and fails with a `NO_ANNOTATION` alert in
-      the other combined files. When exactly one library matched, such
-      a sequence is no longer annotated with that library. See
-      [`scan.md`](documentation/scan.md#combined) (PR #117).
-    - with `-m`, sequences that match no library in the `blastn`-based
-      classification stage are rescanned with HMM-based classification
-      against each library that has a CM file, so short fragments of
-      variable regions can be assigned to a library. Sequences that
-      already matched are not rescanned. New options `--noclsfb` turns
-      the rescan off and `--clsfb_minbit <x>` (default 20) sets its
-      minimum bit score. A library with a CM file but without its
-      `cmpress` index files is now an error. See
-      [`scan.md`](documentation/scan.md#clsfb) (PR #129).
-    - `v-scan.pl -m --cpu <n>` on a small input no longer fails on the
-      second library (github issue #132; PR #131)
+- `v-annotate.pl` now stops with an error at startup if a model
+  info (`.minfo`) file gives a `mat_peptide` a parent feature that
+  is not a `CDS`. Every model in the `.minfo` file is checked, not
+  only the ones a run uses. The HCV models in versions 1.7-1 and
+  1.7-2 of the `flavi` model library have this problem, so this
+  release refuses those two versions for all sequences, including
+  dengue and other non-HCV sequences. Use `flavi` version 1.7-3,
+  which corrects it and which `vadr-install.sh` now installs (see
+  below); existing installs with 1.7-1 or 1.7-2 must update to
+  1.7-3. `flavi` version 1.2-1 is accepted (PR #141).
+- `v-annotate.pl` now stops with an error at startup if a model
+  info file reads `group` (`subgroup`) from a classification
+  alignment (`:FILE:`) in which any sequence has no `#=GS` `GP`
+  (`SG`) annotation. Previously a sequence whose nearest neighbor
+  lacked the annotation silently got no group (subgroup). Every
+  model in the `.minfo` file is checked, unless `--ignore_nnclass`
+  is used. A model library with such an alignment must add the
+  missing annotation (or, if only groups are wanted, stop reading
+  `subgroup` from the alignment) before it can be used with this
+  release (PR #156).
+- `v-annotate.pl` now stops with an error at startup if a model
+  info file has an `alternative_ftr_set_subn` value that is not of
+  the form `<set>.<n>` or a feature index (for example, one that
+  contains whitespace). Such values were previously used as is,
+  silently changing which feature of an alternative feature set
+  was annotated. `--ignore_afsetsubn` skips the check (github
+  issue #88; PR #151). Libraries with such values must be updated
+  to use this release.
+- `v-annotate.pl` now stops with an error at startup if a model's
+  sequence in the `blastn` database fasta file (`<key>.fa`, or the
+  file given with `-n`) does not have the model's length. Seed
+  (`-s`), N-replacement (`-r`), `--glsearch` and `--minimap2`
+  coordinates are positions in that sequence, so a wrong file
+  previously gave wrong model coordinates without an error. All
+  model libraries that `vadr-install.sh` installs pass the check
+  (PR #150).
+- the `mpxv` model library that `vadr-install.sh` now installs
+  (1.7-2) has no protein HMM files, so `v-annotate.pl --pv_hmmer`
+  cannot be used with it (see the model libraries section below).
+- model info files that use the new `insertn_mdl_exc`,
+  `deletin_mdl_exc` or `indfstr_mdl_exc` exception keys (see below)
+  require this release or later: earlier versions of `v-annotate.pl`
+  stop with an "invalid exception key" error. The existing
+  `insertn_exc`, `deletin_exc` and `indfstr_exc` keys are still
+  accepted and keep their meaning (PR #126).
+- on negative strand CDSs, an `insertn_exc` or `deletin_exc` value
+  now applies at the same model position to both the nucleotide-
+  and protein-based alert (`insertnn`/`insertnp`,
+  `deletinn`/`deletinp`), the position shown in either alert's
+  `mdl coords` field. Previously the two alerts looked up different
+  positions for the same insertion or deletion. Positive strand
+  behavior is unchanged. A model with such exceptions on a negative
+  strand CDS may need its values checked (PR #109).
+- for models built with this version of `v-build.pl`, the
+  `.vadr.fa` file (the sequence that goes into a library's
+  `<key>.fa` file) is the CM consensus sequence as output by
+  `cmemit -c`, in RNA with uppercase and lowercase letters, not the
+  GenBank sequence. The GenBank sequence, exactly as fetched, is now
+  in the new `.vadr.ref.fa` file, which no VADR program reads.
+  Scripts that expect `<key>.fa` to hold the reference sequence in
+  uppercase DNA may need updating. Libraries built with earlier
+  versions are unaffected until rebuilt (see `v-build.pl` below;
+  PR #152).
+- several output files change format (see below); scripts that
+  parse them may need updating, in particular for the new `.alc`
+  columns, the new `annotated_frame:N;` field in frameshift alert
+  details, and the new `noannotn` alert details.
 
-  * **`v-build.pl`**
-    - the BLAST nucleotide database fasta file `.vadr.fa` now holds the
-      CM consensus sequence as output by `cmemit -c` (RNA, uppercase
-      and lowercase), named after the model, so that a model's `.fa`
-      sequence, CM consensus and classification alignment `#=GC RF`
-      annotation can all agree exactly. It differs from the reference
-      sequence in case, `U` for `T`, positions that are ambiguous
-      nucleotides in the reference and, for models built with a
-      structure (`--stk`), positions in non-canonical base pairs. The
-      file and its BLAST database are now created after `cmbuild`.
-      Previously the file held the reference sequence in uppercase DNA.
-      With `--skipbuild` (no CM) it still does.
-    - new output file `.vadr.ref.fa`: the reference sequence exactly as
-      fetched (or as given with `--infa`), as a record of what the model
-      was built from. No VADR program reads it. Previously the fetched
-      file was overwritten.
-    - `v-annotate.pl` changes for such `<key>.fa` files, with no effect
-      on existing libraries: with `-r`, `U` in the model sequence is
-      treated as `T` when replacing Ns and when counting matching
-      nucleotides; with `-s --glsearch`, output alignments
-      (`--out_stk`, `--keep`, etc.) no longer fail with "All alignments
-      must have identical #=GC RF annotation".
-    - the `--skipbuild` help no longer says that the BLAST nucleotide
-      database is not created (it always was)
+#### Changes in default output
 
-  * **other scripts and documentation**
-    - `vadr-install.sh` now installs `flavi` model library version
-      1.7-3 instead of 1.7-2. 1.7-3 fixes the parent of every HCV
-      `mat_peptide` and has no other changes; this release of
-      `v-annotate.pl` refuses 1.7-1 and 1.7-2 (PR #144)
-    - `v-build.pl`: fixes `--cmnoh3pri`, which failed with "Unknown
-      option" (PR #118)
-    - `miniscripts/annotate-tbl2gff.pl`: removes an undocumented `-f`
-      option binding that caused an internal error
-    - new miniscript `miniscripts/vadr-propose-indel-exc.pl` proposes
-      `insertn_mdl_exc`/`deletin_mdl_exc` values from `v-annotate.pl`
-      output on trusted sequences: `convert` re-derives legacy
-      `insertn_exc`/`deletin_exc` values at exact model positions (from
-      `--out_idl` output), `extend` adds values for the `insertnp`/
-      `deletinp` alerts reported for trusted sequences, and `compare`
-      lists PASS/FAIL changes between two runs, for checking the
-      held-out folds written with `--cv`. See the
-      [exceptions section of `annotate.md`](documentation/annotate.md#exceptionspropose)
-      (PR #134).
-    - new miniscript `miniscripts/vadr-check-model-consensus.pl` checks
-      that each model's CM consensus sequence, its sequence in the
-      model library's fasta file and the `#=GC RF` annotation of its
-      classification alignment agree. They can disagree without any
-      error when RF letters are edited for a CM built with
-      `cmbuild --hand`. The RF annotation and fasta sequence must be the
-      CM consensus exactly, including case and `U` (not `T`); any
-      difference gives exit status 1, as does a classification
-      alignment sequence without the `#=GS` `GP`/`SG` annotation the
-      model info file needs. The CM consensus is computed from the CM
-      file itself, not from its `cmpress` files, which are reported
-      if they are out of date. Models built by `v-build.pl`
-      from this release pass it (see the `v-build.pl` entry above). `--fix <dir>` writes corrected
-      copies of the fasta file and alignments. See
-      [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
-      The same section notes that `cmbuild -O` output lacks the
-      `#=GS` group and subgroup annotation that classification needs.
-      The RF annotation in the nearest-neighbor classification
-      documentation examples, and of its tutorial alignment
-      (`documentation/nn-files/toy-nn.stk`), is now the CM consensus.
-    - `README.md` has a new top section with a logo, links and example
-      output (PRs #121 and #123); GitHub links in the documentation now
-      point to `NLM-DIR/vadr`; documentation fixes, including the
-      `misc_not_failure` option description and the nearest-neighbor
-      classification alignment requirements
-    - the `--fstminntt` and `--fstminnti` help text and their
-      `annotate.md` descriptions now say what the code does: `<n>` is
-      the minimum length of a region in an unexpected frame that
-      triggers a frameshift alert (a region of length `<n>` is
-      reported). They previously described `<n>` as the maximum length
-      allowed without an alert, which was off by one. Behavior is
-      unchanged
+(details in the entries below)
+
+- `.alc`: three new columns, and the `yes*` value is no longer used
+  (PR #130)
+- `v-scan.pl`: non-coding feature alerts no longer cause FAIL for
+  the `hcv`, `zika`, `flavi` and `corona` libraries (`vadr.config`
+  now uses `--ncf drop` for them; see `v-scan.pl` below)
+- new `.fcd` output file, written by every run; `.ftr` `p_from`
+  and `p_to` are now always sequence coordinates (PR #122)
+- `blastx` now reports all alignments by default (`-num_alignments`
+  is the number of proteins in the model's blastx database, not
+  20), and `blastx` hits are chosen per CDS in a new way; for
+  models with more than 20 proteins, protein-validation alerts and
+  PASS/FAIL can change (PRs #111, #119 and #120)
+- protein-validation alerts (`indfantp`, `indfstrp`, `cdsstopp`,
+  `insertnp`, `deletinp`) report exact model coordinates (PR #125)
+- corrected sequence coordinates for `blastx`-based alerts on
+  negative strand CDSs, and for `insertnp` on both strands (PR #109)
+- `codon_start` for some 5'-truncated CDSs, an internal stop
+  codon check that now always runs, and a new `annotated_frame:N;`
+  field in every frameshift alert's details (PR #140)
+- `cause:`/`restore:`/`intermediate:` text of some frameshift
+  alerts on multi-segment (spliced or ribosomal slippage) CDSs
+  (PRs #142 and #143)
+- coordinates, and in rare cases confidence (high vs low) or
+  presence, of frameshift alerts whose region begins at or crosses
+  a segment boundary of a CDS with an intron or other gap between
+  segments; such coordinates can now have more than one segment
+  (PR #146)
+- feature tables no longer contain the children (e.g.
+  `mat_peptide`s) of a CDS that is output as a `misc_feature`
+  (PR #114)
+- the `noannotn` alert details say which of three causes applied
+  (PR #112)
+- nearest-neighbor (group/subgroup) classification: a region with
+  too few observed nucleotides falls back to the full sequence;
+  with `-r`, replaced positions are not counted; `:FILE:` values
+  are no longer reported as a group/subgroup (PRs #115, #135 and
+  #136); `nnptrgcl` also fires when the region is mostly Ns or
+  deletions, with new description and detail text (PR #154)
+- overlapping hits are counted once in `.sqc` coverage and, with
+  `-s` or `-r`, in `blastn` scores, which can add a `lowcovrg` alert
+  (PR #108)
+- `.dcr` `did swap` field is `yes` only if the swap was performed
+  (PR #116)
+- `v-scan.pl -m`: new combined output files, and sequences that
+  match no library by `blastn` are rescanned with HMM-based
+  classification (PRs #117 and #129)
+
+#### `v-annotate.pl`: new options and output files
+
+- new `--nn_altnosub` option: in nearest-neighbor (group/subgroup)
+  classification, a sequence classified on an alternative region
+  (`nnalrgcl` alert, too few nucleotides in the classification
+  region) whose top two nearest neighbors are nearly tied
+  (`nnindfcl` alert) is reported with its group but subgroup `-`,
+  and "subgroup not reported" is added to the `nnalrgcl` detail.
+  Off by default; default output is unchanged. With the option,
+  not every sequence receives a subgroup. The documentation now
+  says exactly when a nearest-neighbor classification has no
+  subgroup, and that `indfclas` and `nnindfcl` both mean the
+  reported subgroup is uncertain. See
+  [`nn-classification.md`](documentation/nn-classification.md#subgroup-reported)
+  (PR #154).
+- new `--ncf <s>` option sets the policy for non-coding feature
+  (ncf) type features (`stem_loop`, `ncRNA`, `regulatory`,
+  `primer_bind`, `misc_feature`, `repeat_region` and
+  `misc_structure`) that have alerts that are normally fatal. The
+  default, `--ncf fail`, is unchanged from previous versions. With
+  `--ncf drop`, an ncf type feature never affects whether a
+  sequence passes or fails; the sequence passes or fails exactly as
+  it would if its model had no ncf type features. GenBank uses
+  `misc_feature` only for CDS with errors and drops features of
+  these types that have errors, instead of converting them to
+  `misc_feature`s or annotating them with notes; GenBank runs
+  `v-annotate.pl` with `--ncf drop`. (`misc_structure` is not an
+  INSDC feature type; it is written to the feature tables
+  unchanged.) With `--ncf drop`:
+  - alerts for ncf type features are non-fatal (reported in `.alt`
+    and `.ftr` but not in `.alt.list` or `.fail.tbl` notes);
+  - an alert that would be fatal for another feature type causes
+    the feature to be dropped from both `.pass.tbl` and
+    `.fail.tbl`;
+  - a completely deleted ncf type feature gets the non-fatal
+    `deletina` alert instead of the fatal `deletins` alert;
+  - a low similarity region that overlaps an ncf type feature is
+    reported as `lowsim5s`/`lowsim3s`/`lowsimis` (using the
+    sequence-level thresholds) unless it also overlaps another
+    feature; the ncf type feature gets its (non-fatal)
+    feature-level low similarity alert and is dropped.
+
+  For model libraries with ncf type features (e.g. `sarscov2`,
+  `corona`, `flavi`, `zika`), some sequences
+  that fail only because of alerts in such features pass with
+  `--ncf drop`, and sequences with a low similarity region inside
+  such a feature may fail with a sequence-level `lowsim*s` alert if
+  the region reaches the sequence-level length threshold. See
+  [`annotate.md`](documentation/annotate.md#ncf) (PR #124).
+- new `.minfo` FEATURE key `ncf_always_fail:"1"` opts an ncf type
+  feature out of `--ncf drop`: its alerts cause failure as with
+  `--ncf fail`. It has no effect with `--ncf fail`. It is an error
+  for any other feature type, or together with
+  `misc_not_failure:"1"` on the same feature (PR #124).
+- with `--ncf drop`, `misc_not_failure:"1"` on an ncf type feature
+  is an error unless the new legacy option `--mnf_legacy` is also
+  used (or `--ignore_mnf`). With `--mnf_legacy`, such a feature is
+  still dropped if it has an alert that would otherwise be fatal,
+  but it absorbs an overlapping low similarity region shorter than
+  `--lowsim5lftr`, `--lowsim3lftr` or `--lowsimilftr` (default 30),
+  so that no sequence-level alert is reported for it, as with
+  `--ncf fail`. The `sarscov2` and `corona` models have
+  `misc_not_failure:"1"` on the `s2m` `stem_loop` and need
+  `--mnf_legacy` with `--ncf drop`. `misc_not_failure` on ncf type
+  features is not recommended for new models. See
+  [`annotate.md`](documentation/annotate.md#ncf-mnf-legacy) (PR #124).
+- new `--ncf misc` policy, for runs not intended for GenBank
+  submission: every ncf type feature is treated as if it had
+  `misc_not_failure:"1"`. An alert that can be made non-fatal by
+  `misc_not_failure` does not fail the sequence; instead the
+  feature is output as a `misc_feature` with a `similar to X` note
+  (X is the feature's product or gene, or its type if it has
+  neither). Other fatal alerts still fail the sequence. As with
+  `--ncf drop`, a low similarity region that overlaps an ncf type
+  feature is also judged at the sequence level as if the feature
+  were not annotated, and a completely deleted ncf type feature
+  gets the non-fatal `deletina` alert. A feature with
+  `misc_not_failure:"1"` in the model info file still absorbs
+  overlapping low similarity regions and does not count towards
+  the `nmiscftr` threshold, as with `--ncf fail`, so `--ncf misc`
+  never fails a sequence that `--ncf fail` passes because of it.
+  `ncf_always_fail:"1"` opts a feature out, as with `--ncf drop`;
+  `--mnf_legacy` cannot be used with `--ncf misc`. See
+  [`annotate.md`](documentation/annotate.md#ncf) (PR #148).
+- new `.minfo` exception keys `insertn_mdl_exc`, `deletin_mdl_exc`
+  and `indfstr_mdl_exc`: the recommended alternatives to the
+  existing `insertn_exc`, `deletin_exc` and `indfstr_exc` keys, for
+  the `insertnp`/`insertnn`, `deletinp`/`deletinn` and
+  `indfstrp`/`indfstrn` alerts respectively. The new keys' values
+  are exact model positions, as shown in an alert's `mdl coords`
+  field (see the exact protein-validation alert coordinates
+  below). The existing keys are retained for existing models and,
+  for the protein-validation alerts `insertnp`/`deletinp`/
+  `indfstrp` only, still match on the approximate,
+  protein-position-derived position used by VADR 1.7.3 and
+  earlier (the nucleotide-based alerts `insertnn`/`deletinn`/
+  `indfstrn` always matched, and still match, on the exact
+  position, under either key name). A feature (or `MODEL` line,
+  for `indfstr_exc`/`indfstr_mdl_exc`) that defines both the
+  existing and the new key for the same alert is a `v-annotate.pl`
+  error. See the
+  [exceptions section of `annotate.md`](documentation/annotate.md#exceptionsmdl)
+  for when to use which key. Using these keys requires this release
+  (see Compatibility above; PR #126).
+- new `--out_idl` option creates a per-indel tabular output file
+  (`.idl`) with one line for each insertion and deletion in a CDS
+  longer than the default maximum length, whether or not an
+  exception exempts it, with its approximate and exact model
+  positions and the maximum length that applied. The format is
+  described [here](documentation/formats.md#idl) (PR #134).
+- new `.fcd` output file, written by every run, with one line per
+  annotated CDS recording the protein-validation hit that was
+  selected for it: the query type (full sequence or predicted CDS),
+  the library protein, its raw score, the number of tied proteins,
+  and the hit's sequence and model coordinates. With `--pv_hmmer`
+  it is written from the HMMER hits; with `--pv_skip` it has only a
+  header. The format is described [here](documentation/formats.md#fcd).
+  Also, the `.ftr` `p_from` and `p_to` fields were sequence
+  coordinates when the selected `blastx` hit was to the full
+  sequence but positions in the predicted CDS when it was to the
+  CDS; they are now always sequence coordinates (PR #122).
+- new `--mm2_z <n>` option sets minimap2's z-drop for `--minimap2`
+  seeding, default 10000 (minimap2's `-x asm20` default is 200).
+  With the default of 200, minimap2 split alignments at large
+  indels into records that VADR discarded. Only `--minimap2` runs
+  are affected (`mpxv` in the standard `v-scan.pl` configuration);
+  they are faster, with few alert differences (PR #107).
+
+#### `v-annotate.pl`: other behavior changes
+
+- `.alc` output file format change: three columns are added after
+  `num seqs`, before the long description. `non-fatal` is `all`
+  for alerts that do not cause failure; for alerts that do, it is
+  `-` if every instance is fatal, or the reasons for the non-fatal
+  instances (`drop` for non-coding features dropped with
+  `--ncf drop`, `mnf` for `misc_not_failure` features), e.g.
+  `drop:15,mnf:2`. `seqs fail` is the number of sequences with at
+  least one fatal instance of the alert, and `seqs alone` the
+  number of sequences for which it is the only fatal alert code.
+  The `causes failure` column is now always `yes` or `no`: the
+  `yes*` value, which meant that `misc_not_failure` could make the
+  alert non-fatal for at least one feature in the model library,
+  is no longer used. The `.alc` file format is described
+  [here](documentation/formats.md#alc) (PR #130).
+- `blastx` `-num_alignments` now defaults to the number of
+  proteins in the model's blastx database, so every protein with a
+  hit is reported (previously the `--xnumali` default was 20).
+  `--xnumali <n>` still sets it. For models with more than 20
+  proteins in their blastx database, the protein that belongs to a
+  CDS could be left out, giving a spurious fatal `indfantn` alert.
+  With all alignments reported, alignments of the full sequence
+  that the limit used to hide could cause other false alerts, so
+  `blastx` hits are now chosen per CDS: up to four candidates (the
+  highest-scoring and longest alignment of either query, and of the
+  predicted CDS alone) compete in the existing fewest-fatal-alerts
+  choice, and an alignment of the full sequence is used for a CDS
+  only if it is on the CDS's strand and in the expected location.
+  For models with 20 or fewer proteins (most current model
+  libraries), output is unchanged by the new default. For models
+  with many proteins, protein-validation alerts and PASS/FAIL can
+  change, mostly from FAIL to PASS, and `blastx` takes longer
+  (e.g. 2-3x overall for `cox1` and `cytb`). For a model with an
+  average of at least two proteins per CDS, each predicted CDS is
+  now searched only against its own feature's proteins, which gives
+  the same output and is much faster on large protein libraries
+  (about 16x for protein validation with an HIV-1 model of about
+  3,000 proteins) (PRs #111, #119 and #120).
+- the `indfantp`, `indfstrp`, `cdsstopp`, `insertnp` and
+  `deletinp` protein-validation alerts now report exact,
+  alignment-derived model coordinates, instead of approximate,
+  protein-position-derived coordinates; the `mdl coords` field of
+  an alert of one of these types in the `.alt` output file can now
+  always be read directly as a model position. Model coordinates
+  are now also reported where they used to be `-`, for
+  `indfantp`/`indfstrp` with `--pv_hmmer` and for hits to library
+  proteins longer than the reference CDS (PR #125).
+- `codon_start` for a 5'-truncated CDS whose first nucleotides are
+  aligned in a different frame from most of the CDS is now the
+  frame of most of the CDS (the dominant frame), unless a
+  `mat_peptide` start or stop lies in that first region. The
+  `cdsstopn`/`mutendex`/`mutendns` internal stop check now always
+  runs, in the `codon_start` frame; it used to be skipped for such
+  CDSs, so a CDS could pass with internal stops in its
+  `codon_start` frame. Every frameshift alert's details now end
+  with `annotated_frame:N;`, the frame reported as `codon_start`.
+  On recent GenBank samples, about 0.6% of sequences changed,
+  almost all of which already failed. (github issue #139; PR #140)
+- fixes which indels frameshift alerts (`fsthicft`, `fsthicfi`,
+  `fstlocft`, `fstlocfi`, `fstukcft`, `fstukcfi`) report as
+  `cause:`, `restore:` and `intermediate:` on multi-segment CDSs:
+  indels at the start of a segment other than the first are now
+  reported, a deletion at a segment boundary is reported only if it
+  changes the frame, and a deletion spanning a segment boundary
+  (e.g. a ribosomal slippage position) is reported as one deletion.
+  Previously `cause:` could be blank (with a Perl "uninitialized
+  value" warning) or name the wrong indel. Alert codes,
+  coordinates and PASS/FAIL are unchanged (PRs #142 and #143).
+- a frameshift alert's region in a CDS with more than one segment
+  (e.g. a spliced CDS) now includes only positions in the CDS's
+  segments. Previously, a region that began at or crossed a segment
+  boundary included the sequence and model positions between the
+  segments (e.g. an intron), which counted toward its length
+  (`--fstminnti`, `--fstminntt`), its `shifted_avgpp` (and so high
+  vs low confidence) and its `fst_exc` exemption check, and were
+  reported in its coordinates: for HIV-1 tat/rev, spans of 2-3 kb
+  for shifts of tens of nucleotides. Such a region is now reported
+  with one coordinate segment per CDS segment it overlaps. CDSs
+  whose segments overlap or are adjacent (e.g. ribosomal slippage)
+  are unchanged. In 21,599 HIV-1 genomes, 200 of 5,743 frameshift
+  alerts changed coordinates, one changed from high to low
+  confidence, and no sequence changed PASS/FAIL. See
+  [`alerts.md`](documentation/alerts.md#example-frameshift) (PR #146).
+- a feature whose parent CDS is output as a `misc_feature` is now
+  left out of the feature table, instead of being output with a
+  `protein_id` that matches no CDS (a side effect of the 1.7.1
+  change that lets only CDS features become `misc_feature`s).
+  `protein_id` values are numbered as before 1.7.1. Submitter notes
+  are unchanged. None of GenBank's current model and option
+  configurations produce such features (PR #114).
+- the `noannotn` (NO_ANNOTATION) alert's details, previously always
+  `[-]`, now say which of its three causes applied: no match in the
+  classification stage, a match in the `-r` N-replacement
+  pre-screen but not in classification, or a match in
+  classification but not in coverage determination (PR #112).
+- nearest-neighbor (group/subgroup) classification now uses the
+  classification region only if it contains at least
+  `--nn_regionlen` observed nucleotides (not gaps, not Ns, not `-r`
+  replaced positions), in every run. Previously, without `-r`,
+  alignment columns were counted, so a region that was all N or
+  mostly gap was classified on almost nothing; now the full
+  sequence is used and an `nnalrgcl` alert is reported, and that
+  alert's long description says the sequence has too few
+  nucleotides in the specified region. If half the classification
+  region length (rounded up) is less than `--nn_regionlen`, that is
+  the minimum (previously the region length). Only group/subgroup
+  values and the non-fatal `nn*cl` alerts can change, and only in
+  models with a nearest-neighbor classification alignment;
+  PASS/FAIL and feature tables are unchanged (PR #136).
+- with `-r`, positions in which Ns were replaced no longer count
+  toward nearest-neighbor (group/subgroup) classification, because
+  they come from a sequence in the `-r` blastn DB and biased the
+  classification toward it. Only group/subgroup values and the
+  non-fatal `nn*cl` alerts can change, and only for sequences with
+  Ns in models with a nearest-neighbor classification alignment;
+  PASS/FAIL and feature tables are unchanged. See
+  [`annotate.md`](documentation/annotate.md#options-replace)
+  (PR #135).
+- the `nnptrgcl` (PARTIAL_REGION_CLASSIFICATION_NN) alert's
+  coverage is now the fraction of the classification region's
+  positions at which the sequence has a nucleotide (not a gap, not
+  an N, not a `-r` replaced position), instead of the fraction of
+  the region the sequence spans. It now also fires when a sequence
+  spans the region but is mostly Ns or deletions in it, so a
+  classification based on few nucleotides is still flagged now that
+  Ns no longer lower the identity (see the bug fix below). Its long
+  description and detail text changed (e.g. `363 of 927 positions
+  in region 2389..3315:+ are nucleotides (0.392<0.500); sequence
+  spans 2515..2877:+`), and the
+  `--nn_partclass` help now calls it a coverage threshold. For a
+  sequence with no Ns or deletions in the region, the alert is
+  unchanged. Only this non-fatal alert can change; PASS/FAIL,
+  group/subgroup values and feature tables are unchanged. The
+  `nnalrgcl` (ALT_REGION_CLASSIFICATION_NN) long description now
+  also says "(not gaps or Ns)", matching how it has been computed
+  since PR #136 (PR #154).
+- for a model that uses nearest-neighbor classification
+  (`:FILE:` group and subgroup values in the `.minfo` file),
+  sequences that are not classified by nearest neighbor (e.g.
+  reverse complemented sequences, or all sequences with
+  `--ignore_nnclass`) are now reported with group and subgroup `-`
+  instead of the `:FILE:` value, and are counted in a `-` row of
+  the `.mdl` file (PR #115).
+- overlapping hits are now counted once in sequence and model
+  coverage (`.sqc`), which could exceed 1.0 and hide a `lowcovrg`
+  alert; and, with `-s` or `-r`, in `blastn` classification scores,
+  using the best-scoring hit at each position, so that a more
+  divergent model with more fragmented hits no longer outscores a
+  closer one. Overlapping hits are most common with `-s`. `.sqc`
+  scores and coverage can drop, and a sequence whose true coverage
+  is below the `lowcovrg` threshold now gets a `lowcovrg` alert
+  (PR #108).
+- the `.dcr` file's `did swap` field is now `yes` only if the
+  swap was performed; it used to be `yes` whenever the swap was
+  proposed, including swaps that an earlier doctoring of the same
+  sequence prevented (PR #116).
+- with `--split`, `--wait` is now real elapsed time (the default
+  of 500 minutes previously lasted about 200 hours; PR #110).
+
+#### `v-annotate.pl`: bug fixes
+
+- fixes a fatal error (`vdr_CoordsSegmentCreate, stop is invalid`)
+  during protein validation of a negative strand CDS with a
+  `blastx` insertion near its 5' end, and wrong sequence
+  coordinates of `insertnp`, `deletinp`, `indf5pst`, `indf3pst`
+  and `indfstrp` alerts, mostly on negative strand CDSs; `insertnn`
+  on a negative strand CDS now reports the model position after
+  which the insertion occurs in the CDS direction, as `insertnp`
+  does. Tied `blastx` hits (e.g. in `discontn` alert details) are
+  now listed in a fixed order (PR #109).
+- fixes an alignment doctoring crash (`failed to account for all
+  nucleotides`) when the residue closest to a gapped start or stop
+  codon position is in an insert column; doctoring is now declined
+  in that case, as with `--nodcr` (github issue #106; PR #116)
+- fixes a crash (`unable to parse frame_stok`) on a CDS segment
+  whose nucleotides all align as inserts, seen with long runs of
+  Ns in coding regions (github issue #137; PR #138)
+- fixes a `--glsearch` crash (`does not begin with The best
+  scores`) on queries at least 1.33 times as long as the model
+  (github issue #127; PR #128)
+- fixes `--split --origfa`, which deleted the input file when the
+  input ended up in a single chunk (github issue #132; PR #131)
+- fixes a crash (`cat ... failed`) with `--split` and
+  `--out_allfasta` (or `--keep`) on models with a feature type that
+  contains a `'`, such as the `5'UTR` and `3'UTR` features of the
+  HCV models in the `flavi` model library. Per-feature output file
+  names no longer contain characters outside `[A-Za-z0-9._-]`, so
+  they are e.g. `...5UTR.1.fa` instead of `...5'UTR.1.fa`; feature
+  types inside output files are unchanged (PR #159)
+- fixes nearest-neighbor (group/subgroup) classification's second-best
+  match: an operator precedence bug could let a reference of the same
+  subgroup as the best match become the reported second-best match,
+  which could suppress a legitimate `nnindfcl` alert (PR #154)
+- fixes a crash (`model and sequence MSAs have different lengths`)
+  classifying a model library with two or more models that each use
+  `:FILE:` nearest-neighbor classification in the same `--mdir`; the
+  `--keep`-only `.<model>.model.stk` output file is now named per
+  model (previously a single, unnamespaced `.model.stk` file was
+  overwritten by each model in turn, so only the last model's own
+  classification worked) (PR #154)
+- nearest-neighbor (group/subgroup) classification's identity
+  calculation no longer counts an ambiguous (`N`) residue as an
+  observed/informative position, in either sequence or reference;
+  an `N` can never match, so counting it inflated the denominator
+  and could report a misleadingly low identity (previously as low
+  as 0.0000) and a spurious `LOW_ID_CLASSIFICATION_NN` (`nnloidcl`)
+  alert for a sequence whose only difference from its nearest
+  neighbor was Ns. If no reference sequence has even one
+  informative position left, no NN call is made (group/subgroup
+  `-`) instead of an arbitrary tied winner (PR #154)
+- with `--split`, a run in which a chunk fails now exits with an
+  error within about two minutes, naming the failed chunk and quoting
+  its error, and stops the other workers; previously the run could
+  wait for many hours. `--split --wait <n>` without `-p`, which
+  failed on every input, now works (PR #110).
+- fixes `-s` with alignment output (`--out_stk`, `--out_afa`,
+  `--out_rpstk`, `--out_rpafa`, `--keep` or `--draw_r2dt`), which
+  could fail in `esl-alimerge` ("All alignments must have identical
+  #=GC RF annotation") when any sequence had an end aligned with
+  `cmalign`. This happened with CMs built with `cmbuild --hand` whose
+  RF annotation differs from the consensus sequence, and with some
+  CMs without basepairs, including 68 `flu` models and two `calici`
+  (norovirus) models. Annotation was not affected. With `-s`,
+  output alignments now always have the RF annotation `cmalign`
+  outputs for the model; for those `flu` and `calici` models, `-s`
+  alignments that were output before now differ only in the case
+  of some RF characters (github issue #93; PR #149).
+
+#### `v-scan.pl`
+
+- `vadr.config` now gives `--ncf drop` (see `v-annotate.pl` new
+  options) for the `hcv`, `zika`, `flavi`, `calici`, `corona`,
+  `rsv`, `mpxv` and `ebola` libraries, and `--mnf_legacy` too for
+  `corona`, so alerts for non-coding features such as `stem_loop`
+  and `ncRNA` no longer make a sequence FAIL with those libraries.
+  This matches how GenBank processes these viruses. The `sarscov2`,
+  `dengue`, `norovirus` and `flu` lines are unchanged (default
+  `--ncf fail`), matching GenBank's submission processing for those
+  viruses. For `calici`, `rsv`, `mpxv` and `ebola`, whose models
+  have no non-coding features, results do not change. The `mpxv`
+  line no longer uses `--xnumali 20`: with the new `blastx` hit
+  selection it made no PASS/FAIL difference.
+- `vadr.config` has new lines for 21 additional model libraries
+  that `vadr-install.sh` does not install; `v-scan.pl` skips those
+  lines with a warning unless a library has been downloaded into
+  `$VADRINSTALLDIR/vadr-models-<lib>/`.
+- with `-m`, new output files combine all libraries and list every
+  input sequence in input order: `.vadr.slb` (a per-sequence table
+  of library, model, group, subgroup and `PASS`/`FAIL`/`NO-MATCH`),
+  `.vadr.alt.list`, `.vadr.pass.tbl`, `.vadr.fail.tbl`,
+  `.vadr.pass.list`, `.vadr.fail.list`, `.vadr.pass.fa` and
+  `.vadr.fail.fa`. A sequence that matched no library, which
+  previously could be missing from every output file, is
+  `NO-MATCH` in `.slb` and fails with a `NO_ANNOTATION` alert in
+  the other combined files. When exactly one library matched, such
+  a sequence is no longer annotated with that library. See
+  [`scan.md`](documentation/scan.md#combined) (PR #117).
+- with `-m`, sequences that match no library in the `blastn`-based
+  classification stage are rescanned with HMM-based classification
+  against each library that has a CM file, so short fragments of
+  variable regions can be assigned to a library. Sequences that
+  already matched are not rescanned. New options `--noclsfb` turns
+  the rescan off and `--clsfb_minbit <x>` (default 20) sets its
+  minimum bit score. A library with a CM file but without its
+  `cmpress` index files is now an error. See
+  [`scan.md`](documentation/scan.md#clsfb) (PR #129).
+- `v-scan.pl -m --cpu <n>` on a small input no longer fails on the
+  second library (github issue #132; PR #131)
+
+#### `v-build.pl`
+
+- the BLAST nucleotide database fasta file `.vadr.fa` now holds the
+  CM consensus sequence as output by `cmemit -c` (RNA, uppercase
+  and lowercase), named after the model, so that a model's `.fa`
+  sequence, CM consensus and classification alignment `#=GC RF`
+  annotation can all agree exactly. It differs from the reference
+  sequence in case, `U` for `T`, positions that are ambiguous
+  nucleotides in the reference and, for models built with a
+  structure (`--stk`), positions in non-canonical base pairs. The
+  file and its BLAST database are now created after `cmbuild`.
+  Previously the file held the reference sequence in uppercase DNA.
+  With `--skipbuild` (no CM) it still does.
+- new output file `.vadr.ref.fa`: the reference sequence exactly as
+  fetched (or as given with `--infa`), as a record of what the model
+  was built from. No VADR program reads it. Previously the fetched
+  file was overwritten.
+- `v-annotate.pl` changes for such `<key>.fa` files, with no effect
+  on existing libraries: with `-r`, `U` in the model sequence is
+  treated as `T` when replacing Ns and when counting matching
+  nucleotides; with `-s --glsearch`, output alignments
+  (`--out_stk`, `--keep`, etc.) no longer fail with "All alignments
+  must have identical #=GC RF annotation".
+- the `--skipbuild` help no longer says that the BLAST nucleotide
+  database is not created (it always was) (PR #152)
+
+#### Model libraries installed by `vadr-install.sh`
+
+- new `ebola` library, version 1.7-3: six ebolavirus models (Zaire,
+  Sudan, Bundibugyo, Tai Forest, Reston and Bombali). It is
+  installed by default, so `vadr-install.sh` now installs nine
+  libraries (`--models` can leave it out). `v-annotate.pl` needs
+  about 22 GB of RAM per CPU with these models. `vadr.config` has a
+  new `ebola` line for `v-scan.pl` (`--split --cpu 1 -r --nomisc
+  --ncf drop`).
+- `mpxv` 1.4.2-1 -> 1.7-2: four models, one per clade (Ia, Ib, IIa
+  and IIb; 1.4.2-1 had only the clade IIb model `NC_063383`), with
+  group `MPXV` and the clade as subgroup. 1.7-2 has no protein HMM
+  files, so `--pv_hmmer` is not supported with it. Its recommended
+  `v-annotate.pl` options changed; the `mpxv` line of `vadr.config`
+  now uses them (`--r_lowsimxl 5000 --s_overhang 1000 --lowsim5seq
+  30 --lowsim3seq 30` replace `--r_lowsimxl 2000 --s_overhang
+  150`). It requires VADR 1.7 or later.
+- `corona` 1.3-3 -> 1.6.3-1.
+- `flavi` 1.7-2 -> 1.7-3. 1.7-3 fixes the parent of every HCV
+  `mat_peptide` and has no other changes; this release of
+  `v-annotate.pl` refuses 1.7-1 and 1.7-2 (PR #144)
+- the other library versions are unchanged: `calici` 1.7-2, `zika`
+  1.7.1-2, `sarscov2` 1.6.3-1, `flu` 1.7-2 and `rsv` 1.7-1.
+
+#### other scripts and documentation
+
+- `vadr-install.sh` downloads VADR from `github.com/NLM-DIR/vadr`
+  (previously from `github.com/ncbi/vadr`, which redirects there),
+  and the link to the installation documentation it prints at the
+  end now works (it used the version number, which is not a git
+  tag)
+- `v-build.pl`: fixes `--cmnoh3pri`, which failed with "Unknown
+  option" (PR #118)
+- `miniscripts/annotate-tbl2gff.pl`: removes an undocumented `-f`
+  option binding that caused an internal error
+- new miniscript `miniscripts/vadr-propose-indel-exc.pl` proposes
+  `insertn_mdl_exc`/`deletin_mdl_exc` values from `v-annotate.pl`
+  output on trusted sequences: `convert` re-derives legacy
+  `insertn_exc`/`deletin_exc` values at exact model positions (from
+  `--out_idl` output), `extend` adds values for the `insertnp`/
+  `deletinp` alerts reported for trusted sequences, and `compare`
+  lists PASS/FAIL changes between two runs, for checking the
+  held-out folds written with `--cv`. See the
+  [exceptions section of `annotate.md`](documentation/annotate.md#exceptionspropose)
+  (PR #134).
+- new miniscript `miniscripts/vadr-check-model-consensus.pl` checks
+  that each model's CM consensus sequence, its sequence in the
+  model library's fasta file and the `#=GC RF` annotation of its
+  classification alignment agree. They can disagree without any
+  error when RF letters are edited for a CM built with
+  `cmbuild --hand`. The RF annotation and fasta sequence must be the
+  CM consensus exactly, including case and `U` (not `T`); any
+  difference gives exit status 1, as does a classification
+  alignment sequence without the `#=GS` `GP`/`SG` annotation the
+  model info file needs. The CM consensus is computed from the CM
+  file itself, not from its `cmpress` files, which are reported
+  if they are out of date. Models built by `v-build.pl`
+  from this release pass it (see the `v-build.pl` entry above). `--fix <dir>` writes corrected
+  copies of the fasta file and alignments. See
+  [`nn-classification.md`](documentation/nn-classification.md#consensus-check).
+  The same section notes that `cmbuild -O` output lacks the
+  `#=GS` group and subgroup annotation that classification needs.
+  The RF annotation in the nearest-neighbor classification
+  documentation examples, and of its tutorial alignment
+  (`documentation/nn-files/toy-nn.stk`), is now the CM consensus
+  (PRs #155 and #158).
+- `README.md` has a new top section with a logo, links and example
+  output (PRs #121 and #123); GitHub links in the documentation now
+  point to `NLM-DIR/vadr`; documentation fixes, including the
+  `misc_not_failure` option description and the nearest-neighbor
+  classification alignment requirements
+- the `--fstminntt` and `--fstminnti` help text and their
+  `annotate.md` descriptions now say what the code does: `<n>` is
+  the minimum length of a region in an unexpected frame that
+  triggers a frameshift alert (a region of length `<n>` is
+  reported). They previously described `<n>` as the maximum length
+  allowed without an alert, which was off by one. Behavior is
+  unchanged (PR #153)
 
 ---
 ### VADR 1.7.3 release (September 2026)

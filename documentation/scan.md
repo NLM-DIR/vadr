@@ -75,15 +75,38 @@ comment lines):
 
 ```
 dengue    $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 --group Dengue --nomisc --noprotid --mkey flavi -r
-hcv       $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --mkey flavi --group HCV
-flavi     $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --nomisc
+hcv       $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --mkey flavi --group HCV --ncf drop
+zika      $VADRINSTALLDIR/vadr-models-zika     --split --cpu 1 -r --nomisc --r_file $MDIR/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15 --ncf drop
+flavi     $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --nomisc --mlist $MDIR/flavi-no-zika.mlist --ncf drop
 norovirus $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 --group Norovirus --nomisc --noprotid --mkey calici -r
-calici    $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 -r --nomisc 
+calici    $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 -r --nomisc --ncf drop
 sarscov2  $VADRINSTALLDIR/vadr-models-sarscov2 --split --cpu 4 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
-corona    $VADRINSTALLDIR/vadr-models-corona   --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch 
+corona    $VADRINSTALLDIR/vadr-models-corona   --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch --ncf drop --mnf_legacy
 flu       $VADRINSTALLDIR/vadr-models-flu      --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocomp --nomisc --forcegene
-rsv       $VADRINSTALLDIR/vadr-models-rsv      --split --cpu 1 -r --xnocomp --nomisc 
-mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 2000 --alt_pass discontn,dupregin --s_overhang 150
+rsv       $VADRINSTALLDIR/vadr-models-rsv      --split --cpu 1 -r --xnocomp --nomisc --ncf drop
+mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --ncf drop
+ebola     $VADRINSTALLDIR/vadr-models-ebola    --split --cpu 1 -r --nomisc --ncf drop
+hpiv1     $VADRINSTALLDIR/vadr-models-hpiv/hpiv1  --split --cpu 1 -r --nomisc --ncf drop
+hpiv2     $VADRINSTALLDIR/vadr-models-hpiv/hpiv2  --split --cpu 1 -r --nomisc --ncf drop
+hpiv3     $VADRINSTALLDIR/vadr-models-hpiv/hpiv3  --split --cpu 1 -r --nomisc --ncf drop
+hpiv4     $VADRINSTALLDIR/vadr-models-hpiv/hpiv4  --split --cpu 1 -r --nomisc --ncf drop
+hmpv      $VADRINSTALLDIR/vadr-models-hmpv/hmpv   --split --cpu 1 -r --nomisc --ncf drop
+hsv1      $VADRINSTALLDIR/vadr-models-hsv/hsv1    --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+hsv2      $VADRINSTALLDIR/vadr-models-hsv/hsv2    --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+229E      $VADRINSTALLDIR/vadr-models-hcov/229E   --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+NL63      $VADRINSTALLDIR/vadr-models-hcov/NL63   --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+HKU1      $VADRINSTALLDIR/vadr-models-hcov/HKU1   --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+OC43      $VADRINSTALLDIR/vadr-models-hcov/OC43   --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+mev       $VADRINSTALLDIR/vadr-models-mev/mev     --split --cpu 1 -r --nomisc --indefclass 0.01 --ncf drop
+muv       $VADRINSTALLDIR/vadr-models-muv/muv     --split --cpu 1 -r --nomisc --indefclass 0.025 --ncf drop
+hav       $VADRINSTALLDIR/vadr-models-hav/hav     --split --cpu 1 -r --nomisc --ncf drop
+hrvA      $VADRINSTALLDIR/vadr-models-hrv/hrvA    --split --cpu 1 -r --nomisc --r_file $MDIR/hrvA.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvB      $VADRINSTALLDIR/vadr-models-hrv/hrvB    --split --cpu 1 -r --nomisc --r_file $MDIR/hrvB.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvC      $VADRINSTALLDIR/vadr-models-hrv/hrvC    --split --cpu 1 -r --nomisc --r_file $MDIR/hrvC.rpn.fa --nn_lowidclass 0.85 --ncf drop
+evA       $VADRINSTALLDIR/vadr-models-ev/evA      --split --cpu 1 -r --nomisc --r_file $MDIR/evA.rpn.fa --ncf drop
+evB       $VADRINSTALLDIR/vadr-models-ev/evB      --split --cpu 1 -r --nomisc --r_file $MDIR/evB.rpn.fa --ncf drop
+evC       $VADRINSTALLDIR/vadr-models-ev/evC      --split --cpu 1 -r --nomisc --r_file $MDIR/evC.rpn.fa --ncf drop
+evD       $VADRINSTALLDIR/vadr-models-ev/evD      --split --cpu 1 -r --nomisc --r_file $MDIR/evD.rpn.fa --ncf drop
 ```
 (Each line prefixed with `#` is a comment line and is ignored by
 `v-scan.pl`.) All other lines have 3 or more fields:
@@ -176,10 +199,26 @@ suggested amount of RAM **per thread** for each virus is:
 |-------------|----------------------------|
 | sarscov2    | 2Gb |
 | flu         | 4Gb |
-| dengue, hcv, flavi, norovirus, calici, corona, mpxv | 8Gb |
+| dengue, hcv, zika, flavi, norovirus, calici, corona, mpxv | 8Gb |
 | rsv         |  16Gb |
+| ebola       |  22Gb |
+| hpiv (hpiv1-3: 15Gb; hpiv4: 19Gb) | 15-19Gb |
+| mev | 16Gb |
+| muv | 15Gb |
+| hmpv | 12Gb |
+| hav, hrv, ev | 4Gb |
+| hsv, hcov | 1Gb |
 
 #### Adding libraries to the config file<a name="add2config"></a>
+
+The config file included with VADR also has lines for the third-party
+Greninger lab model libraries (hpiv, hmpv, hsv, hcov, mev, muv, hav,
+hrv and ev; see the
+[wiki](https://github.com/NLM-DIR/vadr/wiki/Available-VADR-model-files)),
+which `vadr-install.sh` does not install. `v-scan.pl` skips (with a
+warning) any line whose model directory does not exist, so to use one of
+these libraries, download it into `$VADRINSTALLDIR/vadr-models-<lib>/`
+as its own instructions describe.
 
 You can download or build additional vadr model libraries and add them
 to the config file or make your own config file. To use a different
@@ -211,9 +250,9 @@ v-scan.pl -h
 You'll see something like the following output:
 ```
 # v-scan.pl :: scan and annotate sequences against VADR model libraries 
-# VADR 1.7.3 (Sep 2026)
+# VADR 1.8 (Dec 2026)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# date:    Tue Sep 29 14:51:04 2026
+# date:    Tue Dec  8 15:47:54 2026
 #
 Usage: v-scan.pl [-options] <fasta file to annotate> <output directory to create>
 ```
@@ -647,7 +686,7 @@ v-scan.pl --l_dir
 ```
 ############################################################
 #
-# VADR 1.7 (Sep 2025)
+# VADR 1.8 (Dec 2026)
 #
 # config file: /home/nawrocki/vadr-install-dir/default.vadr.config
 #
@@ -657,6 +696,7 @@ v-scan.pl --l_dir
 #-----------  ---------  ---------
 dengue        flavi      /home/nawrocki/vadr-install-dir/vadr-models-flavi
 hcv           flavi      /home/nawrocki/vadr-install-dir/vadr-models-flavi
+zika          "          /home/nawrocki/vadr-install-dir/vadr-models-zika
 flavi         "          /home/nawrocki/vadr-install-dir/vadr-models-flavi
 norovirus     calici     /home/nawrocki/vadr-install-dir/vadr-models-calici
 calici        "          /home/nawrocki/vadr-install-dir/vadr-models-calici
@@ -665,8 +705,28 @@ corona        "          /home/nawrocki/vadr-install-dir/vadr-models-corona
 flu           "          /home/nawrocki/vadr-install-dir/vadr-models-flu
 rsv           "          /home/nawrocki/vadr-install-dir/vadr-models-rsv
 mpxv          "          /home/nawrocki/vadr-install-dir/vadr-models-mpxv
-#
-
+ebola         "          /home/nawrocki/vadr-install-dir/vadr-models-ebola
+hpiv1         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv1 [NOT INSTALLED]
+hpiv2         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv2 [NOT INSTALLED]
+hpiv3         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv3 [NOT INSTALLED]
+hpiv4         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv4 [NOT INSTALLED]
+hmpv          "          /home/nawrocki/vadr-install-dir/vadr-models-hmpv/hmpv [NOT INSTALLED]
+hsv1          "          /home/nawrocki/vadr-install-dir/vadr-models-hsv/hsv1 [NOT INSTALLED]
+hsv2          "          /home/nawrocki/vadr-install-dir/vadr-models-hsv/hsv2 [NOT INSTALLED]
+229E          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/229E [NOT INSTALLED]
+NL63          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/NL63 [NOT INSTALLED]
+HKU1          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/HKU1 [NOT INSTALLED]
+OC43          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/OC43 [NOT INSTALLED]
+mev           "          /home/nawrocki/vadr-install-dir/vadr-models-mev/mev [NOT INSTALLED]
+muv           "          /home/nawrocki/vadr-install-dir/vadr-models-muv/muv [NOT INSTALLED]
+hav           "          /home/nawrocki/vadr-install-dir/vadr-models-hav/hav [NOT INSTALLED]
+hrvA          "          /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvA [NOT INSTALLED]
+hrvB          "          /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvB [NOT INSTALLED]
+hrvC          "          /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvC [NOT INSTALLED]
+evA           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evA [NOT INSTALLED]
+evB           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evB [NOT INSTALLED]
+evC           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evC [NOT INSTALLED]
+evD           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evD [NOT INSTALLED]
 #
 ```
 
@@ -684,15 +744,38 @@ v-scan.pl --l_opt
 #options key  v-annotate.pl options
 #-----------  ---------------------
 dengue        --split --cpu 1 --group Dengue --nomisc --noprotid --mkey flavi -r
-hcv           --split --cpu 1 -r --mkey flavi --group HCV
-flavi         --split --cpu 1 -r --nomisc
+hcv           --split --cpu 1 -r --mkey flavi --group HCV --ncf drop
+zika          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-zika/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15 --ncf drop
+flavi         --split --cpu 1 -r --nomisc --mlist /home/nawrocki/vadr-install-dir/vadr-models-flavi/flavi-no-zika.mlist --ncf drop
 norovirus     --split --cpu 1 --group Norovirus --nomisc --noprotid --mkey calici -r
-calici        --split --cpu 1 -r --nomisc
+calici        --split --cpu 1 -r --nomisc --ncf drop
 sarscov2      --split --cpu 4 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
-corona        --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
+corona        --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch --ncf drop --mnf_legacy
 flu           --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocomp --nomisc --forcegene
-rsv           --split --cpu 1 -r --xnocomp --nomisc
-mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 2000 --alt_pass discontn,dupregin --s_overhang 150
+rsv           --split --cpu 1 -r --xnocomp --nomisc --ncf drop
+mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --ncf drop
+ebola         --split --cpu 1 -r --nomisc --ncf drop
+hpiv1         --split --cpu 1 -r --nomisc --ncf drop
+hpiv2         --split --cpu 1 -r --nomisc --ncf drop
+hpiv3         --split --cpu 1 -r --nomisc --ncf drop
+hpiv4         --split --cpu 1 -r --nomisc --ncf drop
+hmpv          --split --cpu 1 -r --nomisc --ncf drop
+hsv1          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+hsv2          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+229E          --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+NL63          --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+HKU1          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+OC43          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+mev           --split --cpu 1 -r --nomisc --indefclass 0.01 --ncf drop
+muv           --split --cpu 1 -r --nomisc --indefclass 0.025 --ncf drop
+hav           --split --cpu 1 -r --nomisc --ncf drop
+hrvA          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvA/hrvA.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvB          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvB/hrvB.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvC          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvC/hrvC.rpn.fa --nn_lowidclass 0.85 --ncf drop
+evA           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evA/evA.rpn.fa --ncf drop
+evB           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evB/evB.rpn.fa --ncf drop
+evC           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evC/evC.rpn.fa --ncf drop
+evD           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evD/evD.rpn.fa --ncf drop
 #
 ```
 
@@ -706,44 +789,68 @@ v-scan.pl --l_mdl
 ```
 # List of models in each library:
 #
-#idx   model key  options key  model name  length  group          subgroup
-#----  ---------  -----------  ----------  ------  -------------  --------
-1.1    flavi      dengue       NC_001477    10735  Dengue         1       
-1.2    flavi      dengue       NC_001474    10723  Dengue         2       
-1.3    flavi      dengue       NC_001475    10707  Dengue         3       
-1.4    flavi      dengue       NC_002640    10649  Dengue         4       
-1.5    flavi      hcv          NC_004102     9646  HCV            1       
-1.6    flavi      hcv          NC_038882     9599  HCV            1       
-1.7    flavi      hcv          NC_009823     9711  HCV            2       
-1.8    flavi      hcv          NC_009824     9456  HCV            3       
-1.9    flavi      hcv          NC_009825     9355  HCV            4       
-1.10   flavi      hcv          NC_009826     9343  HCV            5       
-1.11   flavi      hcv          NC_009827     9628  HCV            6       
-1.12   flavi      hcv          NC_030791     9443  HCV            7       
-1.13   flavi      "            NC_040815     8684  -              -       
-1.14   flavi      "            NC_040788    10311  -              -       
-1.15   flavi      "            NC_040776    10794  -              -       
+#idx   model key  options key  model name  length  group           subgroup
+#----  ---------  -----------  ----------  ------  --------------  --------
+1.1    zika       "            zika         10808  :FILE:zika.stk  :FILE:zika.stk
+#----  ---------  -----------  ----------  ------  --------------  --------
+2.1    flavi      dengue       NC_001477    10735  Dengue          1       
+2.2    flavi      dengue       NC_001474    10723  Dengue          2       
+2.3    flavi      dengue       NC_001475    10707  Dengue          3       
+2.4    flavi      dengue       NC_002640    10649  Dengue          4       
+2.5    flavi      hcv          NC_004102     9646  HCV             1       
+2.6    flavi      hcv          NC_038882     9599  HCV             1       
+2.7    flavi      hcv          NC_009823     9711  HCV             2       
+2.8    flavi      hcv          NC_009824     9456  HCV             3       
+2.9    flavi      hcv          NC_009825     9355  HCV             4       
+2.10   flavi      hcv          NC_009826     9343  HCV             5       
+2.11   flavi      hcv          NC_009827     9628  HCV             6       
+2.12   flavi      hcv          NC_030791     9443  HCV             7       
+2.13   flavi      "            NC_040815     8684  -               -       
+2.14   flavi      "            NC_040788    10311  -               -       
+2.15   flavi      "            NC_040776    10794  -               -       
 ..snip..
-1.153  flavi      "            NC_001837     9550  -              -       
-1.154  flavi      "            NC_001710     9392  -              -       
-1.155  flavi      "            NC_001461    12573  -              -       
-1.156  flavi      "            NC_031327    10588  -              -       
-#----  ---------  -----------  ----------  ------  -------------  --------
-2.1    calici     norovirus    NC_001959     7654  Norovirus      GI      
-2.2    calici     norovirus    NC_008311     7382  Norovirus      GV      
-2.3    calici     norovirus    NC_029645     7313  Norovirus      GIII    
-2.4    calici     norovirus    NC_029646     7518  Norovirus      GII     
+2.153  flavi      "            NC_001837     9550  -               -       
+2.154  flavi      "            NC_001710     9392  -               -       
+2.155  flavi      "            NC_001461    12573  -               -       
+2.156  flavi      "            NC_031327    10588  -               -       
+#----  ---------  -----------  ----------  ------  --------------  --------
+3.1    calici     norovirus    NC_001959     7654  Norovirus       GI      
+3.2    calici     norovirus    NC_008311     7382  Norovirus       GV      
+3.3    calici     norovirus    NC_029645     7313  Norovirus       GIII    
+3.4    calici     norovirus    NC_029646     7518  Norovirus       GII     
 ..snip..
-5.67   flu        "            CY125947      1426  fluA-seg6      N11     
-5.68   flu        "            CY125948      1027  fluA-seg7      -       
-5.69   flu        "            CY125949       895  fluA-seg8      -       
-5.70   flu        "            ON637239      1686  fluA-seg4      H19     
-#----  ---------  -----------  ----------  ------  -------------  --------
-6.1    rsv        "            KY654518     15277  RSV            A       
-6.2    rsv        "            MZ516105     15276  RSV            B       
-#----  ---------  -----------  ----------  ------  -------------  --------
-7.1    mpxv       "            NC_063383   197209  Orthopoxvirus  Monkeypox_virus
+#----  ---------  -----------  ----------  ------  --------------  --------
+4.1    sarscov2   "            NC_045512    29903  Sarbecovirus    SARS-CoV-2
+#----  ---------  -----------  ----------  ------  --------------  --------
+5.1    corona     "            NC_045512    29903  Sarbecovirus    SARS-CoV-2
+..snip..
+6.67   flu        "            CY125947      1426  fluA-seg6       N11     
+6.68   flu        "            CY125948      1027  fluA-seg7       -       
+6.69   flu        "            CY125949       895  fluA-seg8       -       
+6.70   flu        "            ON637239      1686  fluA-seg4       H19     
+#----  ---------  -----------  ----------  ------  --------------  --------
+7.1    rsv        "            KY654518     15277  RSV             A       
+7.2    rsv        "            MZ516105     15276  RSV             B       
+#----  ---------  -----------  ----------  ------  --------------  --------
+8.1    mpxv       "            NC_063383   197209  MPXV            IIb     
+8.2    mpxv       "            PP601216    195613  MPXV            Ib      
+8.3    mpxv       "            PP601206    196806  MPXV            Ia      
+8.4    mpxv       "            PV993193    199364  MPXV            IIa     
+#----  ---------  -----------  ----------  ------  --------------  --------
+9.1    ebola      "            NC_014372    18935  Ebola           TaiForest
+9.2    ebola      "            KC545396     18939  Ebola           Bundibugyo
+9.3    ebola      "            NC_039345    19043  Ebola           Bombali 
+9.4    ebola      "            NC_002549    18959  Ebola           Zaire   
+9.5    ebola      "            NC_006432    18875  Ebola           Sudan   
+9.6    ebola      "            NC_004161    18891  Ebola           Reston  
+#----  ---------  -----------  ----------  ------  --------------  --------
+10.-   hpiv1      "            [NOT INSTALLED]  -  -               -       
+...
+#----  ---------  -----------  ----------  ------  --------------  --------
+30.-   evD        "            [NOT INSTALLED]  -  -               -       
 ```
+(Lines `10.-` to `30.-` are the 21 third-party Greninger lab libraries in `vadr.config`, which `vadr-install.sh` does not
+install; `...` stands for 19 more such lines.)
 
 ---
 

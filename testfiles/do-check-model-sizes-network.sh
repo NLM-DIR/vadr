@@ -39,7 +39,7 @@ for url in $FETCHES; do
         echo "ok:   $lib $actual bytes"
     fi
 done
-if [ "$NCHECKED" -ne 8 ]; then echo "FAIL: checked $NCHECKED URLs, expected 8"; RETVAL=1; fi
+if [ "$NCHECKED" -ne 9 ]; then echo "FAIL: checked $NCHECKED URLs, expected 9"; RETVAL=1; fi
 
 if [ $RETVAL -eq 0 ]; then echo "Success: all model URLs resolve and all sizes match [do-check-model-sizes-network.sh]"
 else echo "FAIL: at least one check failed [do-check-model-sizes-network.sh]"; fi
