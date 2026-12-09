@@ -2177,7 +2177,7 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
 
     # pre-calculate some info per-feature so we don't need to do it per-sequence
     my $nftr = scalar(@{$ftr_info_HAH{$mdl_name}});
-    my @ftr_fileroot_A = (); # for naming output files for each feature
+    my @ftr_fileroot_A = (); # type.index for each feature, used in feature sequence names (file names use vdr_FeatureTypeAndTypeIndexFileString())
     my @ftr_outroot_A  = (); # for describing output files for each feature
     for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
       $ftr_fileroot_A[$ftr_idx] = vdr_FeatureTypeAndTypeIndexString(\@{$ftr_info_HAH{$mdl_name}}, $ftr_idx, ".");
@@ -7686,7 +7686,7 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
       # output the feature sequence to a fasta file, if nec
       if($do_ftrfasta || ($ftr_is_cds && (! $do_separate_cds_fa_files))) { 
         if(! exists $ofile_info_HHR->{"FH"}{$ftr_ofile_key}) { 
-          ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, $ftr_ofile_key,  $out_root . "." . $mdl_name . "." . $ftr_fileroot_AR->[$ftr_idx] . ".fa", $do_ftrfasta, $do_ftrfasta, "model $mdl_name feature " . $ftr_outroot_AR->[$ftr_idx] . " predicted seqs");
+          ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, $ftr_ofile_key,  $out_root . "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexFileString($ftr_info_AHR, $ftr_idx) . ".fa", $do_ftrfasta, $do_ftrfasta, "model $mdl_name feature " . $ftr_outroot_AR->[$ftr_idx] . " predicted seqs");
           if(! $do_ftrfasta) { 
             push(@{$to_remove_AR}, $ofile_info_HHR->{"fullpath"}{$ftr_ofile_key});
           }
@@ -7697,7 +7697,7 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
       # output the fasta file for CDS 
       if(($do_separate_cds_fa_files) && ($ftr_is_cds)) { 
         if(! exists $ofile_info_HHR->{"FH"}{$pv_ftr_ofile_key}) { 
-          my $separate_cds_fa_file = $out_root . "." . $mdl_name . "." . $ftr_fileroot_AR->[$ftr_idx] . ".pv.fa"; 
+          my $separate_cds_fa_file = $out_root . "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexFileString($ftr_info_AHR, $ftr_idx) . ".pv.fa"; 
           ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, $pv_ftr_ofile_key, $separate_cds_fa_file, 0, $do_keep, "model $mdl_name feature " . $ftr_outroot_AR->[$ftr_idx] . " predicted seqs for protein validation");
           push(@{$to_remove_AR}, $separate_cds_fa_file);
         }
