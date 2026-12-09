@@ -477,6 +477,13 @@
       have no non-coding features, results do not change. The `mpxv`
       line no longer uses `--xnumali 20`: with the new `blastx` hit
       selection it made no PASS/FAIL difference.
+    - `vadr.config` has new lines for 21 third-party model libraries
+      from the Greninger lab (University of Washington): `hpiv1`-`hpiv4`,
+      `hmpv`, `hsv1`, `hsv2`, `229E`, `NL63`, `HKU1`, `OC43`, `mev`,
+      `muv`, `hav`, `hrvA`-`hrvC` and `evA`-`evD`, all with `--ncf drop`.
+      `vadr-install.sh` does not install these libraries, so `v-scan.pl`
+      skips those lines with a warning unless a library has been
+      downloaded into `$VADRINSTALLDIR/vadr-models-<lib>/`.
     - with `-m`, new output files combine all libraries and list every
       input sequence in input order: `.vadr.slb` (a per-sequence table
       of library, model, group, subgroup and `PASS`/`FAIL`/`NO-MATCH`),

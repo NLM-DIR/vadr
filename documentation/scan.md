@@ -86,6 +86,27 @@ flu       $VADRINSTALLDIR/vadr-models-flu      --split --cpu 2 -r --atgonly --al
 rsv       $VADRINSTALLDIR/vadr-models-rsv      --split --cpu 1 -r --xnocomp --nomisc --ncf drop
 mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --ncf drop
 ebola     $VADRINSTALLDIR/vadr-models-ebola    --split --cpu 1 -r --nomisc --ncf drop
+hpiv1     $VADRINSTALLDIR/vadr-models-hpiv/hpiv1  --split --cpu 1 -r --nomisc --ncf drop
+hpiv2     $VADRINSTALLDIR/vadr-models-hpiv/hpiv2  --split --cpu 1 -r --nomisc --ncf drop
+hpiv3     $VADRINSTALLDIR/vadr-models-hpiv/hpiv3  --split --cpu 1 -r --nomisc --ncf drop
+hpiv4     $VADRINSTALLDIR/vadr-models-hpiv/hpiv4  --split --cpu 1 -r --nomisc --ncf drop
+hmpv      $VADRINSTALLDIR/vadr-models-hmpv/hmpv   --split --cpu 1 -r --nomisc --ncf drop
+hsv1      $VADRINSTALLDIR/vadr-models-hsv/hsv1    --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+hsv2      $VADRINSTALLDIR/vadr-models-hsv/hsv2    --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+229E      $VADRINSTALLDIR/vadr-models-hcov/229E   --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+NL63      $VADRINSTALLDIR/vadr-models-hcov/NL63   --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+HKU1      $VADRINSTALLDIR/vadr-models-hcov/HKU1   --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+OC43      $VADRINSTALLDIR/vadr-models-hcov/OC43   --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+mev       $VADRINSTALLDIR/vadr-models-mev/mev     --split --cpu 1 -r --nomisc --indefclass 0.01 --ncf drop
+muv       $VADRINSTALLDIR/vadr-models-muv/muv     --split --cpu 1 -r --nomisc --indefclass 0.025 --ncf drop
+hav       $VADRINSTALLDIR/vadr-models-hav/hav     --split --cpu 1 -r --nomisc --ncf drop
+hrvA      $VADRINSTALLDIR/vadr-models-hrv/hrvA    --split --cpu 1 -r --nomisc --r_file $MDIR/hrvA.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvB      $VADRINSTALLDIR/vadr-models-hrv/hrvB    --split --cpu 1 -r --nomisc --r_file $MDIR/hrvB.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvC      $VADRINSTALLDIR/vadr-models-hrv/hrvC    --split --cpu 1 -r --nomisc --r_file $MDIR/hrvC.rpn.fa --nn_lowidclass 0.85 --ncf drop
+evA       $VADRINSTALLDIR/vadr-models-ev/evA      --split --cpu 1 -r --nomisc --r_file $MDIR/evA.rpn.fa --ncf drop
+evB       $VADRINSTALLDIR/vadr-models-ev/evB      --split --cpu 1 -r --nomisc --r_file $MDIR/evB.rpn.fa --ncf drop
+evC       $VADRINSTALLDIR/vadr-models-ev/evC      --split --cpu 1 -r --nomisc --r_file $MDIR/evC.rpn.fa --ncf drop
+evD       $VADRINSTALLDIR/vadr-models-ev/evD      --split --cpu 1 -r --nomisc --r_file $MDIR/evD.rpn.fa --ncf drop
 ```
 (Each line prefixed with `#` is a comment line and is ignored by
 `v-scan.pl`.) All other lines have 3 or more fields:
@@ -181,8 +202,23 @@ suggested amount of RAM **per thread** for each virus is:
 | dengue, hcv, zika, flavi, norovirus, calici, corona, mpxv | 8Gb |
 | rsv         |  16Gb |
 | ebola       |  22Gb |
+| hpiv (hpiv1-3: 15Gb; hpiv4: 19Gb) | 15-19Gb |
+| mev | 16Gb |
+| muv | 15Gb |
+| hmpv | 12Gb |
+| hav, hrv, ev | 4Gb |
+| hsv, hcov | 1Gb |
 
 #### Adding libraries to the config file<a name="add2config"></a>
+
+The config file included with VADR also has lines for the third-party
+Greninger lab model libraries (hpiv, hmpv, hsv, hcov, mev, muv, hav,
+hrv and ev; see the
+[wiki](https://github.com/NLM-DIR/vadr/wiki/Available-VADR-model-files)),
+which `vadr-install.sh` does not install. `v-scan.pl` skips (with a
+warning) any line whose model directory does not exist, so to use one of
+these libraries, download it into `$VADRINSTALLDIR/vadr-models-<lib>/`
+as its own instructions describe.
 
 You can download or build additional vadr model libraries and add them
 to the config file or make your own config file. To use a different
@@ -670,6 +706,27 @@ flu           "          /home/nawrocki/vadr-install-dir/vadr-models-flu
 rsv           "          /home/nawrocki/vadr-install-dir/vadr-models-rsv
 mpxv          "          /home/nawrocki/vadr-install-dir/vadr-models-mpxv
 ebola         "          /home/nawrocki/vadr-install-dir/vadr-models-ebola
+hpiv1         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv1 [NOT INSTALLED]
+hpiv2         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv2 [NOT INSTALLED]
+hpiv3         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv3 [NOT INSTALLED]
+hpiv4         "          /home/nawrocki/vadr-install-dir/vadr-models-hpiv/hpiv4 [NOT INSTALLED]
+hmpv          "          /home/nawrocki/vadr-install-dir/vadr-models-hmpv/hmpv [NOT INSTALLED]
+hsv1          "          /home/nawrocki/vadr-install-dir/vadr-models-hsv/hsv1 [NOT INSTALLED]
+hsv2          "          /home/nawrocki/vadr-install-dir/vadr-models-hsv/hsv2 [NOT INSTALLED]
+229E          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/229E [NOT INSTALLED]
+NL63          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/NL63 [NOT INSTALLED]
+HKU1          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/HKU1 [NOT INSTALLED]
+OC43          "          /home/nawrocki/vadr-install-dir/vadr-models-hcov/OC43 [NOT INSTALLED]
+mev           "          /home/nawrocki/vadr-install-dir/vadr-models-mev/mev [NOT INSTALLED]
+muv           "          /home/nawrocki/vadr-install-dir/vadr-models-muv/muv [NOT INSTALLED]
+hav           "          /home/nawrocki/vadr-install-dir/vadr-models-hav/hav [NOT INSTALLED]
+hrvA          "          /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvA [NOT INSTALLED]
+hrvB          "          /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvB [NOT INSTALLED]
+hrvC          "          /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvC [NOT INSTALLED]
+evA           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evA [NOT INSTALLED]
+evB           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evB [NOT INSTALLED]
+evC           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evC [NOT INSTALLED]
+evD           "          /home/nawrocki/vadr-install-dir/vadr-models-ev/evD [NOT INSTALLED]
 #
 ```
 
@@ -698,6 +755,27 @@ flu           --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocom
 rsv           --split --cpu 1 -r --xnocomp --nomisc --ncf drop
 mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --ncf drop
 ebola         --split --cpu 1 -r --nomisc --ncf drop
+hpiv1         --split --cpu 1 -r --nomisc --ncf drop
+hpiv2         --split --cpu 1 -r --nomisc --ncf drop
+hpiv3         --split --cpu 1 -r --nomisc --ncf drop
+hpiv4         --split --cpu 1 -r --nomisc --ncf drop
+hmpv          --split --cpu 1 -r --nomisc --ncf drop
+hsv1          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+hsv2          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass dupregin,discontn,indfstrn,indfstrp --alt_mnf_yes insertnp --r_lowsimok --nmiscftrthr 10 --ncf drop
+229E          --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+NL63          --split --cpu 1 -r -s --glsearch --nomisc --ncf drop
+HKU1          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+OC43          --split --cpu 1 -r -s --glsearch --nomisc --alt_pass discontn --ncf drop
+mev           --split --cpu 1 -r --nomisc --indefclass 0.01 --ncf drop
+muv           --split --cpu 1 -r --nomisc --indefclass 0.025 --ncf drop
+hav           --split --cpu 1 -r --nomisc --ncf drop
+hrvA          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvA/hrvA.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvB          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvB/hrvB.rpn.fa --nn_lowidclass 0.85 --ncf drop
+hrvC          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-hrv/hrvC/hrvC.rpn.fa --nn_lowidclass 0.85 --ncf drop
+evA           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evA/evA.rpn.fa --ncf drop
+evB           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evB/evB.rpn.fa --ncf drop
+evC           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evC/evC.rpn.fa --ncf drop
+evD           --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-ev/evD/evD.rpn.fa --ncf drop
 #
 ```
 
@@ -765,7 +843,14 @@ v-scan.pl --l_mdl
 9.4    ebola      "            NC_002549    18959  Ebola           Zaire   
 9.5    ebola      "            NC_006432    18875  Ebola           Sudan   
 9.6    ebola      "            NC_004161    18891  Ebola           Reston  
+#----  ---------  -----------  ----------  ------  --------------  --------
+10.-   hpiv1      "            [NOT INSTALLED]  -  -               -       
+...
+#----  ---------  -----------  ----------  ------  --------------  --------
+30.-   evD        "            [NOT INSTALLED]  -  -               -       
 ```
+(Lines `10.-` to `30.-` are the 21 third-party Greninger lab libraries in `vadr.config`, which `vadr-install.sh` does not
+install; `...` stands for 19 more such lines.)
 
 ---
 
