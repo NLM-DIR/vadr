@@ -42,6 +42,7 @@ for test in \
     09-fasta-trim.t \
     10-ncf.t \
     11-iss88-altftrsetsubn.t \
+    12-safefnames.t \
 ; do
     if [ $do_teamcity = 1 ]; then
         echo "##teamcity[testStarted name=\"$test\" captureStandardOutput='true']"
