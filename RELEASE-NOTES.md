@@ -72,6 +72,9 @@
   * **Changes in default output** (details in the entries below)
     - `.alc`: three new columns, and the `yes*` value is no longer used
       (PR #130)
+    - `v-scan.pl`: non-coding feature alerts no longer cause FAIL for
+      the `hcv`, `zika`, `flavi` and `corona` libraries (`vadr.config`
+      now uses `--ncf drop` for them; see `v-scan.pl` below)
     - new `.fcd` output file, written by every run; `.ftr` `p_from`
       and `p_to` are now always sequence coordinates (PR #122)
     - `blastx` now reports all alignments by default (`-num_alignments`
@@ -462,6 +465,18 @@
       of some RF characters (github issue #93; PR #149).
 
   * **`v-scan.pl`**
+    - `vadr.config` now gives `--ncf drop` (see `v-annotate.pl` new
+      options) for the `hcv`, `zika`, `flavi`, `calici`, `corona`,
+      `rsv`, `mpxv` and `ebola` libraries, and `--mnf_legacy` too for
+      `corona`, so alerts for non-coding features such as `stem_loop`
+      and `ncRNA` no longer make a sequence FAIL with those libraries.
+      This matches how GenBank processes these viruses. The `sarscov2`,
+      `dengue`, `norovirus` and `flu` lines are unchanged (default
+      `--ncf fail`), matching GenBank's submission processing for those
+      viruses. For `calici`, `rsv`, `mpxv` and `ebola`, whose models
+      have no non-coding features, results do not change. The `mpxv`
+      line no longer uses `--xnumali 20`: with the new `blastx` hit
+      selection it made no PASS/FAIL difference.
     - with `-m`, new output files combine all libraries and list every
       input sequence in input order: `.vadr.slb` (a per-sequence table
       of library, model, group, subgroup and `PASS`/`FAIL`/`NO-MATCH`),
@@ -516,7 +531,8 @@
       installed by default, so `vadr-install.sh` now installs nine
       libraries (`--models` can leave it out). `v-annotate.pl` needs
       about 22 GB of RAM per CPU with these models. `vadr.config` has a
-      new `ebola` line for `v-scan.pl` (`--split --cpu 1 -r --nomisc`).
+      new `ebola` line for `v-scan.pl` (`--split --cpu 1 -r --nomisc
+      --ncf drop`).
     - `mpxv` 1.4.2-1 -> 1.7-2: four models, one per clade (Ia, Ib, IIa
       and IIb; 1.4.2-1 had only the clade IIb model `NC_063383`), with
       group `MPXV` and the clade as subgroup. 1.7-2 has no protein HMM

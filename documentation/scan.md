@@ -75,17 +75,17 @@ comment lines):
 
 ```
 dengue    $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 --group Dengue --nomisc --noprotid --mkey flavi -r
-hcv       $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --mkey flavi --group HCV
-zika      $VADRINSTALLDIR/vadr-models-zika     --split --cpu 1 -r --nomisc --r_file $MDIR/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15
-flavi     $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --nomisc --mlist $MDIR/flavi-no-zika.mlist
+hcv       $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --mkey flavi --group HCV --ncf drop
+zika      $VADRINSTALLDIR/vadr-models-zika     --split --cpu 1 -r --nomisc --r_file $MDIR/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15 --ncf drop
+flavi     $VADRINSTALLDIR/vadr-models-flavi    --split --cpu 1 -r --nomisc --mlist $MDIR/flavi-no-zika.mlist --ncf drop
 norovirus $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 --group Norovirus --nomisc --noprotid --mkey calici -r
-calici    $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 -r --nomisc 
+calici    $VADRINSTALLDIR/vadr-models-calici   --split --cpu 1 -r --nomisc --ncf drop
 sarscov2  $VADRINSTALLDIR/vadr-models-sarscov2 --split --cpu 4 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
-corona    $VADRINSTALLDIR/vadr-models-corona   --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch 
+corona    $VADRINSTALLDIR/vadr-models-corona   --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch --ncf drop --mnf_legacy
 flu       $VADRINSTALLDIR/vadr-models-flu      --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocomp --nomisc --forcegene
-rsv       $VADRINSTALLDIR/vadr-models-rsv      --split --cpu 1 -r --xnocomp --nomisc 
-mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30
-ebola     $VADRINSTALLDIR/vadr-models-ebola    --split --cpu 1 -r --nomisc
+rsv       $VADRINSTALLDIR/vadr-models-rsv      --split --cpu 1 -r --xnocomp --nomisc --ncf drop
+mpxv      $VADRINSTALLDIR/vadr-models-mpxv     --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --ncf drop
+ebola     $VADRINSTALLDIR/vadr-models-ebola    --split --cpu 1 -r --nomisc --ncf drop
 ```
 (Each line prefixed with `#` is a comment line and is ignored by
 `v-scan.pl`.) All other lines have 3 or more fields:
@@ -687,17 +687,17 @@ v-scan.pl --l_opt
 #options key  v-annotate.pl options
 #-----------  ---------------------
 dengue        --split --cpu 1 --group Dengue --nomisc --noprotid --mkey flavi -r
-hcv           --split --cpu 1 -r --mkey flavi --group HCV
-zika          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-zika/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15
-flavi         --split --cpu 1 -r --nomisc --mlist /home/nawrocki/vadr-install-dir/vadr-models-flavi/flavi-no-zika.mlist
+hcv           --split --cpu 1 -r --mkey flavi --group HCV --ncf drop
+zika          --split --cpu 1 -r --nomisc --r_file /home/nawrocki/vadr-install-dir/vadr-models-zika/zika.rpn.fa --nosub --lowsim5ftr 15 --lowsim3ftr 15 --ncf drop
+flavi         --split --cpu 1 -r --nomisc --mlist /home/nawrocki/vadr-install-dir/vadr-models-flavi/flavi-no-zika.mlist --ncf drop
 norovirus     --split --cpu 1 --group Norovirus --nomisc --noprotid --mkey calici -r
-calici        --split --cpu 1 -r --nomisc
+calici        --split --cpu 1 -r --nomisc --ncf drop
 sarscov2      --split --cpu 4 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
-corona        --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch
+corona        --split --cpu 1 -s -r --nomisc --lowsim5seq 6 --lowsim3seq 6 --alt_fail lowscore,insertnn,deletinn --glsearch --ncf drop --mnf_legacy
 flu           --split --cpu 2 -r --atgonly --alt_fail extrant5,extrant3 --xnocomp --nomisc --forcegene
-rsv           --split --cpu 1 -r --xnocomp --nomisc
-mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30
-ebola         --split --cpu 1 -r --nomisc
+rsv           --split --cpu 1 -r --xnocomp --nomisc --ncf drop
+mpxv          --split --cpu 1 --glsearch --minimap2 -s -r --nomisc --r_lowsimok --r_lowsimxd 100 --r_lowsimxl 5000 --alt_pass discontn,dupregin --s_overhang 1000 --lowsim5seq 30 --lowsim3seq 30 --ncf drop
+ebola         --split --cpu 1 -r --nomisc --ncf drop
 #
 ```
 
