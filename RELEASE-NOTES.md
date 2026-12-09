@@ -434,7 +434,7 @@
       HCV models in the `flavi` model library. Per-feature output file
       names no longer contain characters outside `[A-Za-z0-9._-]`, so
       they are e.g. `...5UTR.1.fa` instead of `...5'UTR.1.fa`; feature
-      types inside output files are unchanged (PR TBD)
+      types inside output files are unchanged (PR #159)
     - fixes nearest-neighbor (group/subgroup) classification's second-best
       match: an operator precedence bug could let a reference of the same
       subgroup as the best match become the reported second-best match,
