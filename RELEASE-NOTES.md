@@ -543,7 +543,7 @@
       database is not created (it always was) (PR #152)
 
   * **Model libraries installed by `vadr-install.sh`**
-    - new `ebola` library, version 1.7-2: six ebolavirus models (Zaire,
+    - new `ebola` library, version 1.7-3: six ebolavirus models (Zaire,
       Sudan, Bundibugyo, Tai Forest, Reston and Bombali). It is
       installed by default, so `vadr-install.sh` now installs nine
       libraries (`--models` can leave it out). `v-annotate.pl` needs

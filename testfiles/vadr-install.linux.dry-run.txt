@@ -14,4 +14,4 @@ FETCH https://ftp.ncbi.nlm.nih.gov/pub/nawrocki/vadr-models/sarscov2/1.6.3-1/vad
 FETCH https://ftp.ncbi.nlm.nih.gov/pub/nawrocki/vadr-models/flu/1.7-2/vadr-models-flu-1.7-2.tar.gz -> vadr-models-flu.tar.gz
 FETCH https://ftp.ncbi.nlm.nih.gov/pub/nawrocki/vadr-models/rsv/1.7-1/vadr-models-rsv-1.7-1.tar.gz -> vadr-models-rsv.tar.gz
 FETCH https://ftp.ncbi.nlm.nih.gov/pub/nawrocki/vadr-models/mpxv/1.7-2/vadr-models-mpxv-1.7-2.tar.gz -> vadr-models-mpxv.tar.gz
-FETCH https://ftp.ncbi.nlm.nih.gov/pub/nawrocki/vadr-models/ebola/1.7-2/vadr-models-ebola-1.7-2.tar.gz -> vadr-models-ebola.tar.gz
+FETCH https://ftp.ncbi.nlm.nih.gov/pub/nawrocki/vadr-models/ebola/1.7-3/vadr-models-ebola-1.7-3.tar.gz -> vadr-models-ebola.tar.gz

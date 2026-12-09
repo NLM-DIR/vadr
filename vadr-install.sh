@@ -65,7 +65,7 @@ SARSCOV2VERSION="1.6.3-1"
 FLUVERSION="1.7-2"
 RSVVERSION="1.7-1"
 MPXVVERSION="1.7-2"
-EBOLAVERSION="1.7-2"
+EBOLAVERSION="1.7-3"
 # hmmer (not needed in this release, we can use infernal's hmmer executables)
 #HVERSION="3.4"
 # R2DT (used only by 'v-annotate.pl --draw_r2dt')
@@ -136,7 +136,7 @@ model_size () {
         flu)      echo 39870557 ;;
         rsv)      echo 5484325 ;;
         mpxv)     echo 785678 ;;
-        ebola)    echo 14446934 ;;
+        ebola)    echo 14475142 ;;
     esac
 }
 
