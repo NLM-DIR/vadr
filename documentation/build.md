@@ -584,7 +584,7 @@ the corresponding CDS features to have an exception to the default
 maximum allowed insert length by `v-annotate.pl` without causing an
 *insertnp* alert, setting it as 36 after position 297 in `NC_029646`
 and after position 295 in `NC_039475`.  This change to the default was
-allowed after GenBank indexers observed a common biologically valid
+allowed after GenBank curators observed a common biologically valid
 insertion at these positions of length 36 nucleotides (nt), which
 exceeds the default maximum of 27 nt.
 
