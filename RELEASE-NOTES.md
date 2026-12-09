@@ -523,8 +523,8 @@
       files, so `--pv_hmmer` is not supported with it. Its recommended
       `v-annotate.pl` options changed; the `mpxv` line of `vadr.config`
       now uses them (`--r_lowsimxl 5000 --s_overhang 1000 --lowsim5seq
-      30 --lowsim3seq 30 --xnumali 20` replace `--r_lowsimxl 2000
-      --s_overhang 150`). It requires VADR 1.7 or later.
+      30 --lowsim3seq 30` replace `--r_lowsimxl 2000 --s_overhang
+      150`). It requires VADR 1.7 or later.
     - `corona` 1.3-3 -> 1.6.3-1.
     - `flavi` 1.7-2 -> 1.7-3. 1.7-3 fixes the parent of every HCV
       `mat_peptide` and has no other changes; this release of
