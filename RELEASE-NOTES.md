@@ -28,7 +28,10 @@
       contains whitespace). Such values were previously used as is,
       silently changing which feature of an alternative feature set
       was annotated. `--ignore_afsetsubn` skips the check (github
-      issue #88; PR #151).
+      issue #88; PR #151). Libraries with such values must be updated
+      to use this release: for example, the Greninger lab's `hsv`
+      library (versions up to 1.01) has `alternative_ftr_set` names
+      that contain spaces.
     - `v-annotate.pl` now stops with an error at startup if a model's
       sequence in the `blastn` database fasta file (`<key>.fa`, or the
       file given with `-n`) does not have the model's length. Seed
