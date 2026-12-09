@@ -43,6 +43,7 @@
 - New `--ncf` option controls whether alerts for non-coding features (such as `stem_loop` and `ncRNA`) can make a sequence FAIL. See [new options](#v-annotatepl-new-options-and-output-files).
 - `blastx` protein validation now considers all alignments and chooses hits per CDS in a new way, which can change protein-validation alerts and PASS/FAIL for models with more than 20 proteins. See [Changes in default output](#changes-in-default-output).
 - Output format changes: three new `.alc` columns, a new `.fcd` file, `.ftr` protein coordinates always given as sequence coordinates, and a new `annotated_frame:` field in frameshift alert details. See [Changes in default output](#changes-in-default-output).
+- Since VADR 1.4, a CDS truncated at its 5' end could PASS with a `codon_start` whose reading frame has internal stop codons; this release checks that frame, so such sequences can now FAIL. See [other behavior changes](#v-annotatepl-other-behavior-changes).
 - Overlapping `blastn` hits are now counted once, so `.sqc` coverage no longer exceeds 1.0. See [Changes in default output](#changes-in-default-output).
 - `v-scan.pl -m` writes combined output files for all libraries and rescans unmatched sequences with HMM-based classification; `vadr.config` now uses `--ncf drop` for several libraries. See [`v-scan.pl`](#v-scanpl).
 - Many bug fixes, including a crash of `--split` with `--out_allfasta` or `--keep` on models with feature types such as `5'UTR`. See [bug fixes](#v-annotatepl-bug-fixes).
