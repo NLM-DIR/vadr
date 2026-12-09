@@ -241,10 +241,12 @@ opt_Add("--alt_pass",      "string",  undef,     $g,     undef, undef,         "
 opt_Add("--alt_fail",      "string",  undef,     $g,     undef, undef,         "specify that alert codes in <s> cause FAILure",                                              "specify that alert codes in comma-separated <s> do cause FAILure",     \%opt_HH, \@opt_order_A);
 opt_Add("--alt_mnf_yes",   "string",  undef,     $g,     undef,"--ignore_mnf", "alert codes in <s> for 'misc_not_failure' features cause misc_feature-ization, not failure", "alert codes in <s> for 'misc_not_failure' features cause misc_feature-ization, not failure", \%opt_HH, \@opt_order_A);
 opt_Add("--alt_mnf_no",    "string",  undef,     $g,     undef,"--ignore_mnf", "alert codes in <s> for 'misc_not_failure' features cause failure, not misc_feature-ization", "alert codes in <s> for 'misc_not_failure' features cause failure, not misc-feature-ization", \%opt_HH, \@opt_order_A);
+opt_Add("--ncf",           "string",  "fail",    $g,     undef, undef,         "set policy for ncf type (non-coding) features with fatal alerts to <s>",            "set policy for ncf type (non-coding) features with fatal alerts to <s>: 'fail' (seq fails), 'drop' (ftr dropped) or 'misc' (misc_feature)", \%opt_HH, \@opt_order_A);
+opt_Add("--mnf_legacy",   "boolean",  0,         $g,     undef, undef,         "legacy: allow 'misc_not_failure' on ncf type features with --ncf drop",                     "legacy, for existing models only: allow 'misc_not_failure' on ncf type features with --ncf drop", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "options for ignoring/forcing specific keys in the input model info (.minfo) file";
 #        option               type        default  group requires incompat  preamble-output                                                                               help-output    
-opt_Add("--ignore_mnf",       "boolean",  0,       $g,     undef, undef,    "ignore non-zero 'misc_not_failure' values in .minfo file, set to 0 for all features/models", "ignore non-zero 'misc_not_feature' values in .minfo file, set to 0 for all features/models", \%opt_HH, \@opt_order_A);
+opt_Add("--ignore_mnf",       "boolean",  0,       $g,     undef, undef,    "ignore non-zero 'misc_not_failure' values in .minfo file, set to 0 for all features/models", "ignore non-zero 'misc_not_failure' values in .minfo file, set to 0 for all features/models", \%opt_HH, \@opt_order_A);
 opt_Add("--ignore_isdel",     "boolean",  0,       $g,     undef, undef,    "ignore non-zero 'is_deletable' values in .minfo file, set to 0 for all features/models",     "ignore non-zero 'is_deletable' values in .minfo file, set to 0 for all features/models", \%opt_HH, \@opt_order_A);
 opt_Add("--ignore_afset",     "boolean",  0,       $g,     undef, undef,    "ignore 'alternative_ftr_set' and 'alternative_ftr_set_subn' values in .minfo file",          "ignore 'alternative_ftr_set' and 'alternative_ftr_set_subn' values in .minfo file", \%opt_HH, \@opt_order_A);
 opt_Add("--ignore_afsetsubn", "boolean",  0,       $g,     undef, undef,    "ignore 'alternative_ftr_set_subn' values in .minfo file",                                    "ignore 'alternative_ftr_set_subn' values in .minfo file", \%opt_HH, \@opt_order_A);
@@ -282,7 +284,7 @@ opt_Add("--lowsc",      "real",      0.3,       $g,   undef,   undef,           
 opt_Add("--indefclass", "real",      0.03,      $g,   undef,   undef,            "indfclas/INDEFINITE_CLASSIFICATION bits per nucleotide diff threshold is <x>",    "indfcls/INDEFINITE_CLASSIFICATION bits per nucleotide diff threshold is <x>",     \%opt_HH, \@opt_order_A);
 opt_Add("--nn_indefclass","real",    0.05,      $g,   undef,   undef,            "nnindfcl/INDEFINITE_CLASSIFICATION_NN fractional identity threshold is <x>",      "nnindfcl/INDEFINITE_CLASSIFICATION_NN fractional identity threshold is <x>",      \%opt_HH, \@opt_order_A);
 opt_Add("--nn_lowidclass","real",    0.75,      $g,   undef,   undef,            "nnloidcl/LOW_ID_CLASSIFICATION_NN fractional identity threshold is <x>",          "loidcl/LOW_ID_CLASSIFICATION_NN fractional identity threshold is <x>",            \%opt_HH, \@opt_order_A);
-opt_Add("--nn_partclass","real",     0.5,       $g,   undef,   undef,            "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional identity threshold is <x>",  "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional identity threshold is <x>",  \%opt_HH, \@opt_order_A);
+opt_Add("--nn_partclass","real",     0.5,       $g,   undef,   undef,            "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional coverage threshold is <x>",  "nnptrgcl/PARTIAL_REGION_CLASSIFICATION_NN fractional coverage threshold is <x>",  \%opt_HH, \@opt_order_A);
 opt_Add("--incspec",    "real",      0.2,       $g,   undef,   undef,            "inc{group,subgrp}/INCORRECT_{GROUP,SUBGROUP}' bits/nt threshold is <x>",          "inc{group,subgrp}/INCORRECT_{GROUP,SUBGROUP} bits/nt threshold is <x>",           \%opt_HH, \@opt_order_A);
 opt_Add("--lowcov",     "real",      0.9,       $g,   undef,   undef,            "lowcovrg/LOW_COVERAGE fractional coverage threshold is <x>",                      "lowcovrg/LOW_COVERAGE fractional coverage threshold is <x>",                      \%opt_HH, \@opt_order_A);
 opt_Add("--dupregolp",  "integer",   20,        $g,   undef,   undef,            "dupregin/DUPLICATE_REGIONS minimum model overlap is <n>",                         "dupregin/DUPLICATE_REGIONS minimum model overlap is <n>",                         \%opt_HH, \@opt_order_A);
@@ -303,8 +305,8 @@ opt_Add("--biasfract",  "real",      0.25,      $g,   undef,   undef,           
 opt_Add("--nmiscftrthr","integer",   4,         $g,   undef,   undef,            "nmiscftr/TOO_MANY_MISC_FEATURES reported if <n> or more misc_features",           "nmiscftr/TOO_MANY_MISC_FEATURES reported if <n> or more misc_features",           \%opt_HH, \@opt_order_A);
 opt_Add("--indefann",   "real",      0.8,       $g,   undef,   undef,            "indf{5,3}lc{c,n}/INDEFINITE_ANNOTATION_{START,END} non-mat_peptide min allowed post probability is <x>",         "indf{5,3}lc{c,n}/'INDEFINITE_ANNOTATION_{START,END} non-mat_peptide min allowed post probability is <x>", \%opt_HH, \@opt_order_A);
 opt_Add("--indefann_mp","real",      0.6,       $g,   undef,   undef,            "indf{5,3}lc{c,n}/INDEFINITE_ANNOTATION_{START,END} mat_peptide min allowed post probability is <x>",             "indf{5,3}lc{c,n}/'INDEFINITE_ANNOTATION_{START,END} mat_peptide min allowed post probability is <x>", \%opt_HH, \@opt_order_A);
-opt_Add("--fstminntt",  "integer",    4,        $g,   undef,   undef,            "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed terminal nt length w/o alert is <n>",   "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed terminal nt length w/o alert is <n>", \%opt_HH, \@opt_order_A);
-opt_Add("--fstminnti",  "integer",    6,        $g,   undef,   undef,            "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed internal nt length w/o alert is <n>",   "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} max allowed internal nt length w/o alert is <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--fstminntt",  "integer",    4,        $g,   undef,   undef,            "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min terminal nt length that triggers alert is <n>",   "fst{hi,lo,uk}cft/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min terminal nt length that triggers alert is <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--fstminnti",  "integer",    6,        $g,   undef,   undef,            "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min internal nt length that triggers alert is <n>",   "fst{hi,lo,uk}cfi/POSSIBLE_FRAMESHIFT{_{HIGH,LOW}_CONF,} min internal nt length that triggers alert is <n>", \%opt_HH, \@opt_order_A);
 opt_Add("--fsthighthr", "real",      0.8,       $g,   undef,"--glsearch",        "fsthicf{t,i}/POSSIBLE_FRAMESHIFT_HIGH_CONF minimum average probability for alert is <x>",                  "fsthicf{t,i}/POSSIBLE_FRAMESHIFT_HIGH_CONF minimum average probability for alert is <x>", \%opt_HH, \@opt_order_A);
 opt_Add("--fstlowthr",  "real",      0.0,       $g,   undef,"--glsearch",        "fstlocf{t,i}/POSSIBLE_FRAMESHIFT_LOW_CONF minimum average probability for alert is <x>",                   "fstlocf{t,i}/POSSIBLE_FRAMESHIFT_LOW_CONF minimum average probability for alert is <x>", \%opt_HH, \@opt_order_A);
 opt_Add("--xalntol",    "integer",   5,         $g,   undef,   undef,            "indf{5,3}{st,lg}/INDEFINITE_ANNOTATION_{START,END} max allowed nt diff blastx start/end is <n>",   "indf{5,3}{st,lg}/INDEFINITE_ANNOTATION_{START,END} max allowed nt diff blastx start/end is <n>", \%opt_HH, \@opt_order_A);
@@ -312,7 +314,7 @@ opt_Add("--xmaxins",    "integer",   27,        $g,   undef,"--pv_skip,--pv_hmme
 opt_Add("--xmaxdel",    "integer",   27,        $g,   undef,"--pv_skip,--pv_hmmer", "deletinp/DELETION_OF_NT max allowed nucleotide deletion length in blastx validation is <n>",       "deletinp/DELETION_OF_NT max allowed nucleotide deletion length in blastx validation is <n>",     \%opt_HH, \@opt_order_A);
 opt_Add("--nmaxins",    "integer",   27,        $g,   undef,   undef,            "insertnn/INSERTION_OF_NT max allowed nucleotide (nt) insertion length in CDS nt alignment is <n>", "insertnn/INSERTION_OF_NT max allowed nucleotide (nt) insertion length in CDS nt alignment is <n>",   \%opt_HH, \@opt_order_A);
 opt_Add("--nmaxdel",    "integer",   27,        $g,   undef,   undef,            "deletinn/DELETION_OF_NT max allowed nucleotide (nt) deletion length in CDS nt alignment is <n>",   "deletinn/DELETION_OF_NT max allowed nucleotide (nt) deletion length in CDS nt alignment is <n>",     \%opt_HH, \@opt_order_A);
-opt_Add("--xlonescore", "integer",  80,        $g,   undef,"--pv_skip,--pv_hmmer", "indfantp/INDEFINITE_ANNOTATION min score for a blastx hit not supported by CM analysis is <n>",    "indfantp/INDEFINITE_ANNOTATION min score for a blastx hit not supported by CM analysis is <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--xlonescore", "integer",  80,        $g,   undef,"--pv_skip,--pv_hmmer", "indfantp/INDEFINITE_ANNOTATION min raw score for a blastx hit not supported by CM analysis is <n>",    "indfantp/INDEFINITE_ANNOTATION min raw score for a blastx hit not supported by CM analysis is <n>", \%opt_HH, \@opt_order_A);
 opt_Add("--hlonescore", "integer",  10,        $g,"--pv_hmmer","--pv_skip",        "indfantp/INDEFINITE_ANNOTATION min score for a hmmer hit not supported by CM analysis is <n>",     "indfantp/INDEFINITE_ANNOTATION min score for a hmmer hit not supported by CM analysis is <n>", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "options for controlling cmalign alignment stage";
@@ -339,10 +341,16 @@ $opt_group_desc_H{++$g} = "options for controlling blastx protein validation sta
 #        option               type   default  group  requires incompat            preamble-output                                                                          help-output    
 opt_Add("--xmatrix",     "string",   undef,      $g,     undef,"--pv_skip,--pv_hmmer", "use the matrix <s> with blastx (e.g. BLOSUM45)",                                   "use the matrix <s> with blastx (e.g. BLOSUM45)", \%opt_HH, \@opt_order_A);
 opt_Add("--xdrop",       "integer",  25,         $g,     undef,"--pv_skip,--pv_hmmer", "set the xdrop value for blastx to <n>",                                            "set the xdrop value for blastx to <n>", \%opt_HH, \@opt_order_A);
-opt_Add("--xnumali",     "integer",  20,         $g,     undef,"--pv_skip,--pv_hmmer", "number of alignments to keep in blastx output and consider if --xlongest is <n>",  "number of alignments to keep in blastx output and consider if --xlongest is <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--xnumali",     "integer",  undef,      $g,     undef,"--pv_skip,--pv_hmmer", "set blastx -num_alignments to <n> (default: number of seqs in blastx db, so no alignments discarded)",  "set blastx -num_alignments to <n> (default: number of seqs in blastx db, so no alignments discarded)", \%opt_HH, \@opt_order_A);
 opt_Add("--xnolongest",  "boolean",  0,          $g,     undef,"--pv_skip,--pv_hmmer", "do not consider longest blastx hit, only max scoring",                             "do not consider longest blastx hit, only max scoring", \%opt_HH, \@opt_order_A);
 opt_Add("--xnocomp",     "boolean",  0,          $g,     undef,"--pv_skip,--pv_hmmer", "turn off composition-based for blastx statistics with -comp_based_stats 0",        "turn off composition-based for blastx statistics with comp_based_stats 0", \%opt_HH, \@opt_order_A);
 opt_Add("--xwordsize",   "integer",  3,          $g,     undef,"--pv_skip,--pv_hmmer", "set the blastx word size value to <n> (must be in range [2..7])",                   "set the blastx word size value to <n> (must be in range [2..7])", \%opt_HH, \@opt_order_A);
+
+$opt_group_desc_dev_H{++$g} = "developer options for blastx protein validation";
+#        option               type   default  group  requires incompat            preamble-output                                                                          help-output    
+opt_Add("--xallprot",    "boolean",  0,          $g,     undef,"--pv_skip,--pv_hmmer", "search each predicted CDS against all proteins, not only its own feature's",       "search each predicted CDS against all proteins, not only its own feature's", \%opt_HH, \@opt_order_A);
+opt_Add("--xhsfract",    "real",     0.5,        $g,     undef,"--pv_skip,--pv_hmmer", "skip full seq hit for unpredicted CDS if >= <x> of it is in another CDS",          "skip full seq hit for unpredicted CDS if >= <x> of it is in another CDS", \%opt_HH, \@opt_order_A);
+opt_Add("--xftravg",     "real",     2.,         $g,     undef,"--pv_skip,--pv_hmmer,--xallprot", "search each feature's predicted CDS separately if avg proteins per CDS is >= <x>",       "search each feature's predicted CDS separately if blastx db has >= <x> proteins per CDS feature (0: always)", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "options for using hmmer instead of blastx for protein validation";
 #     option          type       default group   requires    incompat   preamble-output                                     help-output    
@@ -375,6 +383,7 @@ opt_Add("--mm2_asm5",     "boolean", 0,         $g,"--minimap2", undef,      "us
 opt_Add("--mm2_asm10",    "boolean", 0,         $g,"--minimap2", "--mm2_asm5",  "use -x asm10 with minimap2, instead of -x asm20",                 "use -x asm10 with minimap2, instead of -x asm20", \%opt_HH, \@opt_order_A);
 opt_Add("--mm2_k",        "integer", 0,         $g,"--minimap2", "--mm2_asm5,--mm2_asm10", "use -k <n> option with minimap2, instead of -x asm20", "use -k <n> option with minimap2, instead of -x asm20", \%opt_HH, \@opt_order_A);
 opt_Add("--mm2_w",        "integer", 0,         $g,"--minimap2", "--mm2_asm5,--mm2_asm10", "use -w <n> option with minimap2, instead of -x asm20", "use -w <n> option with minimap2, instead of -x asm20", \%opt_HH, \@opt_order_A);
+opt_Add("--mm2_z",        "integer", 10000,     $g,"--minimap2", undef,      "use -z <n> (z-drop) with minimap2, instead of the -x asm20 default of 200", "use -z <n> (z-drop) with minimap2, instead of the -x asm20 default of 200 (default: 10000)", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "options related to replacing Ns with expected nucleotides";
 #        option               type   default group requires incompat  preamble-output                                                                 help-output    
@@ -450,6 +459,7 @@ opt_Add("--out_allfasta",   "boolean", 0,    $g,    undef,"--keep", "additionall
 opt_Add("--out_nofasta",    "boolean", 0,    $g,    undef,"--keep,--out_allfasta", "do not output fasta files of passing/failing seqs",  "do not output fasta files of passing/failing seqs",                 \%opt_HH, \@opt_order_A);
 opt_Add("--out_noftrfasta", "boolean", 0,    $g, "--keep","--out_allfasta", "with --keep, do not output fasta for each feature",         "with --keep, do not output fasta for each feature",                 \%opt_HH, \@opt_order_A);
 opt_Add("--out_debug",      "boolean", 0,    $g,    undef,"--split","dump voluminous info from various data structures to output files", "dump voluminous info from various data structures to output files", \%opt_HH, \@opt_order_A);
+opt_Add("--out_idl",        "boolean", 0,    $g,    undef,"--cls_only", "output per-indel tabular file of long insertions/deletions (.idl)", "output per-indel tabular file of long insertions/deletions (.idl)", \%opt_HH, \@opt_order_A);
 
 $opt_group_desc_H{++$g} = "other expert options";
 #       option            type          default     group  requires incompat  preamble-output                                                          help-output    
@@ -465,6 +475,7 @@ opt_Add("--forcedcrins",  "boolean", 0,             $g,"--cmindi",  undef,    "f
 opt_Add("--xnoid",        "boolean", 0,             $g,    undef,"--pv_hmmer,--pv_skip", "ignore blastx hits that are full length and 100% identical",  "ignore blastx hits that are full length and 100% identical", \%opt_HH, \@opt_order_A);
 opt_Add("--intlen",       "integer", 40,            $g,    undef,"--ignore_canonss", "set min length of intron to check for splice sites to <n>",       "set min length of intron to check for splice sites to <n>", \%opt_HH, \@opt_order_A);
 opt_Add("--nn_regionlen", "integer", 40,            $g,    undef,"--ignore_nnclass,--ignore_nnregion", "set min subsequence length for NN-based classification to <n>",   "set min subsequence length for NN-based classification to <n>", \%opt_HH, \@opt_order_A);
+opt_Add("--nn_altnosub",  "boolean", 0,             $g,    undef,"--ignore_nnclass,--ignore_nnregion", "do not report NN subgroup for alternative region calls with nnalrgcl and nnindfcl", "do not report NN subgroup if classified on alternative region (nnalrgcl) and top two nearly tied (nnindfcl)", \%opt_HH, \@opt_order_A);
 
 # This section needs to be kept in sync (manually) with the opt_Add() section above
 my %GetOptions_H = ();
@@ -489,6 +500,8 @@ my $options_okay =
                 "alt_fail=s"       => \$GetOptions_H{"--alt_fail"},
                 "alt_mnf_yes=s"    => \$GetOptions_H{"--alt_mnf_yes"},
                 "alt_mnf_no=s"     => \$GetOptions_H{"--alt_mnf_no"},
+                "ncf=s"            => \$GetOptions_H{"--ncf"},
+                "mnf_legacy"       => \$GetOptions_H{"--mnf_legacy"},
                 "ignore_mnf"       => \$GetOptions_H{"--ignore_mnf"},
                 "ignore_isdel"     => \$GetOptions_H{"--ignore_isdel"},
                 "ignore_afset"     => \$GetOptions_H{"--ignore_afset"},
@@ -576,6 +589,10 @@ my $options_okay =
                 'xnolongest'    => \$GetOptions_H{"--xnolongest"},
                 'xnocomp'       => \$GetOptions_H{"--xnocomp"},
                 'xwordsize=s'   => \$GetOptions_H{"--xwordsize"},
+# developer options for blastx protein validation
+                'xallprot'      => \$GetOptions_H{"--xallprot"},
+                'xftravg=s'     => \$GetOptions_H{"--xftravg"},
+                'xhsfract=s'    => \$GetOptions_H{"--xhsfract"},
 # options for using hmmer instead of blastx for protein validation
                 'pv_hmmer'      => \$GetOptions_H{"--pv_hmmer"},
                 'h_max'         => \$GetOptions_H{"--h_max"},
@@ -602,6 +619,7 @@ my $options_okay =
                 'mm2_asm10'     => \$GetOptions_H{"--mm2_asm10"},
                 'mm2_k=s'       => \$GetOptions_H{"--mm2_k"},
                 'mm2_w=s'       => \$GetOptions_H{"--mm2_w"},
+                'mm2_z=s'       => \$GetOptions_H{"--mm2_z"},
 # options related to replacing Ns with expected nucleotides
                 'r'                => \$GetOptions_H{"-r"},
                 'r_minlen=s'       => \$GetOptions_H{"--r_minlen"},
@@ -666,6 +684,7 @@ my $options_okay =
                 'out_nofasta'   => \$GetOptions_H{"--out_nofasta"}, 
                 'out_noftrfasta'=> \$GetOptions_H{"--out_noftrfasta"}, 
                 'out_debug'     => \$GetOptions_H{"--out_debug"},
+                'out_idl'       => \$GetOptions_H{"--out_idl"},
 # other expert options
                 'execname=s'    => \$GetOptions_H{"--execname"},
                 'alicheck'      => \$GetOptions_H{"--alicheck"},
@@ -678,7 +697,8 @@ my $options_okay =
                 'forcedcrins'   => \$GetOptions_H{"--forcedcrins"},
                 'xnoid'         => \$GetOptions_H{"--xnoid"},
                 'intlen=s'      => \$GetOptions_H{"--intlen"},
-                'nn_regionlen=s'=> \$GetOptions_H{"--nn_regionlen"});
+                'nn_regionlen=s'=> \$GetOptions_H{"--nn_regionlen"},
+                'nn_altnosub'   => \$GetOptions_H{"--nn_altnosub"});
 
 my $total_seconds = -1 * ofile_SecondsSinceEpoch(); # by multiplying by -1, we can just add another secondsSinceEpoch call at end to get total time
 my $execname_opt  = $GetOptions_H{"--execname"};
@@ -686,8 +706,8 @@ my $executable    = (defined $execname_opt) ? $execname_opt : "v-annotate.pl";
 my $usage         = "Usage: $executable [-options] <fasta file to annotate> <output directory to create>\n";
 my $synopsis      = "$executable :: classify and annotate sequences using a model library";
 my $date          = scalar localtime();
-my $version       = "1.7.3";
-my $releasedate   = "Sep 2026";
+my $version       = "1.8";
+my $releasedate   = "Dec 2026";
 my $pkgname       = "VADR";
 
 # make *STDOUT file handle 'hot' so it automatically flushes whenever we print to it
@@ -823,6 +843,15 @@ if(opt_IsUsed("--split", \%opt_HH)) {
 # if --nmiscftrthr <n> is used, <n> must be >= 2
 if((opt_IsUsed("--nmiscftrthr", \%opt_HH)) && (opt_Get("--nmiscftrthr", \%opt_HH) < 2)) { 
   die "ERROR, with --nmiscftrthr <n>, <n> must be >= 2";
+}
+
+# --ncf <s> value must be one of the ncf policies (see vadr.pm::vdr_NcfPolicies())
+if(! vdr_NcfPolicyIsValid(opt_Get("--ncf", \%opt_HH))) { 
+  die "ERROR, --ncf <s> value must be one of: " . join(", ", vdr_NcfPolicies()) . "; read " . opt_Get("--ncf", \%opt_HH);
+}
+# --mnf_legacy only makes sense with --ncf drop; with --ncf misc it would ask for conflicting things
+if((opt_Get("--ncf", \%opt_HH) eq "misc") && (opt_Get("--mnf_legacy", \%opt_HH))) { 
+  die "ERROR, --mnf_legacy cannot be used with --ncf misc";
 }
 
 # if --lowsim5ftr <n1> or --lowsim5lftr <n2> used, <n1> must be <= <n2>
@@ -1256,13 +1285,15 @@ for(my $mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
   vdr_FeatureInfoImputeOutname(\@{$ftr_info_HAH{$mdl_name}});
   vdr_FeatureInfoInitializeMiscNotFailure(\@{$ftr_info_HAH{$mdl_name}}, opt_Get("--ignore_mnf", \%opt_HH), $FH_HR);
   vdr_FeatureInfoInitializeIsDeletable(\@{$ftr_info_HAH{$mdl_name}}, opt_Get("--ignore_isdel", \%opt_HH), $FH_HR);
+  vdr_FeatureInfoInitializeNcfPolicy(\@{$ftr_info_HAH{$mdl_name}}, opt_Get("--ncf", \%opt_HH), opt_Get("--mnf_legacy", \%opt_HH), $FH_HR);
   vdr_FeatureInfoInitializeAlternativeFeatureSet(\@{$ftr_info_HAH{$mdl_name}}, opt_Get("--ignore_afset", \%opt_HH), $FH_HR);
   vdr_FeatureInfoInitializeAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, (opt_Get("--ignore_afset", \%opt_HH) || opt_Get("--ignore_afsetsubn", \%opt_HH)), $FH_HR);
   vdr_FeatureInfoInitializeCanonSpliceSites(\@{$ftr_info_HAH{$mdl_name}}, opt_Get("--force_canonss", \%opt_HH), opt_Get("--ignore_canonss", \%opt_HH), $FH_HR);
   vdr_FeatureInfoValidateMiscNotFailure(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_FeatureInfoValidateIsDeletable(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
+  vdr_FeatureInfoValidateNcfPolicy(\@{$ftr_info_HAH{$mdl_name}}, $mdl_name, $FH_HR);
   vdr_FeatureInfoValidateAlternativeFeatureSet(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
-  vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
+  vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution(\@{$ftr_info_HAH{$mdl_name}}, $mdl_name, $FH_HR);
   vdr_FeatureInfoValidateCanonSpliceSites(\@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_SegmentInfoPopulate(\@{$sgm_info_HAH{$mdl_name}}, \@{$ftr_info_HAH{$mdl_name}}, $FH_HR);
   vdr_FeatureInfoValidateForcePosn(\@{$ftr_info_HAH{$mdl_name}}, $mdl_len, $FH_HR); # must be called after SegmentInfoPopulate
@@ -1351,6 +1382,20 @@ if((! $do_clsonly) && (! opt_Get("--ignore_nnclass", \%opt_HH))) {
     }
   }
 }
+# A group or subgroup value that starts with :FILE: names the
+# classification alignment file (handled above), it is not a group or
+# subgroup name. Remove these values so they are never reported as a
+# group/subgroup in the output. Sequences that are not classified by
+# nearest neighbor (e.g. those that are not aligned, or all sequences if
+# --ignore_nnclass) will then have group and subgroup reported as '-'.
+for(my $mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) { 
+  foreach my $grp_key ("group", "subgroup") { 
+    if((defined $mdl_info_AH[$mdl_idx]{$grp_key}) && 
+       (defined vdr_ModelInfoCheckForFileKey($mdl_info_AH[$mdl_idx]{$grp_key}))) { 
+      delete $mdl_info_AH[$mdl_idx]{$grp_key};
+    }
+  }
+}
 
 ###########################################
 # Copy and validate the input sequence file
@@ -1434,6 +1479,7 @@ if($do_split) {
   my $tot_len_nt  = utl_HSumValues(\%seq_len_H);
   my $nchunk_estimate = vdr_SplitNumSeqFiles($tot_len_nt, \%opt_HH);
   my $nchunk = 1; # rewritten if $nchunk_estimate > 1
+  my $did_split = 0; # set to 1 if we split $in_fa_file into chunk files with esl-ssplit
   my $nseq = scalar(@seq_name_A);
   my @nseqs_per_chunk_A = (); # [0..$nchunk-1] number of sequences in each chunked fasta file
 
@@ -1457,11 +1503,13 @@ if($do_split) {
   if($nchunk_estimate != 1) { 
     $nchunk = vdr_SplitFastaFile($execs_H{"esl-ssplit"}, $in_fa_file, $nchunk_estimate, \@nseqs_per_chunk_A, \%opt_HH, \%ofile_info_HH);
     # vdr_SplitFastaFile will return the actual number of fasta files created, 
-    # which can differ from the requested amount (which is $nchunk_estimate) that we pass in. 
+    # which can differ from the requested amount (which is $nchunk_estimate) that we pass in,
+    # and can be 1 (e.g. esl-ssplit -r -n 2 on a few short sequences)
+    $did_split = 1;
   }
   else { 
-    # write_v_annotate_scripts_for_split_mode() knows about the expected 
-    # fasta file name in this case (there is no .1 suffix)
+    # we did not split, the only chunk is $in_fa_file itself (there is no .1 suffix), 
+    # write_v_annotate_scripts_for_split_mode() knows this because $did_split is 0
     $nseqs_per_chunk_A[0] = scalar(@seq_name_A); # all seqs will be in only seq file
   }
 
@@ -1471,7 +1519,7 @@ if($do_split) {
   my @cpu_out_file_AH  = (); # holds name of output files that vdr_WaitForFarmJobsToFinish() will check
                              # to see when all jobs are complete, will be filled in write_v_annotate_scripts_for_split_mode()
   my $out_root_no_vadr = $dir . "/" . $dir_tail;
-  my $script_cmd = write_v_annotate_scripts_for_split_mode($nchunk, $ncpu, $in_fa_file, $out_root_no_vadr, \@nseqs_per_chunk_A, 
+  my $script_cmd = write_v_annotate_scripts_for_split_mode($nchunk, $did_split, $ncpu, $in_fa_file, $out_root_no_vadr, \@nseqs_per_chunk_A, 
                                                            \@chunk_outdir_A, \@cpu_out_file_AH, \@to_remove_A, \%opt_HH, \%ofile_info_HH);
   my $nscript = scalar(@cpu_out_file_AH);
   
@@ -1484,8 +1532,20 @@ if($do_split) {
                                                   scalar(@seq_name_A)), 
                                           $progress_w, $FH_HR->{"log"}, *STDOUT);
 
-  # execute the $ncpu scripts
-  utl_RunCommand($script_cmd, opt_Get("-v", \%opt_HH), 0, $FH_HR);
+  # execute the $ncpu scripts, the first script runs in the foreground;
+  # if it fails, kill any background scripts before failing
+  utl_RunCommand($script_cmd, opt_Get("-v", \%opt_HH), 1, $FH_HR);
+  if($? != 0) { 
+    my @pid_file_A = ();
+    for(my $s = 1; $s < $nscript; $s++) { 
+      if(exists $cpu_out_file_AH[$s]{"pid"}) { push(@pid_file_A, $cpu_out_file_AH[$s]{"pid"}); }
+    }
+    vdr_KillProcessTreesInPidFiles(\@pid_file_A);
+    ofile_FAIL("ERROR in v-annotate.pl, the following command failed:\n$script_cmd\n" . 
+               "Specifically the job that was supposed to create the following output and err files:\n" . 
+               "\t" . $cpu_out_file_AH[0]{"out"} . "\t" . $cpu_out_file_AH[0]{"err"} . "\n" . 
+               vdr_ErrFileTailString($cpu_out_file_AH[0]{"err"}, 5), 1, $FH_HR);
+  }
 
 
   my $nscripts_finished = 1; # the final script has finished
@@ -1562,12 +1622,20 @@ if($do_split) {
     helper_tabular_fill_header_and_justification_arrays("ftr", \@head_AA, \@cljust_A, $FH_HR);
     vdr_MergeOutputConcatenatePreserveSpacing($out_root_no_vadr, ".ftr", "ftr", "per-feature tabular summary file", $do_check_exists, $nlines_preserve_spacing, "  ", 1, \@head_AA, \@cljust_A, \@chunk_outdir_A, \%opt_HH, \%ofile_info_HH);
     
+    helper_tabular_fill_header_and_justification_arrays("fcd", \@head_AA, \@cljust_A, $FH_HR);
+    vdr_MergeOutputConcatenatePreserveSpacing($out_root_no_vadr, ".fcd", "fcd", "per-CDS protein validation hit tabular summary file", $do_check_exists, $nlines_preserve_spacing, "  ", 1, \@head_AA, \@cljust_A, \@chunk_outdir_A, \%opt_HH, \%ofile_info_HH);
+    
     helper_tabular_fill_header_and_justification_arrays("sgm", \@head_AA, \@cljust_A, $FH_HR);
     vdr_MergeOutputConcatenatePreserveSpacing($out_root_no_vadr, ".sgm", "sgm", "per-model-segment tabular summary file", $do_check_exists, $nlines_preserve_spacing, "  ", 1, \@head_AA, \@cljust_A, \@chunk_outdir_A, \%opt_HH, \%ofile_info_HH);
     
     helper_tabular_fill_header_and_justification_arrays("alt", \@head_AA, \@cljust_A, $FH_HR);
     vdr_MergeOutputConcatenatePreserveSpacing($out_root_no_vadr, ".alt", "alt", "per-alert tabular summary file", $do_check_exists, $nlines_preserve_spacing, "  ", 1, \@head_AA, \@cljust_A, \@chunk_outdir_A, \%opt_HH, \%ofile_info_HH);
     
+    if(opt_Get("--out_idl", \%opt_HH)) { 
+      helper_tabular_fill_header_and_justification_arrays("idl", \@head_AA, \@cljust_A, $FH_HR);
+      vdr_MergeOutputConcatenatePreserveSpacing($out_root_no_vadr, ".idl", "idl", "per-indel tabular file (--out_idl)", $do_check_exists, $nlines_preserve_spacing, "  ", 1, \@head_AA, \@cljust_A, \@chunk_outdir_A, \%opt_HH, \%ofile_info_HH);
+    }
+
     $zero_alt = vdr_MergeOutputAlcTabularFile ($out_root_no_vadr, \%alt_info_HH,"alert count tabular summary file", $do_check_exists, \@chunk_outdir_A, \%opt_HH, \%ofile_info_HH);
     
     helper_tabular_fill_header_and_justification_arrays("dcr", \@head_AA, \@cljust_A, $FH_HR);
@@ -1617,6 +1685,9 @@ my $blastn_db_sqfile = undef;
 my $r_blastn_db_sqfile = undef;
 my $r_subset_blastn_db_file = undef;
 if(($do_blastn_any) || ($do_replace_ns) || ($do_glsearch) || ($do_minimap2)) { 
+  # make sure each model's sequence in the blastn db has the model's length,
+  # seed (-s), replacement (-r), glsearch and minimap2 coordinates assume it does
+  check_blastn_db_model_lengths(\%execs_H, $blastn_db_file, \@mdl_info_AH, $out_root, \@to_remove_A, \%opt_HH, \%ofile_info_HH);
   $blastn_db_sqfile = Bio::Easel::SqFile->new({ fileLocation => $blastn_db_file });
   if(defined $r_blastn_db_file) {
     $r_blastn_db_sqfile = Bio::Easel::SqFile->new({ fileLocation => $r_blastn_db_file });
@@ -1677,6 +1748,8 @@ my %stg_results_HHH = (); # key 1: sequence name,
 # -r related output for .rpn file
 my %rpn_output_HH = (); # 2D key with info to output related to the  option
                         # key1: sequence name, key2 various stats (see output_tabular())
+my %rpn_pos_HH = ();    # with -r: 2D key, key1: sequence name, key2: position (1..seqlen)
+                        # in which an N was replaced, value: 1
 my $rpn_fa_file = undef;
 if($do_replace_ns) { 
   my %seq_replaced_H = ();
@@ -1736,6 +1809,10 @@ if($do_replace_ns) {
 
     # replace main $fa_file we will work with subsequently
     $rpn_sqfile = Bio::Easel::SqFile->new({ fileLocation => $rpn_fa_file });
+
+    # record the positions in which Ns were replaced, so 
+    # they can be excluded from nearest-neighbor classification
+    get_replaced_positions(\$in_sqfile, \$rpn_sqfile, \%seq_replaced_H, \%rpn_pos_HH, $FH_HR);
   }
   ofile_OutputProgressComplete($start_secs, undef, $FH_HR->{"log"}, *STDOUT);
 } # end of 'if($do_replace_ns)'
@@ -1863,6 +1940,8 @@ my %stk_file_HA       = ();     # hash of arrays of all stk output files created
                                 # 1D key is $mdl_name
 my @overflow_seq_A    = ();     # array of sequences that fail cmalign b/c required matrix was too big
 my @overflow_mxsize_A = ();     # array of required matrix sizes for each sequence in @overflow_seq_A
+my %seq_ua2rf_HA      = ();     # key: sequence name, value: compact sequence position to model position map, see helper_ua2rf_runs_create()
+                               # stored for each aligned sequence only if protein validation is performed, used for .fcd model coordinates
 my %ftr_results_HHAH  = ();     # 1st dim: hash, keys are model names
                                 # 2nd dim: hash, keys are sequence names
                                 # 3rd dim: array, 0..$nsgm-1, one per segment
@@ -2037,7 +2116,7 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
                                                 \@unjoinbl_seq_name_A, $out_root, \%opt_HH, \%ofile_info_HH);
       }
       push(@to_remove_A, (@{$stk_file_HA{$mdl_name}}));
-      if(defined $ofile_info_HH{"fullpath"}{($mdl_name . ".cseq.fa")}) { push(@to_remove_A, $ofile_info_HH{"fullpath"}{($mdl_name . ".cseq.fa")}); }
+      if(defined $ofile_info_HH{"fullpath"}{($mdl_name . ".rf.stk")}) { push(@to_remove_A, $ofile_info_HH{"fullpath"}{($mdl_name . ".rf.stk")}); }
       ofile_OutputProgressComplete($start_secs, undef, $FH_HR->{"log"}, *STDOUT);
       @{$stk_file_HA{$mdl_name}} = @joined_stk_file_A;
 
@@ -2098,7 +2177,7 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
 
     # pre-calculate some info per-feature so we don't need to do it per-sequence
     my $nftr = scalar(@{$ftr_info_HAH{$mdl_name}});
-    my @ftr_fileroot_A = (); # for naming output files for each feature
+    my @ftr_fileroot_A = (); # type.index for each feature, used in feature sequence names (file names use vdr_FeatureTypeAndTypeIndexFileString())
     my @ftr_outroot_A  = (); # for describing output files for each feature
     for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
       $ftr_fileroot_A[$ftr_idx] = vdr_FeatureTypeAndTypeIndexString(\@{$ftr_info_HAH{$mdl_name}}, $ftr_idx, ".");
@@ -2123,6 +2202,7 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
                                                                      $$sqfile_for_cds_mp_alerts_R, $$sqfile_for_output_fastas_R, $$sqfile_for_pv_R,
                                                                      $do_separate_cds_fa_files_for_protein_validation, \@to_remove_A,
                                                                      ($do_replace_ns) ? \%rpn_output_HH : undef, 
+                                                                     ($do_pv_blastx || $do_pv_hmmer) ? \%seq_ua2rf_HA : undef, 
                                                                      $out_root, \%opt_HH, \%ofile_info_HH);
       }
       push(@to_remove_A, ($stk_file_HA{$mdl_name}[$a]));
@@ -2144,7 +2224,9 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
       for(my $a = 0; $a < scalar(@{$stk_file_HA{$mdl_name}}); $a++) { 
 	      if(-s $stk_file_HA{$mdl_name}[$a]) { # skip empty alignments, which may exist if all seqs were not alignable
           classify_based_on_alignment(\%{$mdl_info_AH[$mdl_idx]}, $mdl_msa, $stk_file_HA{$mdl_name}[$a], \%{$mdl_alninfo_AHH[$mdl_idx]}, 
-                                      \%cls_output_HH, \%mdl_nn_cls_ct_HH, \%alt_seq_instances_HH, \%alt_info_HH, \@to_remove_A, \%opt_HH, $FH_HR);
+                                      \%cls_output_HH, \%mdl_nn_cls_ct_HH, \%alt_seq_instances_HH, \%alt_info_HH, 
+                                      ($do_replace_ns) ? \%rpn_pos_HH : undef,
+                                      \@to_remove_A, \%opt_HH, $FH_HR);
         }
       }
     }
@@ -2211,44 +2293,35 @@ if($do_pv_blastx) {
         if(! defined $blastx_db_file) { 
           ofile_FAIL("ERROR, path to BLAST DB is unknown for model $mdl_name", 1, $FH_HR);
         }
-        # determine if the model has any CDS with > 1 segment, if not we have no need to 
-        # do a second parsing of the results ignoring the full sequence (the ftr_results_prefix="pc_" call
-        # to parse_blastx_results() call below
-        my $max_nsgm_cds = vdr_FeatureInfoMaxNumCdsSegments(\@{$ftr_info_HAH{$blastx_db_mdl_name}}, $FH_HR);
+
+        # if --xsub used and we have a substitute db for blastx, use that
+        my $ftr_info_blastx_HR = ((opt_IsUsed("--xsub", \%opt_HH)) && (defined $blastx_sub_H{$mdl_name})) ? 
+            \@{$ftr_info_HAH{$blastx_sub_H{$mdl_name}}} : \@{$ftr_info_HAH{$mdl_name}};
 
         $start_secs = ofile_OutputProgressPrior(sprintf("Validating proteins with blastx ($mdl_name: $nseq seq%s)", ($nseq > 1) ? "s" : ""), $progress_w, $log_FH, *STDOUT);
-        run_blastx_and_summarize_output(\%execs_H, $out_root, \%{$mdl_info_AH[$mdl_idx]}, \@{$ftr_info_HAH{$mdl_name}}, $blastx_db_file, 
+        run_blastx_and_summarize_output(\%execs_H, $out_root, \%{$mdl_info_AH[$mdl_idx]}, \@{$ftr_info_HAH{$mdl_name}}, $ftr_info_blastx_HR, $blastx_db_file, 
                                         $do_separate_cds_fa_files_for_protein_validation, 
                                         \%opt_HH, \%ofile_info_HH);
         push(@to_remove_A, 
              ($ofile_info_HH{"fullpath"}{$mdl_name . ".pv-blastx-fasta"},
               $ofile_info_HH{"fullpath"}{$mdl_name . ".blastx-out"},
               $ofile_info_HH{"fullpath"}{$mdl_name . ".blastx-summary"}));
-
-        # if --xsub used and we have a substitute db for blastx, use that
-        my $ftr_info_blastx_HR = ((opt_IsUsed("--xsub", \%opt_HH)) && (defined $blastx_sub_H{$mdl_name})) ? 
-            \@{$ftr_info_HAH{$blastx_sub_H{$mdl_name}}} : \@{$ftr_info_HAH{$mdl_name}};
-        # we call parse_blastx_results up to 3 times, so we can store up to 3 'best' blastx hits per predicted CDS
+        # parse the blastx results once, storing up to 4 'best' blastx hits per predicted CDS:
+        # 'p_':   max scoring hit, of the predicted CDS or the full sequence
+        # 'pc_':  max scoring hit, of the predicted CDS only
+        # 'pl_':  longest hit, of the predicted CDS or the full sequence (unless --xnolongest)
+        # 'pcl_': longest hit, of the predicted CDS only (unless --xnolongest)
         # later we will choose the blastx hit that results in the fewest fatal alerts
-        # 'p_': keep max scoring hit, not longest
-        parse_blastx_results($ofile_info_HH{"fullpath"}{($mdl_name . ".blastx-summary")}, "p_", \@{$mdl_seq_name_HA{$mdl_name}}, 
-                             \%seq_len_H, $ftr_info_blastx_HR, \%{$ftr_results_HHAH{$mdl_name}}, \%opt_HH, \%ofile_info_HH);
-        # 'pc_': ignore hits to the full sequence, only nec if we have at least 1 multi-segment CDS
-        if($max_nsgm_cds > 1) { 
-          parse_blastx_results($ofile_info_HH{"fullpath"}{($mdl_name . ".blastx-summary")}, "pc_", \@{$mdl_seq_name_HA{$mdl_name}}, \%seq_len_H, 
-                               $ftr_info_blastx_HR, \%{$ftr_results_HHAH{$mdl_name}}, \%opt_HH, \%ofile_info_HH);
-        }
-        # unless --xnolongest, also store the longest blastx hit, and use it if it results in fewer fatal alerts
-        if(! opt_Get("--xnolongest", \%opt_HH)) { 
-          # 'pl_': keep longest hit, not max scoring
-          parse_blastx_results($ofile_info_HH{"fullpath"}{($mdl_name . ".blastx-summary")}, "pl_", \@{$mdl_seq_name_HA{$mdl_name}}, \%seq_len_H, 
-                             $ftr_info_blastx_HR, \%{$ftr_results_HHAH{$mdl_name}}, \%opt_HH, \%ofile_info_HH);
-
-        }
+        my @ftr_results_prefix_A = ("p_", "pc_");
+        if(! opt_Get("--xnolongest", \%opt_HH)) { push(@ftr_results_prefix_A, "pl_", "pcl_"); }
+        parse_blastx_results($ofile_info_HH{"fullpath"}{($mdl_name . ".blastx-summary")}, \@ftr_results_prefix_A, \@{$mdl_seq_name_HA{$mdl_name}}, 
+                             \%seq_len_H, $ftr_info_blastx_HR, \%{$ftr_results_HHAH{$mdl_name}}, \%stg_results_HHH, \%opt_HH, \%ofile_info_HH);
         add_protein_validation_alerts(\%{$mdl_info_AH[$mdl_idx]}, \@{$mdl_seq_name_HA{$mdl_name}}, \%seq_len_H, \@{$ftr_info_HAH{$mdl_name}}, \%alt_info_HH, 
                                       \%{$ftr_results_HHAH{$mdl_name}}, \%alt_ftr_instances_HHH, 
-                                      ($do_replace_ns) ? \%rpn_output_HH : undef, 
+                                      ($do_replace_ns) ? \%rpn_output_HH : undef, \%seq_ua2rf_HA, 
                                       \%opt_HH, \%{$ofile_info_HH{"FH"}});        
+        add_protein_validation_mdl_coords(\@{$mdl_seq_name_HA{$mdl_name}}, \@{$ftr_info_HAH{$mdl_name}}, \%{$ftr_results_HHAH{$mdl_name}}, 
+                                          \%seq_ua2rf_HA, \%{$ofile_info_HH{"FH"}});
 
         ofile_OutputProgressComplete($start_secs, undef, $log_FH, *STDOUT);
       }
@@ -2277,8 +2350,10 @@ if($do_pv_hmmer) {
                                   \@{$ftr_info_HAH{$mdl_name}}, \%{$ftr_results_HHAH{$mdl_name}}, \%opt_HH, \%ofile_info_HH);
         add_protein_validation_alerts(\%{$mdl_info_AH[$mdl_idx]}, \@{$mdl_seq_name_HA{$mdl_name}}, \%seq_len_H, \@{$ftr_info_HAH{$mdl_name}}, \%alt_info_HH, 
                                       \%{$ftr_results_HHAH{$mdl_name}}, \%alt_ftr_instances_HHH, 
-                                      ($do_replace_ns) ? \%rpn_output_HH : undef, 
+                                      ($do_replace_ns) ? \%rpn_output_HH : undef, \%seq_ua2rf_HA, 
                                       \%opt_HH, \%{$ofile_info_HH{"FH"}});
+        add_protein_validation_mdl_coords(\@{$mdl_seq_name_HA{$mdl_name}}, \@{$ftr_info_HAH{$mdl_name}}, \%{$ftr_results_HHAH{$mdl_name}}, 
+                                          \%seq_ua2rf_HA, \%{$ofile_info_HH{"FH"}});
         ofile_OutputProgressComplete($start_secs, undef, $log_FH, *STDOUT);
         push(@to_remove_A, 
              ($ofile_info_HH{"fullpath"}{$mdl_name . ".pv.hmmer.esl_translate.aa.fa"}, 
@@ -2290,6 +2365,9 @@ if($do_pv_hmmer) {
     }
   }
 } # end of 'if($do_pv_hmmer)'
+
+# alignment maps of sequences whose models have no CDS were not used
+%seq_ua2rf_HA = ();
 
 ##############################################################
 # Add alerts to children features that have parents with 
@@ -2306,6 +2384,16 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
     alert_add_parent_based(\@{$mdl_seq_name_HA{$mdl_name}}, \@{$ftr_info_HAH{$mdl_name}}, \%alt_info_HH, \%{$ftr_results_HHAH{$mdl_name}}, 
                            \%alt_ftr_instances_HHH, "CDS", "mat_peptide", "peptrans", "VADRNULL", \%opt_HH, \%{$ofile_info_HH{"FH"}});
   }
+}
+
+# with --out_idl, move the per-indel lines stored for the .idl file out of
+# %ftr_results_HHAH before features that are not picked from
+# alternative_ftr_sets are removed below, so that lines for every
+# feature are output, and %ftr_results_HHAH is as it would be without
+# --out_idl (brief 26_0602-055)
+my %idl_HHHA = (); # 1st dim: model name, 2nd dim: sequence name, 3rd dim: feature index, value: array of .idl lines
+if(opt_Get("--out_idl", \%opt_HH)) { 
+  helper_idl_rows_move(\@mdl_info_AH, \%ftr_results_HHAH, \%idl_HHHA);
 }
 
 ##############################################################
@@ -2338,6 +2426,12 @@ for($mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) {
       }
     }
   }
+}
+# with --out_idl, record which features were picked, now, because later
+# output code can recreate empty results for features that were not
+# (brief 26_0602-055)
+if(opt_Get("--out_idl", \%opt_HH)) { 
+  helper_idl_rows_mark_picked(\%ftr_results_HHAH, \%idl_HHHA);
 }
 
 ################################
@@ -2378,10 +2472,14 @@ ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "mdl",      $out_root . ".mdl"
 if(! $do_clsonly) {
   ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "ant",      $out_root . ".sqa", 1, 1, "per-sequence tabular annotation summary file");
   ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "ftr",      $out_root . ".ftr", 1, 1, "per-feature tabular summary file");
+  ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "fcd",      $out_root . ".fcd", 1, 1, "per-CDS protein validation hit tabular summary file");
   ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "sgm",      $out_root . ".sgm", 1, 1, "per-model-segment tabular summary file");
   ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "alt",      $out_root . ".alt", 1, 1, "per-alert tabular summary file");
   ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "alc",      $out_root . ".alc", 1, 1, "alert count tabular summary file");
   ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "dcr",      $out_root . ".dcr", 1, 1, "alignment doctoring tabular summary file");
+  if(opt_Get("--out_idl", \%opt_HH)) { 
+    ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "idl",    $out_root . ".idl", 1, 1, "per-indel tabular file (--out_idl)");
+  }
   if($do_blastn_ali) {
     ofile_OpenAndAddFileToOutputInfo(\%ofile_info_HH, "sda",    $out_root . ".sda", 1, 1, "seed alignment summary file (-s)");
   }
@@ -2401,6 +2499,9 @@ my ($zero_cls, $zero_alt) = output_tabular(\@mdl_info_AH, \%mdl_cls_ct_H, \%mdl_
                                            ($do_replace_ns) ? \%rpn_output_HH : undef,
                                            ((opt_IsUsed("--msub", \%opt_HH)) ? \%mdl_sub_H : undef),
                                            \%opt_HH, \%ofile_info_HH);
+if((! $do_clsonly) && (opt_Get("--out_idl", \%opt_HH))) { 
+  output_idl_file(\@mdl_info_AH, \@seq_name_A, \%ftr_info_HAH, \%idl_HHHA, \%opt_HH, \%ofile_info_HH);
+}
 ofile_OutputProgressComplete($start_secs, undef, $log_FH, *STDOUT);
 
 
@@ -2505,6 +2606,9 @@ exit 0;
 # make_protein_validation_fasta_file()
 # add_protein_validation_alerts
 # run_blastx_and_summarize_output
+# blastx_db_partition_by_feature
+# blastx_db_read_pin_header
+# blastx_append_file_to_fh
 # parse_blastx_results 
 # run_esl_translate_and_hmmsearch()
 # parse_hmmer_domtblout()
@@ -2545,6 +2649,7 @@ exit 0;
 # helper_ftable_class_model_for_sequence
 # helper_ftable_process_sequence_alerts
 # helper_ftable_process_feature_alerts
+# helper_ftable_feature_is_dropped
 #
 # Other output-related subroutines:
 # helper_output_sequence_alert_strings()
@@ -4108,6 +4213,15 @@ sub add_classification_alerts {
   my $nseq = scalar(keys (%{$seq_len_HR}));
   my $do_clsonly = opt_Get("--cls_only", $opt_HHR);
 
+  # alert detail for each of the possible causes of a noannotn alert
+  # (see 'check for noannotn alert' comment below), these strings appear
+  # inside [] at the end of the noannotn alert description in the .alt
+  # and .alt.list files and in the .fail.tbl 'Additional note(s) to submitter' 
+  # lines; do not include ':' or ';' characters, see alert_instance_parse()
+  my %noannotn_detail_H = ("cls" => "no match to any model in classification stage",
+                           "rpn" => "match in N-replacement pre-screen but not in classification stage",
+                           "cdt" => "match in classification stage but not in coverage determination stage");
+
   # create the model index hash which gives index in $mdl_info_AHR[] 
   # for a given model name, this allows us to find model length given model name
   my %mdl_idx_H = ();
@@ -4156,6 +4270,13 @@ sub add_classification_alerts {
          (defined $mdl_info_AHR->[$mdl_idx]{$alt_info_HHR->{"indfstrn"}{"exc_key"}})) { 
         vdr_CoordsToSegments($mdl_info_AHR->[$mdl_idx]{$alt_info_HHR->{"indfstrn"}{"exc_key"}}, \@{$indfstrn_exc_AA[$mdl_idx]}, $FH_HR);
       }
+      # indfstr_mdl_exc (exc_key2): indfstrn always matches on the exact model position, same
+      # as indfstr_exc above, so these feed the same array; a model never has both keys
+      # defined (validated by vdr_ModelInfoValidateExceptionKeys()) (brief 26_0602-046)
+      if((defined $alt_info_HHR->{"indfstrn"}{"exc_key2"}) && 
+         (defined $mdl_info_AHR->[$mdl_idx]{$alt_info_HHR->{"indfstrn"}{"exc_key2"}})) { 
+        vdr_CoordsToSegments($mdl_info_AHR->[$mdl_idx]{$alt_info_HHR->{"indfstrn"}{"exc_key2"}}, \@{$indfstrn_exc_AA[$mdl_idx]}, $FH_HR);
+      }
     }
   }
 
@@ -4165,6 +4286,10 @@ sub add_classification_alerts {
   # if we used blastn for the cdt stage, we may have overlapping hits in sequence coords, 
   # this is relevant if/when we call helper_sort_hit_array for the dupregin alert below
   my $do_blastn_cdt = opt_Get("-s", \%opt_HH) ? 1 : 0;
+  # with -s, std.cls hits are from blastn and can overlap each other in the sequence, 
+  # summed scores count overlapping positions only once (see blastn_dedup_summed_score())
+  # so we use the length of the sequence covered by >= 1 hit when computing score per nt
+  my $do_blastn_cls = opt_Get("-s", \%opt_HH) ? 1 : 0;
 
   %{$cls_output_HHR} = ();
   foreach my $seq_name (sort keys(%{$seq_len_HR})) { 
@@ -4181,7 +4306,7 @@ sub add_classification_alerts {
     if($do_clsonly) {
       # add noannotn if nec
       if(! defined $stg_results_HHHR->{$seq_name}) { 
-        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "noannotn", $seq_name, "VADRNULL", $FH_HR);
+        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "noannotn", $seq_name, $noannotn_detail_H{"cls"}, $FH_HR);
       }
       else {
         my ($score1, $score2) = (undef, undef);
@@ -4192,7 +4317,9 @@ sub add_classification_alerts {
           $cls_output_HHR->{$seq_name}{"subgroup1"} = $stg_results_HHHR->{$seq_name}{"std.cls.1"}{"subgroup"}; # can be undef
           my @score_A = split(",", $stg_results_HHHR->{$seq_name}{"std.cls.1"}{"score"});
           $score1 = utl_ASum(\@score_A);
-          my $s_len = vdr_CoordsLength($stg_results_HHHR->{$seq_name}{"std.cls.1"}{"s_coords"}, $FH_HR);
+          my $s_len = ($do_blastn_cls) ? 
+              vdr_CoordsLengthNoOverlap($stg_results_HHHR->{$seq_name}{"std.cls.1"}{"s_coords"}, $FH_HR) : 
+              vdr_CoordsLength($stg_results_HHHR->{$seq_name}{"std.cls.1"}{"s_coords"}, $FH_HR);
           my $scov = $s_len / $seq_len;
           $scpnt1 = ($score1 / $s_len);
           $cls_output_HHR->{$seq_name}{"score"} = sprintf("%.1f", $score1);
@@ -4207,7 +4334,9 @@ sub add_classification_alerts {
           $cls_output_HHR->{$seq_name}{"subgroup2"} = $stg_results_HHHR->{$seq_name}{"std.cls.2"}{"subgroup"}; # can be undef
           my @score_A = split(",", $stg_results_HHHR->{$seq_name}{"std.cls.2"}{"score"});
           $score2 = utl_ASum(\@score_A);
-          $scpnt2 = ($score2 / vdr_CoordsLength($stg_results_HHHR->{$seq_name}{"std.cls.2"}{"s_coords"}, $FH_HR));
+          $scpnt2 = ($do_blastn_cls) ? 
+              ($score2 / vdr_CoordsLengthNoOverlap($stg_results_HHHR->{$seq_name}{"std.cls.2"}{"s_coords"}, $FH_HR)) : 
+              ($score2 / vdr_CoordsLength($stg_results_HHHR->{$seq_name}{"std.cls.2"}{"s_coords"}, $FH_HR));
           if(defined $score1) { 
             $cls_output_HHR->{$seq_name}{"scdiff"}  = sprintf("%.1f", ($score1 - $score2));
             $cls_output_HHR->{$seq_name}{"diffpnt"} = sprintf("%.3f", ($scpnt1 - $scpnt2));
@@ -4219,15 +4348,22 @@ sub add_classification_alerts {
       # check for noannotn alert: 3 possibilities
       # 1) no hits in round 1 search (most common cause of noannotn)
       # 2) >= 1 hits in -r       classification stage (rpn.cls.1)  but 0 hits in standard classification stage (std.cls.1) (rare)
-      # 3) >= 1 hits in standard classification stage (std.cdt.bs) but 0 hits in coverage determination stage (std.cdt.bs) (rare)
-      if((! defined $stg_results_HHHR->{$seq_name}) || # case 1
-         ((defined $stg_results_HHHR->{$seq_name}) &&
-          (defined $stg_results_HHHR->{$seq_name}{"rpn.cls.1"}) &&
-          (! defined $stg_results_HHHR->{$seq_name}{"std.cls.1"})) || # case 2
-         ((defined $stg_results_HHHR->{$seq_name}) &&
-          (defined $stg_results_HHHR->{$seq_name}{"std.cls.1"}) &&
-          (! defined $stg_results_HHHR->{$seq_name}{"std.cdt.bs"}))) { # case 3
-        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "noannotn", $seq_name, "VADRNULL", $FH_HR);
+      # 3) >= 1 hits in standard classification stage (std.cls.1)  but 0 hits in coverage determination stage (std.cdt.bs) (rare)
+      # each case has its own alert detail (%noannotn_detail_H key)
+      my $noannotn_case = undef;
+      if(! defined $stg_results_HHHR->{$seq_name}) { 
+        $noannotn_case = "cls"; # case 1
+      }
+      elsif((defined $stg_results_HHHR->{$seq_name}{"rpn.cls.1"}) &&
+            (! defined $stg_results_HHHR->{$seq_name}{"std.cls.1"})) { 
+        $noannotn_case = "rpn"; # case 2
+      }
+      elsif((defined $stg_results_HHHR->{$seq_name}{"std.cls.1"}) &&
+            (! defined $stg_results_HHHR->{$seq_name}{"std.cdt.bs"})) { 
+        $noannotn_case = "cdt"; # case 3
+      }
+      if(defined $noannotn_case) { 
+        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "noannotn", $seq_name, $noannotn_detail_H{$noannotn_case}, $FH_HR);
       }
       else { 
         if(! defined $stg_results_HHHR->{$seq_name}{"std.cls.1"}) { 
@@ -4240,7 +4376,9 @@ sub add_classification_alerts {
         foreach my $rkey (keys (%{$stg_results_HHHR->{$seq_name}})) { 
           my @score_A = split(",", $stg_results_HHHR->{$seq_name}{$rkey}{"score"});
           $score_H{$rkey} = utl_ASum(\@score_A);
-          $scpnt_H{$rkey} = $score_H{$rkey} / vdr_CoordsLength($stg_results_HHHR->{$seq_name}{$rkey}{"s_coords"}, $FH_HR);
+          $scpnt_H{$rkey} = (($do_blastn_cls) && ($rkey =~ m/^std\.cls\./)) ? 
+              $score_H{$rkey} / vdr_CoordsLengthNoOverlap($stg_results_HHHR->{$seq_name}{$rkey}{"s_coords"}, $FH_HR) : 
+              $score_H{$rkey} / vdr_CoordsLength($stg_results_HHHR->{$seq_name}{$rkey}{"s_coords"}, $FH_HR);
         }
         my $have_cdt_bs = (defined $stg_results_HHHR->{$seq_name}{"std.cdt.bs"}) ? 1 : 0;
 
@@ -4370,8 +4508,10 @@ sub add_classification_alerts {
           $cls_output_HHR->{$seq_name}{"nhits"}   = $nhits;
           $cls_output_HHR->{$seq_name}{"bias"}    = $bias_sum;
           $cls_output_HHR->{$seq_name}{"bstrand"} = $stg_results_HHHR->{$seq_name}{"std.cdt.bs"}{"bstrand"};
-          my $s_len = vdr_CoordsLength($stg_results_HHHR->{$seq_name}{"std.cdt.bs"}{"s_coords"}, $FH_HR);
-          my $m_len = vdr_CoordsLength($stg_results_HHHR->{$seq_name}{"std.cdt.bs"}{"m_coords"}, $FH_HR);
+          # hits can overlap (especially blastn hits with -s), so count each 
+          # sequence/model position only once when computing coverage
+          my $s_len = vdr_CoordsLengthNoOverlap($stg_results_HHHR->{$seq_name}{"std.cdt.bs"}{"s_coords"}, $FH_HR);
+          my $m_len = vdr_CoordsLengthNoOverlap($stg_results_HHHR->{$seq_name}{"std.cdt.bs"}{"m_coords"}, $FH_HR);
           my $scov = $s_len / $seq_len;
           my $scov2print = sprintf("%.3f", $scov);
           my $mcov2print = sprintf("%.3f", $m_len / $mdl_len);
@@ -5096,7 +5236,11 @@ sub cmalign_or_glsearch_run {
   # determine cmalign options based on command line options
   if($do_glsearch) { 
     my $gls_opts = sprintf("-r +%s/%s -f %s -g %s", opt_Get("--gls_match", $opt_HHR), opt_Get("--gls_mismatch", $opt_HHR), opt_Get("--gls_gapopen", $opt_HHR), opt_Get("--gls_gapextend", $opt_HHR));
-    $cmd = "cat $seq_file | " . $execs_HR->{"glsearch"} . " $gls_opts -T $ncpu -m 3,9C -z -1 -n -3 -d 1 - $mdl_file > $stdout_file 2>$err_file";
+    # -M 1-0 disables glsearch's library sequence length window: by default glsearch
+    # silently skips library sequences shorter than 0.75 times the query length, and
+    # because the library is always the single model sequence, a query >= 1.333 times
+    # the model length would otherwise get no hit at all
+    $cmd = "cat $seq_file | " . $execs_HR->{"glsearch"} . " $gls_opts -T $ncpu -M 1-0 -m 3,9C -z -1 -n -3 -d 1 - $mdl_file > $stdout_file 2>$err_file";
   }
   else { # running cmalign
     my $cmalign_mxsize = sprintf("%.2f", (opt_Get("--mxsize", $opt_HHR) / 4.)); # empirically cmalign can require as much as 4X the amount of memory it thinks it does, this is a problem to fix in infernal
@@ -5215,6 +5359,8 @@ sub cmalign_or_glsearch_run {
 #                              and one for the protein validation stage fetched from $sqfile_for_cds_mp_alerts
 #  $to_remove_AR:              REF to array of files to remove before exiting, possibly added to here if $do_separate_cds_fa_files
 #  $rpn_output_HHR:            REF to rpn output data HH, PRE-FILLED, will be undef if -r not used
+#  $seq_ua2rf_HAR:             REF to hash of compact sequence to model position maps, key is sequence 
+#                              name, ADDED TO HERE, can be undef to not store maps
 #  $out_root:                  string for naming output files
 #  $opt_HHR:                   REF to 2D hash of option values
 #  $ofile_info_HHR:            REF to 2D hash of output file information
@@ -5226,7 +5372,7 @@ sub cmalign_or_glsearch_run {
 ################################################################# 
 sub parse_stk_and_add_alignment_cds_and_mp_alerts { 
   my $sub_name = "parse_stk_and_add_alignment_cds_and_mp_alerts()";
-  my $nargs_exp = 26;
+  my $nargs_exp = 27;
   if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
   
   my ($stk_file, $in_sqfile_R, $seq_len_HR, $seq_inserts_HHR, $sgm_info_AHR, 
@@ -5234,7 +5380,7 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
       $alt_seq_instances_HHR, $alt_ftr_instances_HHHR, $dcr_output_HAHR, 
       $mdl_info_AHR, $mdl_idx, $ftr_fileroot_AR, $ftr_outroot_AR, 
       $sqfile_for_cds_mp_alerts, $sqfile_for_output_fastas, $sqfile_for_pv,
-      $do_separate_cds_fa_files, $to_remove_AR, $rpn_output_HHR,
+      $do_separate_cds_fa_files, $to_remove_AR, $rpn_output_HHR, $seq_ua2rf_HAR,
       $out_root, $opt_HHR, $ofile_info_HHR) = @_;
 
   my $FH_HR = \%{$ofile_info_HHR->{"FH"}};
@@ -5713,8 +5859,7 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
             # 'delete' type: gap in first RF position of start (deletion)
             # 'insert' type: insert after first RF position of start (insertion)
             if(($sgm_results_HAHR->{$seq_name}[$sgm_idx]{"startgap"}) && # first RF position of segment aligns to a gap
-               ((($sgm_strand eq "+") && ($rf2ilen_A[($sgm_start_rfpos-1)] == -1)) ||  # + strand: we won't be swapping with an insert
-                (($sgm_strand eq "-") && ($rf2ilen_A[($sgm_start_rfpos)]   == -1)))) { # - strand: we won't be swapping with an insert
+               (! doctoring_closest_residue_is_insert($sgm_start_rfpos, (($sgm_strand eq "+") ? 1 : 0), $rflen, \@rf2a_A, \@rf2ilen_A, \@sq_A))) { # we won't be swapping with an insert
               $dcr_delete_or_insert = "delete";
             }
             elsif((($sgm_strand eq "+") && ($rf2ilen_A[($sgm_start_rfpos)]   == 1)) || # + strand: insert after first RF start position
@@ -5745,8 +5890,7 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
             # 'delete' type: gap in final RF position of stop (deletion)
             # 'insert' type: insert before final RF position of stop (insertion)
             if(($sgm_results_HAHR->{$seq_name}[$sgm_idx]{"stopgap"}) && # final RF position of segment aligns to a gap
-                ((($sgm_strand eq "+") && ($rf2ilen_A[$sgm_stop_rfpos]     == -1)) ||  # + strand: we won't be swapping with an insert
-                 (($sgm_strand eq "-") && ($rf2ilen_A[($sgm_stop_rfpos-1)] == -1)))) { # - strand: we won't be swapping with an insert
+               (! doctoring_closest_residue_is_insert($sgm_stop_rfpos, (($sgm_strand eq "+") ? 0 : 1), $rflen, \@rf2a_A, \@rf2ilen_A, \@sq_A))) { # we won't be swapping with an insert
               $dcr_delete_or_insert = "delete";
             }
             elsif((($sgm_strand eq "+") && ($rf2ilen_A[($sgm_stop_rfpos-1)] == 1))  || # + strand: insert before final RF stop position
@@ -5870,14 +6014,46 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
     # 
     if(($seq_doctor_flag) && ($seq_doctor_ctr <= 1)) { 
       $seq_doctor_ctr++; 
+      my %dcr_ins_done_H = (); # key is <indel_apos>, an 'insert' type doctoring we've already done in this iteration
       for(my $dcr_idx = 0; $dcr_idx < scalar(@do_dcr_idx_A); $dcr_idx++) { 
         my $dcr_output_idx = $do_dcr_idx_A[$dcr_idx];
-        if($dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"dcr_type"} eq "delete") { 
-          $msa->swap_gap_and_closest_residue($i, 
-                                             $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"indel_apos"}, 
-                                             $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"before"});
+        if($dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"dcr_type"} eq "delete") {
+          my $gap_apos = $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"indel_apos"};
+          my ($res_apos, $swap_errmsg) = $msa->swap_gap_and_closest_residue($i, $gap_apos, 
+                                                                           $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"before"});
+          # the swap fails if $gap_apos is no longer a gap or there is no residue to swap 
+          # with, because an earlier doctoring in this iteration for another feature 
+          # (e.g. in an alternative feature set) already moved it; in that case 
+          # the alignment was not changed so there is nothing to update
+          # and "did_swap" stays "no"
+          if($res_apos != -1) { 
+            $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"did_swap"} = "yes";
+            # if the residue that filled the gap was in an insert column, update
+            # the --ifile-derived insert info ($seq_inserts_HHR) to match the
+            # alignment, else that residue is counted twice when the alignment is
+            # reparsed. We determine the moved residue's unaligned position from
+            # the alignment, because with earlier swaps in this iteration it may
+            # not be the residue the doctoring was proposed for ("new_seq_uapos").
+            # We don't propose a doctoring whose closest residue is in an insert
+            # column (doctoring_closest_residue_is_insert()), so this can only
+            # happen if an earlier swap in this iteration moved that closest
+            # residue, and the swap then took the next residue, from an insert column
+            my $msa_rf = $msa->get_rf;
+            if(substr($msa_rf, $res_apos-1, 1) =~ m/[\.\-\~]/) { 
+              my $moved_sqstring = substr($msa->get_sqstring_aligned($i), 0, $gap_apos);
+              my $moved_uapos = ($moved_sqstring =~ tr/a-zA-Z//); # number of residues up to and including $gap_apos
+              $seq_inserts_HHR->{$seq_name}{"ins"} = vdr_ShrinkInsertTokenInInsertString($seq_inserts_HHR->{$seq_name}{"ins"}, $moved_uapos, $FH_HR);
+            }
+          }
+        }
+        elsif(defined $dcr_ins_done_H{$dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"indel_apos"}}) { 
+          # multiple features can share the same start or stop codon (e.g. features in
+          # an alternative feature set), each adds its own identical doctoring to 
+          # @do_dcr_idx_A, but a second 'insert' type RF swap would undo the first one
+          ; # do nothing, "did_swap" stays "no"
         }
         else { # $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"dcr_type"} eq "insert"
+          $dcr_ins_done_H{$dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"indel_apos"}} = 1;
           # rewrite RF by swapping insert and start position, remember this can only happen if we have 1 seq in the alignment
           # because we checked that $do_glsearch is true above, and that if $do_glsearch is true, then we only have 1 alignment
           # but we do another sanity check here
@@ -5894,6 +6070,7 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
           }
           $msa->set_rf($new_rf);
           if(defined $new_sscons) { $msa->set_ss_cons($new_sscons); }
+          $dcr_output_HAHR->{$seq_name}[$dcr_output_idx]{"did_swap"} = "yes";
 
           # update the rf2a_A map
           msa_create_rfpos_to_apos_map($msa, \@rf2a_A, $FH_HR);
@@ -5933,8 +6110,11 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
             # annotation for $ftr_idx in this case
             my $alt_scoords = "seq:VADRNULL;"; # feature is deleted, no sequence info available
             my $alt_mcoords = "mdl:" . $ftr_info_AHR->[$ftr_idx]{"coords"} . ";";
-            # determine which code to use depending on is_deletable value from ftr_info
-            my $alt_code    = $ftr_info_AHR->[$ftr_idx]{"is_deletable"} ? "deletina" : "deletins";
+            # determine which code to use depending on is_deletable value from ftr_info,
+            # features whose non-coding feature (ncf) policy action is 'drop' or 'misc' (see 
+            # vadr.pm::vdr_FeatureAlertNcfAction()) are treated as if is_deletable is 1
+            my $ncf_action  = vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, "deletins");
+            my $alt_code    = ($ftr_info_AHR->[$ftr_idx]{"is_deletable"} || ($ncf_action eq "drop") || ($ncf_action eq "misc")) ? "deletina" : "deletins";
             alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, $alt_code, $seq_name, 
                                         sprintf("%s%s%s feature number %s: %s",
                                                 $alt_scoords, $alt_mcoords,
@@ -5961,6 +6141,13 @@ sub parse_stk_and_add_alignment_cds_and_mp_alerts {
                                              \@{$ftr_info_HAH{$mdl_name}}, \%alt_info_HH, 
                                              \%{$sgm_results_HHAH{$mdl_name}}, \%{$ftr_results_HHAH{$mdl_name}}, 
                                              \%alt_ftr_instances_HHH, $mdl_name, $out_root, \%opt_HH, \%ofile_info_HH);
+
+      # keep a compact copy of the @ua2rf_A map, protein validation
+      # uses it later to determine model coordinates of the selected
+      # protein validation hit for the .fcd file (brief 26_0602-035)
+      if(defined $seq_ua2rf_HAR) { 
+        $seq_ua2rf_HAR->{$seq_name} = helper_ua2rf_runs_create(\@ua2rf_A, $FH_HR);
+      }
 
       # fetch features, detect and add cds and mp alerts for this sequence
       # we have to do this here becuase we need @ua2rf_A map of unaligned positions 
@@ -6068,15 +6255,18 @@ sub add_frameshift_alerts_for_one_sequence {
   my $FH_HR = \%{$ofile_info_HHR->{"FH"}};
 
   my $do_output_frameshift_stk = ((opt_Get("--keep", $opt_HHR)) || (opt_Get("--out_fsstk", $opt_HHR))) ? 1 : 0;
-  my $fst_min_ntt    = opt_Get("--fstminntt",   $opt_HHR); # maximum allowed nt length of unexpected frame at 3' end without a frameshift alert 
-  my $fst_min_nti    = opt_Get("--fstminnti",   $opt_HHR); # maximum allowed nt length of internal region unexpected frame without a frameshift alert 
+  my $fst_min_ntt    = opt_Get("--fstminntt",   $opt_HHR); # minimum nt length of unexpected frame at 3' end that triggers a frameshift alert 
+  my $fst_min_nti    = opt_Get("--fstminnti",   $opt_HHR); # minimum nt length of internal region in unexpected frame that triggers a frameshift alert 
   my $fst_high_ppthr = opt_Get("--fsthighthr",  $opt_HHR); # minimum average probability for fsthicnf frameshift alert  
   my $fst_low_ppthr  = opt_Get("--fstlowthr",   $opt_HHR); # minimum average probability for fslowcnf frameshift alert 
   my $nmaxins        = opt_Get("--nmaxins",     $opt_HHR); # maximum allowed insertion length in nucleotide alignment
   my $nmaxdel        = opt_Get("--nmaxdel",     $opt_HHR); # maximum allowed deletion length in nucleotide alignment
   my $do_glsearch    = opt_Get("--glsearch",    $opt_HHR); # we won't have PP values if this is 1
+  my $do_idl         = opt_Get("--out_idl",     $opt_HHR); # store long indels for the .idl file
   my $small_value = 0.000001; # for checking if PPs are below threshold
   my $nftr = scalar(@{$ftr_info_AHR});
+  my @children_AA = (); # children feature indices of each feature, used when choosing a CDS's annotated frame
+  vdr_FeatureInfoChildrenArrayOfArrays($ftr_info_AHR, undef, undef, \@children_AA, $FH_HR);
   my $ftr_idx;
   my $alert_scoords = undef; # sequence coords string for an alert
   my $alert_mcoords = undef; # model coords string for an alert
@@ -6087,7 +6277,11 @@ sub add_frameshift_alerts_for_one_sequence {
   my @insertn_posn_exc_AH = (); # 1D array: per feature, 2D hash: key is model position, value is maximum allowed insert for that position
   my @deletin_posn_exc_AH = (); # 1D array: per feature, 2D hash: key is model position, value is maximum allowed delete for that position
   my @fst_exc_AA          = (); # 1D array: per feature, 2D array: coords segments that are frameshift exceptions
+  my @insertn_exc_key_A   = (); # 1D array: per feature, name of the insertnn exception key the feature defines, "-" if none, for the .idl file
+  my @deletin_exc_key_A   = (); # 1D array: per feature, name of the deletinn exception key the feature defines, "-" if none, for the .idl file
   for($ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+    $insertn_exc_key_A[$ftr_idx] = helper_idl_exc_key_name($ftr_info_AHR->[$ftr_idx], $alt_info_HHR->{"insertnn"});
+    $deletin_exc_key_A[$ftr_idx] = helper_idl_exc_key_name($ftr_info_AHR->[$ftr_idx], $alt_info_HHR->{"deletinn"});
     %{$insertn_sgm_exc_AH[$ftr_idx]}  = ();
     %{$deletin_sgm_exc_AH[$ftr_idx]}  = ();
     %{$insertn_posn_exc_AH[$ftr_idx]} = ();
@@ -6099,9 +6293,22 @@ sub add_frameshift_alerts_for_one_sequence {
         vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnn"}{"exc_key"}}, undef, \%{$insertn_sgm_exc_AH[$ftr_idx]}, $FH_HR);
         vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$insertn_sgm_exc_AH[$ftr_idx]}, 0, \%{$insertn_posn_exc_AH[$ftr_idx]}, $FH_HR);
       }
+      # insertn_mdl_exc (exc_key2): insertnn always matches on the exact model position, same
+      # as insertn_exc above, so these feed the same hash; a feature never has both keys
+      # defined (validated by vdr_FeatureInfoValidateExceptionKeys()) (brief 26_0602-046)
+      if((defined $alt_info_HHR->{"insertnn"}{"exc_key2"}) && 
+         (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnn"}{"exc_key2"}})) { 
+        vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnn"}{"exc_key2"}}, undef, \%{$insertn_sgm_exc_AH[$ftr_idx]}, $FH_HR);
+        vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$insertn_sgm_exc_AH[$ftr_idx]}, 0, \%{$insertn_posn_exc_AH[$ftr_idx]}, $FH_HR);
+      }
       if((defined $alt_info_HHR->{"deletinn"}{"exc_key"}) && 
          (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinn"}{"exc_key"}})) { 
         vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinn"}{"exc_key"}}, undef, \%{$deletin_sgm_exc_AH[$ftr_idx]}, $FH_HR);
+        vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$deletin_sgm_exc_AH[$ftr_idx]}, 0, \%{$deletin_posn_exc_AH[$ftr_idx]}, $FH_HR);
+      }
+      if((defined $alt_info_HHR->{"deletinn"}{"exc_key2"}) && 
+         (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinn"}{"exc_key2"}})) { 
+        vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinn"}{"exc_key2"}}, undef, \%{$deletin_sgm_exc_AH[$ftr_idx]}, $FH_HR);
         vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$deletin_sgm_exc_AH[$ftr_idx]}, 0, \%{$deletin_posn_exc_AH[$ftr_idx]}, $FH_HR);
       }
       if((defined $alt_info_HHR->{"fstukcft"}{"exc_key"}) && 
@@ -6131,6 +6338,10 @@ sub add_frameshift_alerts_for_one_sequence {
       my $rf_diff = 0;  # number of rf positions seen since first rf position aligned to a nt for current CDS
       my $ua_diff = 0;  # number of nt seen since first nt for current CDS
       my $F_0 = undef;  # frame of initial nongap RF position for current CDS
+      my %sgm_start_indel_HH = (); # key: index of the first frame token of a non-first segment, value: hash of indels before that token, see helper_frameshift_sgm_boundary_indels()
+      my %sgm_end_indel_HH   = (); # key: index of the final frame token of a segment, value: hash of indels after that token, see helper_frameshift_sgm_boundary_indels()
+      my $ntok = 0;                # number of frame tokens begun so far
+      my $prv_sgm_mstop = undef;   # final model position walked in the previous segment, to avoid recording a deletion twice when segments overlap (e.g. ribosomal slippage)
       my $full_ppstr = undef; # unaligned posterior probability string for this sequence, only defined if nec (if frameshift alert is reported)
       my @cds_alt_str_A = ();
       my $first_sgm_idx = get_5p_most_sgm_idx_with_results($ftr_info_AHR, $sgm_results_HAHR, $ftr_idx, $seq_name);
@@ -6169,6 +6380,9 @@ sub add_frameshift_alerts_for_one_sequence {
             my $mstop  = ($sgm_idx == $final_sgm_idx) ? $sgm_results_HR->{"mstop"}  : $sgm_stop_rfpos; 
             my $strand = $sgm_results_HR->{"strand"};
             my $cur_delete_len = 0; # current length of deletion
+            my @sgm_start_indel_A = (); # indels before the first nongap RF position of a non-first segment: [type, model start, model stop (deletions) or model position the insert follows (inserts), length]
+            my @sgm_end_indel_A   = (); # indels after the final nongap RF position seen so far in this segment, same format as @sgm_start_indel_A
+            my $nsgm_start_ovl    = 0;  # number of deleted RF positions at the start of this segment that the previous segment also walked (e.g. ribosomal slippage)
             if(! defined $ftr_sstart) { $ftr_sstart = $sstart; }
             if(! defined $ftr_mstart) { $ftr_mstart = $mstart; }
             $ftr_sstop = $sstop;
@@ -6208,6 +6422,7 @@ sub add_frameshift_alerts_for_one_sequence {
                 # checked that it's not a gap (rfpos_pp_A[$rfpos] is not a gap)
                 $uapos = $max_uapos_before_AR->[$rfpos]; 
                 $ua_diff++; # increment number of nucleotides seen since first nt in this CDS
+                @sgm_end_indel_A = (); # this RF position is aligned to a nt, so no indels follow it yet
                 my $F_cur = vdr_FrameAdjust($F_0, ($rf_diff - $ua_diff), $FH_HR); # frame implied by current nt aligned to current rfpos
                 if($strand eq "+") { $gr_frame_str .= $F_cur; }
                 else               { $gr_frame_str  = $F_cur . $gr_frame_str; } # prepend for negative string
@@ -6232,6 +6447,20 @@ sub add_frameshift_alerts_for_one_sequence {
                     $nins = 0;
                   }
                   my $ins_str = "I" . $nins;
+                  # RF positions at the start of a non-first segment that are deleted in the sequence,
+                  # and nt inserted among them, change the frame (they are counted in $rf_diff and
+                  # $ua_diff) but are part of no frame token, so store them here, in order, to be
+                  # reported as a frameshift's cause, if nec (brief 26_0602-064)
+                  if((! defined $F_prv) && (! $is_first_sgm) && ((scalar(@sgm_start_indel_A) > 0) || ($nsgm_start_ovl > 0))) { 
+                    my $nlead_ins = 0;
+                    foreach my $indel_AR (@sgm_start_indel_A) { 
+                      if($indel_AR->[0] eq "insert") { $nlead_ins += $indel_AR->[3]; }
+                    }
+                    %{$sgm_start_indel_HH{$ntok}} = ("spos"    => (($strand eq "+") ? ($uapos - $nlead_ins - 1) : ($uapos + $nlead_ins + 1)), # sequence position just before the first indel
+                                                    "novl"    => $nsgm_start_ovl,
+                                                    "indel_A" => [ @sgm_start_indel_A ]);
+                  }
+                  $ntok++;
                   $frame_stok_str .= $F_cur . "," . $ins_str . "," . $uapos . "..";
                   $frame_mtok_str .= $F_cur . "," . $rfpos . "..";
                 }
@@ -6241,6 +6470,10 @@ sub add_frameshift_alerts_for_one_sequence {
                 if($cur_delete_len > 0) { 
                   my $local_rfpos   = ($strand eq "+") ? ($rfpos - $cur_delete_len) : ($rfpos + $cur_delete_len);
                   my $local_nmaxdel = (defined $deletin_posn_exc_AH[$ftr_idx]{$local_rfpos}) ? $deletin_posn_exc_AH[$ftr_idx]{$local_rfpos} : $nmaxdel;
+                  if(($do_idl) && ($cur_delete_len > $nmaxdel)) { 
+                    helper_idl_row_add($ftr_results_HAHR, $seq_name, $ftr_idx, "deletinn", "-", $cur_delete_len, "-", $local_rfpos, $local_nmaxdel, 
+                                       (defined $deletin_posn_exc_AH[$ftr_idx]{$local_rfpos}) ? $deletin_exc_key_A[$ftr_idx] : "-");
+                  }
                   if($cur_delete_len > $local_nmaxdel) { 
                     $alert_scoords = sprintf("seq:%s;", ($strand eq "+") ? 
                                              vdr_CoordsSegmentCreate($uapos-1, $uapos-1, $strand, $FH_HR) : 
@@ -6259,6 +6492,31 @@ sub add_frameshift_alerts_for_one_sequence {
                 if($strand eq "+") { $gr_frame_str .= "d"; }
                 else               { $gr_frame_str =  "d" . $gr_frame_str; } # prepend for negative strand
                 $cur_delete_len++;
+                # record deleted positions before the first or after the final nongap RF position of the segment
+                my $del_indel_AR = undef; # array to record this deletion in, if any
+                if(defined $F_prv) { 
+                  $del_indel_AR = \@sgm_end_indel_A;
+                }
+                elsif(! $is_first_sgm) { 
+                  if((defined $prv_sgm_mstop) && ((($strand eq "+") && ($rfpos <= $prv_sgm_mstop)) || (($strand eq "-") && ($rfpos >= $prv_sgm_mstop)))) { 
+                    # positions that overlap the previous segment are already recorded as a deletion at its
+                    # end, but they are counted in the frame for both segments, so count them
+                    $nsgm_start_ovl++;
+                  }
+                  else { 
+                    $del_indel_AR = \@sgm_start_indel_A;
+                  }
+                }
+                if(defined $del_indel_AR) { 
+                  my $nindel = scalar(@{$del_indel_AR});
+                  if(($nindel > 0) && ($del_indel_AR->[($nindel-1)][0] eq "delete")) { 
+                    $del_indel_AR->[($nindel-1)][2] = $rfpos;
+                    $del_indel_AR->[($nindel-1)][3]++;
+                  }
+                  else { 
+                    push(@{$del_indel_AR}, ["delete", $rfpos, $rfpos, 1]);
+                  }
+                }
               }
               # add 'i' GR frame annotation for inserts that occur after (or before if neg strand) this rfpos, if any
               if($strand eq "+") { 
@@ -6277,17 +6535,34 @@ sub add_frameshift_alerts_for_one_sequence {
                   }
                 }
               }
+              # record inserts (counted in $ua_diff above) before the first nongap RF position of a
+              # non-first segment, or after the final nongap RF position seen so far in this segment
+              my $walk_ins_len = 0;
+              if   (($strand eq "+") && ($rfpos < $mstop)) { $walk_ins_len = $rf2ilen_AR->[$rfpos]; }
+              elsif(($strand eq "-") && ($rfpos > $mstop)) { $walk_ins_len = $rf2ilen_AR->[($rfpos-1)]; }
+              if($walk_ins_len > 0) { 
+                if   (defined $F_prv)  { push(@sgm_end_indel_A,   ["insert", $rfpos, $rfpos, $walk_ins_len]); }
+                elsif(! $is_first_sgm) { push(@sgm_start_indel_A, ["insert", $rfpos, $rfpos, $walk_ins_len]); }
+              }
               # add insertnn alert, if nec
-              if($rf2ilen_AR->[$rfpos] > 0) { 
+              # $rf2ilen_AR->[$rfpos] is the length of the insert after $rfpos in model (positive strand)
+              # orientation; for a negative strand feature the insert after $rfpos in the direction
+              # of the feature is the insert after ($rfpos-1) in model orientation
+              my $ins_len = ($strand eq "+") ? $rf2ilen_AR->[$rfpos] : $rf2ilen_AR->[($rfpos-1)];
+              if($ins_len > 0) { 
                 my $local_nmaxins = (defined $insertn_posn_exc_AH[$ftr_idx]{$rfpos}) ? $insertn_posn_exc_AH[$ftr_idx]{$rfpos} : $nmaxins;
-                if($rf2ilen_AR->[$rfpos] > $local_nmaxins) { 
+                if(($do_idl) && ($ins_len > $nmaxins)) { 
+                  helper_idl_row_add($ftr_results_HAHR, $seq_name, $ftr_idx, "insertnn", "-", $ins_len, "-", $rfpos, $local_nmaxins, 
+                                     (defined $insertn_posn_exc_AH[$ftr_idx]{$rfpos}) ? $insertn_exc_key_A[$ftr_idx] : "-");
+                }
+                if($ins_len > $local_nmaxins) { 
                   $alert_scoords = sprintf("seq:%s;", ($strand eq "+") ? 
-                                           vdr_CoordsSegmentCreate($uapos+1, $uapos+1 + $rf2ilen_AR->[$rfpos]-1, $strand, $FH_HR) : 
-                                           vdr_CoordsSegmentCreate($uapos+1 + $rf2ilen_AR->[$rfpos]-1, $uapos+1, $strand, $FH_HR));
+                                           vdr_CoordsSegmentCreate($uapos+1, $uapos + $ins_len, $strand, $FH_HR) : 
+                                           vdr_CoordsSegmentCreate($uapos-1, $uapos - $ins_len, $strand, $FH_HR));
                   $alert_mcoords = sprintf("mdl:%s;", vdr_CoordsSegmentCreate($rfpos, $rfpos, $strand, $FH_HR));
                   alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "insertnn", $seq_name, $ftr_idx, 
                                              sprintf("%s%s%d>%d", 
-                                                     $alert_scoords, $alert_mcoords, $rf2ilen_AR->[$rfpos], $local_nmaxins), $FH_HR);
+                                                     $alert_scoords, $alert_mcoords, $ins_len, $local_nmaxins), $FH_HR);
                 }
               }
 
@@ -6295,15 +6570,33 @@ sub add_frameshift_alerts_for_one_sequence {
               if($strand eq "+") { $rfpos++; } 
               else               { $rfpos--; }
             }
-            # complete final frame token
-            my $nterm_del = (abs($rfpos - $rfpos_prv) - 1);
-            $frame_stok_str .= $uapos . "," . "D" . $nterm_del . ",1;"; # the '1' indicates the end of a segment
-            $frame_mtok_str .= sprintf("%d,1;", (($strand eq "+") ? ($rfpos - $nterm_del - 1) : ($rfpos + $nterm_del + 1))); # we already incremented/decremented rfpos for next segment
+            $prv_sgm_mstop = $mstop;
+            # complete final frame token, if we began one; we did not if no RF position
+            # in this segment aligned to a nt, which happens if all of the segment's
+            # nt are inserts (e.g. a long run of Ns aligned as deletions around an insert);
+            # such a segment gives no frame information so it gets no frame tokens
+            # (brief 26_0602-061)
+            if(defined $F_prv) { 
+              # store indels after the final nongap RF position, to be reported as a frameshift's
+              # cause, if nec, with the indels at the start of the next segment (brief 26_0602-065)
+              if(scalar(@sgm_end_indel_A) > 0) { 
+                %{$sgm_end_indel_HH{($ntok-1)}} = ("spos"    => $uapos, # sequence position just before the first indel
+                                                  "novl"    => 0,
+                                                  "indel_A" => [ @sgm_end_indel_A ]);
+              }
+              my $nterm_del = (abs($rfpos - $rfpos_prv) - 1);
+              $frame_stok_str .= $uapos . "," . "D" . $nterm_del . ",1;"; # the '1' indicates the end of a segment
+              $frame_mtok_str .= sprintf("%d,1;", (($strand eq "+") ? ($rfpos - $nterm_del - 1) : ($rfpos + $nterm_del + 1))); # we already incremented/decremented rfpos for next segment
+            }
 
             $nsgm++;
             push(@gr_frame_str_A, $gr_frame_str);
             my $local_rfpos   = ($strand eq "+") ? ($rfpos - $cur_delete_len) : ($rfpos + $cur_delete_len);
             my $local_nmaxdel = (defined $deletin_posn_exc_AH[$ftr_idx]{$local_rfpos}) ? $deletin_posn_exc_AH[$ftr_idx]{$local_rfpos} : $nmaxdel;
+            if(($do_idl) && ($cur_delete_len > $nmaxdel)) { 
+              helper_idl_row_add($ftr_results_HAHR, $seq_name, $ftr_idx, "deletinn", "-", $cur_delete_len, "-", $local_rfpos, $local_nmaxdel, 
+                                 (defined $deletin_posn_exc_AH[$ftr_idx]{$local_rfpos}) ? $deletin_exc_key_A[$ftr_idx] : "-");
+            }
             if($cur_delete_len > $local_nmaxdel) { 
               $alert_scoords = sprintf("seq:%s;", ($strand eq "+") ? 
                                        vdr_CoordsSegmentCreate($uapos-1, $uapos-1, $strand, $FH_HR) : 
@@ -6395,8 +6688,37 @@ sub add_frameshift_alerts_for_one_sequence {
           ofile_FAIL("ERROR, in $sub_name, (seq:$seq_name) unable to parse frame_stok, internal coding error: $frame_stok_A[0]", 1, $FH_HR);
         }
         my $expected_frame = (($is_5p_trunc) && (defined $initial_nondominant_span_slen) && ($initial_nondominant_span_slen < $fst_min_nti)) ? $dominant_frame : $initial_frame;
-        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_expected"} = $expected_frame;
-        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_dominant"} = $dominant_frame;
+        # determine annotated frame, the frame we report as codon_start and check for
+        # stops in: the expected frame unless the CDS is 5' truncated and the expected
+        # and dominant frames differ, in which case it is the dominant frame. Without a
+        # start codon, the frame most of the CDS is in is a better estimate than the
+        # frame of a first region long enough to be called a frameshift; that first
+        # region is often misaligned (brief 26_0602-063). Frameshift alerts are still
+        # reported relative to the expected frame.
+        # Exception: if a child feature (e.g. a mat_peptide) has a non-truncated start or
+        # stop within that first region, its coordinates come from the same alignment as the
+        # expected frame and would be out of frame with the dominant frame, so we keep the
+        # expected frame (the stop check then tests it for in-frame stops).
+        my $annotated_frame = $expected_frame;
+        if(($is_5p_trunc) && ($expected_frame != $dominant_frame)) { 
+          $annotated_frame = $dominant_frame;
+          # determine first sequence position in the dominant frame
+          my $dom_sstart = undef;
+          for(my $f2 = 0; $f2 < $nframe_stok; $f2++) { 
+            if(($frame_stok_A[$f2] =~ /^([123]),I\d+,(\d+)\.\.\d+,D\d+\,[01]$/) && ($1 == $dominant_frame)) { 
+              $dom_sstart = $2; 
+              last;
+            }
+          }
+          if((defined $dom_sstart) && 
+             (helper_child_boundary_in_region($ftr_info_AHR, $sgm_results_HAHR->{$seq_name}, $children_AA[$ftr_idx], 
+                                               $ftr_sstart, (($ftr_strand eq "+") ? ($dom_sstart - 1) : ($dom_sstart + 1)), $ftr_strand, $FH_HR))) { 
+            $annotated_frame = $expected_frame;
+          }
+        }
+        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_expected"}  = $expected_frame;
+        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_dominant"}  = $dominant_frame;
+        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_annotated"} = $annotated_frame;
 
         if($nframe_stok > 1) { # if there's only one frame_stok, we can't have a frameshift
           my $prv_sstop   = undef; # last sequence position in the previous frame token
@@ -6442,6 +6764,13 @@ sub add_frameshift_alerts_for_one_sequence {
                 ofile_FAIL("ERROR, in $sub_name, (seq:$seq_name) unable to parse frame_mtok, internal coding error: $frame_mtok_A[$f]", 1, $FH_HR);
               }
 
+              # deal with indels at the segment boundary before this token (at the end of the previous
+              # segment and the start of this one); they change the frame but are part of no frame
+              # token, and only matter if the frame changes across the boundary (briefs 26_0602-064,
+              # 26_0602-065)
+              if(($f > 0) && ($prv_tok_sgm_end_flag) && ($cur_frame != $prv_frame)) { 
+                push(@cur_indel_str_A, helper_frameshift_sgm_boundary_indels($sgm_end_indel_HH{($f-1)}, $sgm_start_indel_HH{$f}, $ftr_strand, $FH_HR));
+              }
               # deal with inserted positions between previous frame token and this one
               my $cur_insert_str = undef;
               if($f > 0) { 
@@ -6515,13 +6844,19 @@ sub add_frameshift_alerts_for_one_sequence {
                   $shifted_span_mstop = ($ftr_strand eq "+") ? $cur_mstart - 1 : $cur_mstart + 1;
                   $shifted_frame = $prv_frame;
                 }
-                $shifted_span_slen = abs($shifted_span_sstop - $shifted_span_sstart) + 1;
                 $shifted_span_mlen = abs($shifted_span_mstop - $shifted_span_mstart) + 1;
+                # restrict the shifted span to the CDS segments: if it begins at or crosses a segment boundary
+                # it would otherwise include the sequence and model positions between segments (e.g. an intron)
+                my ($shifted_span_scoords, $shifted_span_mcoords, $shifted_span_spiece_AR) = 
+                    helper_frameshift_span_in_sgms($sgm_results_HAHR->{$seq_name}, $sgm_info_AHR, \@sgm_idx_A, 
+                                                   $shifted_span_sstart, $shifted_span_sstop, abs($shifted_span_mstart), abs($shifted_span_mstop), $ftr_strand, $FH_HR);
+                $shifted_span_slen = 0;
+                foreach my $spiece_AR (@{$shifted_span_spiece_AR}) { $shifted_span_slen += abs($spiece_AR->[1] - $spiece_AR->[0]) + 1; }
                 
-                # check if this is an exempted region
+                # check if this is an exempted region (every segment of the shifted span must be spanned by an exception)
                 my $exempted_region = 0;
                 foreach my $exc_coords (@{$fst_exc_AA[$ftr_idx]}) { 
-                  if(vdr_CoordsCheckIfSpans($exc_coords, vdr_CoordsSegmentCreate($shifted_span_mstart, $shifted_span_mstop, $ftr_strand, $FH_HR), $FH_HR)) { 
+                  if(vdr_CoordsCheckIfSpans($exc_coords, $shifted_span_mcoords, $FH_HR)) { 
                     $exempted_region = 1;
                   }
                 }
@@ -6558,8 +6893,8 @@ sub add_frameshift_alerts_for_one_sequence {
 
                     if($do_glsearch) { # we don't have PP values, so all frameshifts are treated equally
                       my $alt_code = ($is_terminal) ? "fstukcft" : "fstukcfi";
-                      my $alt_scoords_tok =      vdr_CoordsSegmentCreate(    $shifted_span_sstart,      $shifted_span_sstop,  $ftr_strand, $FH_HR);
-                      my $alt_mcoords = "mdl:" . vdr_CoordsSegmentCreate(abs($shifted_span_mstart), abs($shifted_span_mstop), $ftr_strand, $FH_HR) . ";";
+                      my $alt_scoords_tok = $shifted_span_scoords;
+                      my $alt_mcoords = "mdl:" . $shifted_span_mcoords . ";";
                       my $alt_scoords = "seq:" . $alt_scoords_tok . ";";
                       my $alt_str  = sprintf("%s%s", $alt_scoords, $alt_mcoords);
                       $alt_str .= sprintf("cause:%s", $causative_indel_str);
@@ -6567,6 +6902,7 @@ sub add_frameshift_alerts_for_one_sequence {
                       $alt_str .= sprintf(" frame:%s;", $frame_sum_str);
                       $alt_str .= sprintf(" length:%s;", $length_sum_str);
                       if(defined $intermediate_indel_str) { $alt_str .= sprintf(" intermediate:%s",   $intermediate_indel_str); }
+                      $alt_str .= sprintf(" annotated_frame:%d;", $annotated_frame); # frame reported as codon_start (before any trimming of 5' ambiguities)
                       alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $alt_code, $seq_name, $ftr_idx, $alt_str, $FH_HR);
                       push(@cds_alt_str_A, $alt_str);
                     }
@@ -6581,9 +6917,13 @@ sub add_frameshift_alerts_for_one_sequence {
                          (! defined $prv_exp_span_sstop)) { 
                         ofile_FAIL("ERROR, in $sub_name, (seq:$seq_name) trying to calculate PP for shifted/expected regions and previous expected span undefined, shifted region: $shifted_span_sstart..$shifted_span_sstop", 1, $FH_HR);
                       }
-                      my $shifted_span_ppstr = ($ftr_strand eq "+") ? 
-                          substr($full_ppstr, $shifted_span_sstart - 1, ($shifted_span_slen)) : 
-                          substr($full_ppstr, $shifted_span_sstop  - 1, ($shifted_span_slen));
+                      my $shifted_span_ppstr = "";
+                      foreach my $spiece_AR (@{$shifted_span_spiece_AR}) { 
+                        my $spiece_len = abs($spiece_AR->[1] - $spiece_AR->[0]) + 1;
+                        $shifted_span_ppstr .= ($ftr_strand eq "+") ? 
+                            substr($full_ppstr, $spiece_AR->[0] - 1, $spiece_len) : 
+                            substr($full_ppstr, $spiece_AR->[1] - 1, $spiece_len);
+                      }
                       my $exp_span_ppstr = ($ftr_strand eq "+") ? 
                           substr($full_ppstr, $prv_exp_span_sstart - 1, (abs($prv_exp_span_sstop - $prv_exp_span_sstart) + 1)) : 
                           substr($full_ppstr, $prv_exp_span_sstop  - 1, (abs($prv_exp_span_sstop - $prv_exp_span_sstart) + 1));
@@ -6597,8 +6937,8 @@ sub add_frameshift_alerts_for_one_sequence {
                       if($min_span_avgpp > ($fst_low_ppthr - $small_value)) { # we have a fstlocnf or fsthicnf alert
                         my $hi_alt_code = ($is_terminal) ? "fsthicft" : "fsthicfi";
                         my $lo_alt_code = ($is_terminal) ? "fstlocft" : "fstlocfi";
-                        my $alt_scoords_tok =      vdr_CoordsSegmentCreate(    $shifted_span_sstart,      $shifted_span_sstop,  $ftr_strand, $FH_HR);
-                        my $alt_mcoords = "mdl:" . vdr_CoordsSegmentCreate(abs($shifted_span_mstart), abs($shifted_span_mstop), $ftr_strand, $FH_HR) . ";";
+                        my $alt_scoords_tok = $shifted_span_scoords;
+                        my $alt_mcoords = "mdl:" . $shifted_span_mcoords . ";";
                         my $alt_scoords = "seq:" . $alt_scoords_tok . ";";
                         my $alt_str  = sprintf("%s%s", $alt_scoords, $alt_mcoords);
                         $alt_str .= sprintf("cause:%s", $causative_indel_str);
@@ -6608,6 +6948,7 @@ sub add_frameshift_alerts_for_one_sequence {
                         $alt_str .= sprintf(" shifted_avgpp:%.3f;", $shifted_span_avgpp);
                         $alt_str .= sprintf(" exp_avgpp:%.3f;", $exp_span_avgpp);
                         if(defined $intermediate_indel_str) { $alt_str .= sprintf(" intermediate:%s",   $intermediate_indel_str); }
+                        $alt_str .= sprintf(" annotated_frame:%d;", $annotated_frame); # frame reported as codon_start (before any trimming of 5' ambiguities)
                         my $is_hicnf = ($min_span_avgpp > ($fst_high_ppthr - $small_value)) ? 1 : 0;
                         alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, 
                                                    ($is_hicnf) ? $hi_alt_code : $lo_alt_code,
@@ -6623,7 +6964,9 @@ sub add_frameshift_alerts_for_one_sequence {
               # deal with deleted positions, using an array, when we report a FS we determine which is 
               # causative, intermediate and restorative.
               my $cur_delete_str = undef;
-              if($f != ($nframe_stok-1)) { 
+              # deletions at a segment end are dealt with at the start of the next frame token,
+              # with the other indels at that segment boundary (brief 26_0602-065)
+              if(($f != ($nframe_stok-1)) && (! $cur_sgmend)) { 
                 if($cur_ndelete > 0) { 
                   if($ftr_strand eq "+") { 
                     if($cur_ndelete == 1) { 
@@ -6666,6 +7009,15 @@ sub add_frameshift_alerts_for_one_sequence {
           } # end of 'for(my $f = 0; $f < $nframe_stok; $f++) {'
         } # end of 'if($nframe_stok > 1)'
       } # end of 'if($nframe_stok >= 1)'
+      elsif(defined $F_0) { 
+        # this CDS has results but no frame tokens because no RF position in any of its
+        # segments aligned to a nt (see above), so we have no frame information; set
+        # expected and dominant frame to $F_0, the frame implied by the first model
+        # position of the CDS that the alignment spans (brief 26_0602-061)
+        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_expected"}  = $F_0;
+        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_dominant"}  = $F_0;
+        $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_annotated"} = $F_0;
+      }
 
       if(scalar(@cds_alt_str_A) > 0) { 
         # create and output a stockholm file for each segment of this seq/CDS 
@@ -7334,7 +7686,7 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
       # output the feature sequence to a fasta file, if nec
       if($do_ftrfasta || ($ftr_is_cds && (! $do_separate_cds_fa_files))) { 
         if(! exists $ofile_info_HHR->{"FH"}{$ftr_ofile_key}) { 
-          ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, $ftr_ofile_key,  $out_root . "." . $mdl_name . "." . $ftr_fileroot_AR->[$ftr_idx] . ".fa", $do_ftrfasta, $do_ftrfasta, "model $mdl_name feature " . $ftr_outroot_AR->[$ftr_idx] . " predicted seqs");
+          ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, $ftr_ofile_key,  $out_root . "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexFileString($ftr_info_AHR, $ftr_idx) . ".fa", $do_ftrfasta, $do_ftrfasta, "model $mdl_name feature " . $ftr_outroot_AR->[$ftr_idx] . " predicted seqs");
           if(! $do_ftrfasta) { 
             push(@{$to_remove_AR}, $ofile_info_HHR->{"fullpath"}{$ftr_ofile_key});
           }
@@ -7345,7 +7697,7 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
       # output the fasta file for CDS 
       if(($do_separate_cds_fa_files) && ($ftr_is_cds)) { 
         if(! exists $ofile_info_HHR->{"FH"}{$pv_ftr_ofile_key}) { 
-          my $separate_cds_fa_file = $out_root . "." . $mdl_name . "." . $ftr_fileroot_AR->[$ftr_idx] . ".pv.fa"; 
+          my $separate_cds_fa_file = $out_root . "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexFileString($ftr_info_AHR, $ftr_idx) . ".pv.fa"; 
           ofile_OpenAndAddFileToOutputInfo($ofile_info_HHR, $pv_ftr_ofile_key, $separate_cds_fa_file, 0, $do_keep, "model $mdl_name feature " . $ftr_outroot_AR->[$ftr_idx] . " predicted seqs for protein validation");
           push(@{$to_remove_AR}, $separate_cds_fa_file);
         }
@@ -7395,15 +7747,14 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
 
       # if CDS: look for all valid in-frame stops 
       if($ftr_is_cds) { 
-        if(! defined $ftr_results_HR->{"n_codon_start_expected"}) { 
+        if(! defined $ftr_results_HR->{"n_codon_start_annotated"}) { 
           ofile_FAIL("ERROR in $sub_name, sequence $seq_name CDS feature (ftr_idx: $ftr_idx) has no codon_start info", 1, $FH_HR);
         }
-        my $cds_codon_start = (defined $ftr_results_HR->{"n_codon_start_expected"}) ? $ftr_results_HR->{"n_codon_start_expected"} : 1;
+        my $cds_codon_start = $ftr_results_HR->{"n_codon_start_annotated"};
         # make a new sqstring $ftr_sqstring_alt_stops from $ftr_sqstring_alt to search for stops in that:
         # - is identical to $ftr_sqstring_alt                   if codon_start == 1
         # - has the first     nt removed from $ftr_sqstring_alt if codon_start == 2
         # - has the first two nt removed from $ftr_sqstring_alt if codon_start == 3
-        #my $n_nt_skipped_at_5p_end = ($ftr_is_5trunc) ? ($ftr_results_HR->{"n_codon_start_expected"} - 1) : 0;
         my $n_nt_skipped_at_5p_end = $cds_codon_start - 1;
         my $ftr_sqstring_alt_stops = substr($ftr_sqstring_alt, $n_nt_skipped_at_5p_end);
         my $ftr_len_stops = length($ftr_sqstring_alt_stops);
@@ -7416,13 +7767,11 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
             $alt_codon =~ tr/a-z/A-Z/;
             $alt_str_H{"mutendcd"} = sprintf("%s%s%s", $alt_scoords, $alt_mcoords, $alt_codon);
           }
-          # look for cdsstopn, mutendex and mutendns ONLY IF 
-          # CDS is NOT 5' truncated OR 
-          # n_codon_start_expected == n_codon_start_dominant
-          if((! $ftr_is_5trunc) || 
-             ((defined $ftr_results_HR->{"n_codon_start_expected"}) && 
-              (defined $ftr_results_HR->{"n_codon_start_dominant"}) && 
-              ($ftr_results_HR->{"n_codon_start_expected"} == $ftr_results_HR->{"n_codon_start_dominant"}))) { 
+          # look for cdsstopn, mutendex and mutendns, always in the frame we
+          # report as codon_start (until brief 26_0602-063 this was skipped for
+          # 5' truncated CDS whose expected and dominant frames differ, which
+          # let a codon_start with internal stops pass unchecked)
+          { 
             my @ftr_nxt_stp_A = ();
             sqstring_find_stops($ftr_sqstring_alt_stops, $mdl_tt, \@ftr_nxt_stp_A, $FH_HR);
             if(($ftr_nxt_stp_A[1] != $ftr_len_stops) || 
@@ -7519,7 +7868,7 @@ sub fetch_features_and_add_cds_and_mp_alerts_for_one_sequence {
                 }
               } # end of 'elsif($ftr_nxt_stp_A[1] != 0)'
             } # end of 'if($ftr_nxt_stp_A[1] != $ftr_len_stops) {' 
-          } # end of big if entered if CDS is not truncated or dominant frame and expected frame are identical
+          } # end of block that looks for cdsstopn, mutendex and mutendns
         } # end of 'if($ftr_len_stops >= 3)'
       } # end of 'if($ftr_is_cds) {' 
 
@@ -7632,6 +7981,274 @@ sub sqstring_check_start {
   $start_codon =~ tr/U/T/;     # convert to DNA
 
   return seq_CodonValidateStartCapDna($start_codon, $tt, $atg_only);
+}
+
+#################################################################
+# Subroutine: helper_frameshift_span_in_sgms()
+# Incept:     EPN, Tue Nov 10 2026 (w/Claude)
+#
+# Purpose:    Restrict a frameshifted span of a CDS to the CDS's
+#             segments. A span that begins at or crosses a segment
+#             boundary of a multi-segment CDS (e.g. a spliced CDS)
+#             otherwise includes the sequence and model positions
+#             between the segments (e.g. an intron), which are not part
+#             of the CDS. Pieces of the span in consecutive segments that
+#             overlap or are adjacent (e.g. ribosomal slippage) are
+#             merged, so a span with nothing between segments is
+#             returned unchanged (brief 26_0602-067).
+#
+# Arguments:
+#   $sgm_results_AHR: REF to array of segment results for this sequence
+#   $sgm_info_AHR:    REF to array of segment info
+#   $sgm_idx_AR:      REF to array of indices of the CDS's segments with results, in CDS order
+#   $sstart:          first sequence position of the span
+#   $sstop:           final sequence position of the span
+#   $mstart:          first model position of the span
+#   $mstop:           final model position of the span
+#   $strand:          strand of the CDS, "+" or "-"
+#   $FH_HR:           REF to hash of file handles
+#
+# Returns:    Three values:
+#             $scoords:     sequence coords string of the span within the segments
+#             $mcoords:     model coords string of the span within the segments
+#             $spiece_AAR:  REF to array of [start, stop] sequence positions of each
+#                           segment of $scoords, in CDS order
+#             If the span does not overlap any segment in the sequence (or model),
+#             the full span is returned for the sequence (or model).
+#
+#################################################################
+sub helper_frameshift_span_in_sgms { 
+  my $sub_name = "helper_frameshift_span_in_sgms";
+  my $nargs_exp = 9;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($sgm_results_AHR, $sgm_info_AHR, $sgm_idx_AR, $sstart, $sstop, $mstart, $mstop, $strand, $FH_HR) = @_;
+
+  my @spiece_AA = (); # [start, stop] of each sequence piece, in CDS order
+  my @mpiece_AA = (); # [start, stop] of each model piece, in CDS order
+  foreach my $sgm_idx (@{$sgm_idx_AR}) { 
+    helper_frameshift_span_add_piece(\@spiece_AA, $sstart, $sstop, $sgm_results_AHR->[$sgm_idx]{"sstart"}, $sgm_results_AHR->[$sgm_idx]{"sstop"}, $strand);
+    helper_frameshift_span_add_piece(\@mpiece_AA, $mstart, $mstop, $sgm_info_AHR->[$sgm_idx]{"start"},    $sgm_info_AHR->[$sgm_idx]{"stop"},    $strand);
+  }
+  if(scalar(@spiece_AA) == 0) { @spiece_AA = ([$sstart, $sstop]); }
+  if(scalar(@mpiece_AA) == 0) { @mpiece_AA = ([$mstart, $mstop]); }
+
+  my $scoords = join(",", map { vdr_CoordsSegmentCreate($_->[0], $_->[1], $strand, $FH_HR) } @spiece_AA);
+  my $mcoords = join(",", map { vdr_CoordsSegmentCreate($_->[0], $_->[1], $strand, $FH_HR) } @mpiece_AA);
+
+  return ($scoords, $mcoords, \@spiece_AA);
+}
+
+#################################################################
+# Subroutine: helper_frameshift_span_add_piece()
+# Incept:     EPN, Tue Nov 10 2026 (w/Claude)
+#
+# Purpose:    Intersect a span with one CDS segment and add the
+#             intersection, if any, to an array of pieces, merging it
+#             with the previous piece if they overlap or are adjacent.
+#             Helper for helper_frameshift_span_in_sgms().
+#
+# Arguments:
+#   $piece_AAR: REF to array of [start, stop] pieces, in CDS order, ADDED TO HERE
+#   $start:     first position of the span
+#   $stop:      final position of the span
+#   $sgm_start: first position of the segment
+#   $sgm_stop:  final position of the segment
+#   $strand:    strand, "+" or "-"
+#
+# Returns:    void
+#
+#################################################################
+sub helper_frameshift_span_add_piece { 
+  my $sub_name = "helper_frameshift_span_add_piece";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($piece_AAR, $start, $stop, $sgm_start, $sgm_stop, $strand) = @_;
+
+  my ($lo,     $hi)     = ($start     < $stop)     ? ($start,     $stop)     : ($stop,     $start);
+  my ($sgm_lo, $sgm_hi) = ($sgm_start < $sgm_stop) ? ($sgm_start, $sgm_stop) : ($sgm_stop, $sgm_start);
+  my $piece_lo = ($lo > $sgm_lo) ? $lo : $sgm_lo;
+  my $piece_hi = ($hi < $sgm_hi) ? $hi : $sgm_hi;
+  if($piece_lo > $piece_hi) { return; } # no overlap
+
+  my $npiece = scalar(@{$piece_AAR});
+  if($strand eq "+") { 
+    if(($npiece > 0) && ($piece_lo <= ($piece_AAR->[($npiece-1)][1] + 1))) { 
+      if($piece_hi > $piece_AAR->[($npiece-1)][1]) { $piece_AAR->[($npiece-1)][1] = $piece_hi; }
+    }
+    else { 
+      push(@{$piece_AAR}, [$piece_lo, $piece_hi]);
+    }
+  }
+  else { 
+    if(($npiece > 0) && ($piece_hi >= ($piece_AAR->[($npiece-1)][1] - 1))) { 
+      if($piece_lo < $piece_AAR->[($npiece-1)][1]) { $piece_AAR->[($npiece-1)][1] = $piece_lo; }
+    }
+    else { 
+      push(@{$piece_AAR}, [$piece_hi, $piece_lo]);
+    }
+  }
+  return;
+}
+
+#################################################################
+# Subroutine: helper_frameshift_sgm_boundary_indels()
+# Incept:     EPN, Mon Nov  9 2026 (w/Claude)
+#
+# Purpose:    Return the strings for the indels at a CDS segment boundary
+#             that change the frame, to be reported as a frameshift's
+#             cause, restore or intermediate indels: indels after the
+#             final nongap RF position of one segment and before the
+#             first nongap RF position of the next. An indel changes
+#             the frame if its frame-effective length is not a multiple
+#             of 3. Deleted RF positions in the overlap of two segments
+#             (e.g. ribosomal slippage) are walked once per segment, so
+#             they count twice in the frame; they are recorded once, in
+#             the deletion at the end of the first segment, and are
+#             added again to that deletion's frame-effective length.
+#             A deletion at the end of one segment that is contiguous in
+#             the model and in the sequence with a deletion at the start
+#             of the next is reported as one deletion.
+#             Only call this if the frame changes across the boundary
+#             (briefs 26_0602-064, 26_0602-065).
+#
+# Arguments:
+#   $end_HR:   REF to hash of indels at the end of the previous segment, can be undef,
+#              keys: "spos":    sequence position just before the first indel
+#                    "novl":    0
+#                    "indel_A": array of [type ("delete" or "insert"), model start,
+#                               model stop (deletions) or model position the insert
+#                               follows (inserts), length], in walk order
+#   $start_HR: REF to hash of indels at the start of this segment, can be undef,
+#              same keys, but "novl" is the number of deleted RF positions at the
+#              start of this segment that the previous segment also walked (these
+#              are not in "indel_A")
+#   $strand:   strand of the CDS, "+" or "-"
+#   $FH_HR:    REF to hash of file handles
+#
+# Returns:    array of indel strings, in walk order
+#
+#################################################################
+sub helper_frameshift_sgm_boundary_indels { 
+  my $sub_name = "helper_frameshift_sgm_boundary_indels";
+  my $nargs_exp = 4;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($end_HR, $start_HR, $strand, $FH_HR) = @_;
+
+  # add sequence coordinates to each indel: [type, model start, model stop, length,
+  # sequence start, sequence stop, frame-effective length]; for a deletion the
+  # sequence start and stop are the position just before it
+  my @indel_AA = ();
+  my $nend = 0; # number of indels at the end of the previous segment
+  for(my $i = 0; $i < 2; $i++) { # 0: end of previous segment, 1: start of this segment
+    my $HR = ($i == 0) ? $end_HR : $start_HR;
+    if(defined $HR) { 
+      my $spos = $HR->{"spos"};
+      foreach my $indel_AR (@{$HR->{"indel_A"}}) { 
+        my ($type, $mstart, $mstop, $len) = @{$indel_AR};
+        if($type eq "delete") { 
+          push(@indel_AA, [$type, $mstart, $mstop, $len, $spos, $spos, $len]);
+        }
+        else { 
+          my $ins_sstart = ($strand eq "+") ? ($spos + 1)    : ($spos - 1);
+          my $ins_sstop  = ($strand eq "+") ? ($spos + $len) : ($spos - $len);
+          push(@indel_AA, [$type, $mstart, $mstop, $len, $ins_sstart, $ins_sstop, $len]);
+          $spos = $ins_sstop;
+        }
+      }
+    }
+    if($i == 0) { $nend = scalar(@indel_AA); }
+  }
+
+  # deleted overlap positions are at the end of the previous segment, so they are part of its
+  # final deletion (unless no RF position of the previous segment aligned to a nt, in which
+  # case it has no indels recorded)
+  my $novl = (defined $start_HR) ? $start_HR->{"novl"} : 0;
+  if(($novl > 0) && ($nend > 0) && ($indel_AA[($nend-1)][0] eq "delete")) { 
+    $indel_AA[($nend-1)][6] += $novl;
+  }
+
+  # merge a deletion at the end of the previous segment with a contiguous one at the start of this segment
+  if(($nend > 0) && ($nend < scalar(@indel_AA))) { 
+    my ($prv_AR, $nxt_AR) = ($indel_AA[($nend-1)], $indel_AA[$nend]);
+    if(($prv_AR->[0] eq "delete") && ($nxt_AR->[0] eq "delete") && ($prv_AR->[4] == $nxt_AR->[4]) && 
+       ((($strand eq "+") && (($prv_AR->[2] + 1) == $nxt_AR->[1])) || 
+        (($strand eq "-") && (($prv_AR->[2] - 1) == $nxt_AR->[1])))) { 
+      $prv_AR->[2]  = $nxt_AR->[2];
+      $prv_AR->[3] += $nxt_AR->[3];
+      $prv_AR->[6] += $nxt_AR->[6];
+      splice(@indel_AA, $nend, 1);
+    }
+  }
+
+  my @ret_A = ();
+  foreach my $indel_AR (@indel_AA) { 
+    my ($type, $mstart, $mstop, $len, $sstart, $sstop, $eff_len) = @{$indel_AR};
+    if(($eff_len % 3) != 0) { 
+      if($type eq "delete") { 
+        push(@ret_A, ($len == 1) ? 
+             sprintf("delete,S:%d,M:%d(%d);", $sstart, $mstart, $len) : 
+             sprintf("delete,S:%d,M:%d..%d(%d);", $sstart, $mstart, $mstop, $len));
+      }
+      else { 
+        push(@ret_A, ($len == 1) ? 
+             sprintf("insert,S:%d(%d),M:%d;", $sstart, $len, $mstart) : 
+             sprintf("insert,S:%d..%d(%d),M:%d;", $sstart, $sstop, $len, $mstart));
+      }
+    }
+  }
+  return @ret_A;
+}
+
+#################################################################
+# Subroutine: helper_child_boundary_in_region()
+# Incept:     EPN, Fri Nov  6 2026 (w/Claude)
+#
+# Purpose:    Return '1' if any child feature in @{$child_idx_AR} has a
+#             start or stop within the sequence region $rstart..$rstop
+#             on strand $strand, not counting a start of a child that is
+#             5' truncated or a stop of a child that is 3' truncated.
+#             Else return '0'. Used to decide if a 5' truncated CDS can
+#             be annotated in its dominant frame (brief 26_0602-063).
+#
+# Arguments:
+#   $ftr_info_AHR:    REF to array of hashes with information on the features
+#   $sgm_results_AHR: REF to segment results for one sequence
+#   $child_idx_AR:    REF to array of feature indices of the children
+#   $rstart:          first position of region (5' end on $strand)
+#   $rstop:           final position of region (3' end on $strand)
+#   $strand:          strand of region, "+" or "-"
+#   $FH_HR:           REF to hash of file handles
+#
+# Returns:    '1' or '0'
+#
+#################################################################
+sub helper_child_boundary_in_region { 
+  my $sub_name = "helper_child_boundary_in_region";
+  my $nargs_exp = 7;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $sgm_results_AHR, $child_idx_AR, $rstart, $rstop, $strand, $FH_HR) = @_;
+
+  my ($lo, $hi) = ($strand eq "+") ? ($rstart, $rstop) : ($rstop, $rstart);
+  if($lo > $hi) { return 0; } # empty region
+  foreach my $child_idx (@{$child_idx_AR}) { 
+    my $sgm_5p_idx = $ftr_info_AHR->[$child_idx]{"5p_sgm_idx"};
+    my $sgm_3p_idx = $ftr_info_AHR->[$child_idx]{"3p_sgm_idx"};
+    if((defined $sgm_results_AHR->[$sgm_5p_idx]) && (defined $sgm_results_AHR->[$sgm_5p_idx]{"sstart"}) && 
+       (! $sgm_results_AHR->[$sgm_5p_idx]{"5trunc"})) { 
+      my $pos = $sgm_results_AHR->[$sgm_5p_idx]{"sstart"};
+      if(($pos >= $lo) && ($pos <= $hi)) { return 1; }
+    }
+    if((defined $sgm_results_AHR->[$sgm_3p_idx]) && (defined $sgm_results_AHR->[$sgm_3p_idx]{"sstop"}) && 
+       (! $sgm_results_AHR->[$sgm_3p_idx]{"3trunc"})) { 
+      my $pos = $sgm_results_AHR->[$sgm_3p_idx]{"sstop"};
+      if(($pos >= $lo) && ($pos <= $hi)) { return 1; }
+    }
+  }
+  return 0;
 }
 
 #################################################################
@@ -8029,52 +8646,30 @@ sub add_low_similarity_alerts_for_one_sequence {
                     $alt_msg = sprintf("%s%s%d nt overlap b/t low similarity region of length %d (%d..%d) and annotated feature (%d..%d)",
                                        $alt_scoords, $alt_mcoords, $noverlap, $length, $start, $stop, $f_start, $f_stop);
                     if(($is_start) && ($length >= $terminal_ftr_5_min_length)) { 
-                      $ftr_overlap_flag = 1;
-                      if($ftr_matches_coding) { 
-                        alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsim5c", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                      }
-                      else { # non-coding
-                        if($length >= $long_terminal_ftr_5_min_length) { 
-                          alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsim5l", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                        }
-                        else { 
-                          alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsim5n", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                        }
-                      }
+                      my $lowsim_alt_code = ($ftr_matches_coding) ? "lowsim5c" : (($length >= $long_terminal_ftr_5_min_length) ? "lowsim5l" : "lowsim5n");
+                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_terminal_ftr_5_min_length)) { $ftr_overlap_flag = 1; }
+                      alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $lowsim_alt_code, $seq_name, $ftr_idx, $alt_msg, $FH_HR);
                     }
                     if(($is_end) && ($length >= $terminal_ftr_3_min_length)) { 
-                      $ftr_overlap_flag = 1;
-                      if($ftr_matches_coding) { 
-                        alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsim3c", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                      }
-                      else { # non-coding
-                        if($length >= $long_terminal_ftr_3_min_length) { 
-                          alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsim3l", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                        }
-                        else { 
-                          alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsim3n", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                        }
-                      }
+                      my $lowsim_alt_code = ($ftr_matches_coding) ? "lowsim3c" : (($length >= $long_terminal_ftr_3_min_length) ? "lowsim3l" : "lowsim3n");
+                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_terminal_ftr_3_min_length)) { $ftr_overlap_flag = 1; }
+                      alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $lowsim_alt_code, $seq_name, $ftr_idx, $alt_msg, $FH_HR);
                     }
                     if((! $is_start) && (! $is_end) && ($length >= $internal_ftr_min_length)) { 
-                      $ftr_overlap_flag = 1;
-                      if($ftr_matches_coding) { 
-                        alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsimic", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                      }
-                      else { # non-coding
-                        if($length >= $long_internal_ftr_min_length) { 
-                          alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsimil", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                        }
-                        else { 
-                          alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, "lowsimin", $seq_name, $ftr_idx, $alt_msg, $FH_HR);
-                        }
-                      }
+                      my $lowsim_alt_code = ($ftr_matches_coding) ? "lowsimic" : (($length >= $long_internal_ftr_min_length) ? "lowsimil" : "lowsimin");
+                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_internal_ftr_min_length)) { $ftr_overlap_flag = 1; }
+                      alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $lowsim_alt_code, $seq_name, $ftr_idx, $alt_msg, $FH_HR);
                     }
                   }
                 }
               }
             } # end of 'for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++)'
-            if(! $ftr_overlap_flag) { # no features overlapped above length threshold, potentially report lowsim5s, lowsim3s, or lowsimis
+            # $ftr_overlap_flag is only set for features that absorb the region, which depends on
+            # the non-coding feature (ncf) policy (see vadr.pm::vdr_FeatureAbsorbsLowSimilarity()):
+            # e.g. with --ncf drop an ncf type feature gets a (non-fatal) feature alert that causes
+            # it to be dropped from the feature table, but the region is otherwise reported as if
+            # the feature did not exist (as a sequence alert if it overlaps no other feature)
+            if(! $ftr_overlap_flag) { # no features absorbed the region, potentially report lowsim5s, lowsim3s, or lowsimis
               $alt_scoords = "seq:" . vdr_CoordsSegmentCreate($start, $stop, "+", $FH_HR) . ";"; 
               if(defined $ua2rf_AR) { 
                 $alt_mcoords = "mdl:" . vdr_CoordsSegmentCreate(abs($ua2rf_AR->[$start]), abs($ua2rf_AR->[$stop]), "+", $FH_HR) . ";"; 
@@ -8260,6 +8855,9 @@ sub add_extrant_alerts_for_one_sequence {
 # Subroutines related to blastx:
 # add_protein_validation_alerts
 # run_blastx_and_summarize_output
+# blastx_db_partition_by_feature
+# blastx_db_read_pin_header
+# blastx_append_file_to_fh
 # parse_blastx_results 
 # helper_protein_validation_breakdown_source
 # helper_blastx_breakdown_max_indel_str
@@ -8375,6 +8973,10 @@ sub make_protein_validation_fasta_file {
 #  $ftr_results_HAHR:       REF to feature results HAH, PRE-FILLED
 #  $alt_ftr_instances_HHHR: REF to alert instances HAH, ADDED TO HERE
 #  $rpn_output_HHR:         REF to rpn output data HH, PRE-FILLED, will be undef if -r not used
+#  $seq_ua2rf_HAR:          REF to hash of compact sequence to model position maps, from 
+#                           helper_ua2rf_runs_create(), key is sequence name, used to determine
+#                           model coords of alerts; if undef, or a sequence has no map (it was 
+#                           not aligned), model coords are determined from protein positions
 #  $opt_HHR:                REF to 2D hash of option values, see top of sqp_opts.pm for description
 #  $FH_HR:                  REF to hash of file handles
 #
@@ -8383,13 +8985,14 @@ sub make_protein_validation_fasta_file {
 ################################################################# 
 sub add_protein_validation_alerts { 
   my $sub_name = "add_protein_validation_alerts";
-  my $nargs_expected = 10;
+  my $nargs_expected = 11;
   if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
   
   my ($mdl_info_HR, $seq_name_AR, $seq_len_HR, $ftr_info_AHR, $alt_info_HHR, $ftr_results_HAHR, $alt_ftr_instances_HHHR, 
-      $rpn_output_HHR, $opt_HHR, $FH_HR) = @_;
+      $rpn_output_HHR, $seq_ua2rf_HAR, $opt_HHR, $FH_HR) = @_;
   
   my $do_pv_hmmer = opt_Get("--pv_hmmer", $opt_HHR) ? 1 : 0;
+  my $do_idl      = opt_Get("--out_idl",  $opt_HHR) ? 1 : 0; # store long indels for the .idl file
 
   my $mdl_name = $mdl_info_HR->{"name"};
   my $nseq = scalar(@{$seq_name_AR});
@@ -8402,6 +9005,10 @@ sub add_protein_validation_alerts {
   my $xmaxins  = opt_Get("--xmaxins",   $opt_HHR); # maximum allowed insertion length in blastx output
   my $xmaxdel  = opt_Get("--xmaxdel",   $opt_HHR); # maximum allowed deletion length in blastx output
   my $minpvlen = opt_Get("--minpvlen", $opt_HHR);
+
+  # stored hits ('prefixes') that are candidates, see parse_blastx_results(); 
+  # hmmer only stores "p_"
+  my @ftr_results_prefix_A = ($do_pv_hmmer) ? ("p_") : ("p_", "pl_", "pc_", "pcl_");
 
   # determine if we are trimming CDS eventually in the ftr table output, if
   # so we'll change the tolerance on endpoints between nucleotide and protein
@@ -8417,33 +9024,66 @@ sub add_protein_validation_alerts {
   # get info on position-specific insert and delete maximum exceptions if there are any
   # skip this if we are using hmmer instead of blastx b/c we don't check for inserts/deletes
   # with hmmer
-  my @indfstrp_exc_A      = (); # 1D array: indfstrp exception coord segments
-  my @insertn_sgm_exc_AH  = (); # 1D array: per feature, 2D hash: key is coords segment, value is maximum allowed insert for that segment
-  my @deletin_sgm_exc_AH  = (); # 1D array: per feature, 2D hash: key is coords segment, value is maximum allowed delete for that segment
-  my @insertn_posn_exc_AH = (); # 1D array: per feature, 2D hash: key is model position, value is maximum allowed insert for that position
-  my @deletin_posn_exc_AH = (); # 1D array: per feature, 2D hash: key is model position, value is maximum allowed delete for that position
+  #
+  # two parallel sets of exception data structures are built here (brief 26_0602-046):
+  # - the "_exc" set (exc_key), from the legacy insertn_exc/deletin_exc/indfstr_exc keys,
+  #   matched against the APPROXIMATE (protein-position-derived) model position for
+  #   insertnp/deletinp/indfstrp, preserving pre-VADR-1.8 (pre-#125) behavior for existing models
+  # - the "_mdl_exc" set (exc_key2), from the recommended insertn_mdl_exc/deletin_mdl_exc/
+  #   indfstr_mdl_exc keys, matched against the EXACT (alignment-derived) model position, per #125
+  # a feature/model is validated (vdr_FeatureInfoValidateExceptionKeys()/
+  # vdr_ModelInfoValidateExceptionKeys()) to never define both keys of a pair, so at most one
+  # of each pair of data structures below is ever non-empty for a given feature/model
+  my @indfstrp_exc_A          = (); # 1D array: indfstrp legacy (indfstr_exc) exception coord segments
+  my @indfstrp_mdl_exc_A      = (); # 1D array: indfstrp recommended (indfstr_mdl_exc) exception coord segments
+  my @insertn_sgm_exc_AH      = (); # 1D array: per feature, 2D hash: key is coords segment, value is maximum allowed insert for that segment, from insertn_exc
+  my @deletin_sgm_exc_AH      = (); # 1D array: per feature, 2D hash: key is coords segment, value is maximum allowed delete for that segment, from deletin_exc
+  my @insertn_posn_exc_AH     = (); # 1D array: per feature, 2D hash: key is approximate model position, value is maximum allowed insert for that position, from insertn_exc
+  my @deletin_posn_exc_AH     = (); # 1D array: per feature, 2D hash: key is approximate model position, value is maximum allowed delete for that position, from deletin_exc
+  my @insertn_mdl_sgm_exc_AH  = (); # 1D array: per feature, 2D hash: key is coords segment, value is maximum allowed insert for that segment, from insertn_mdl_exc
+  my @deletin_mdl_sgm_exc_AH  = (); # 1D array: per feature, 2D hash: key is coords segment, value is maximum allowed delete for that segment, from deletin_mdl_exc
+  my @insertn_mdl_posn_exc_AH = (); # 1D array: per feature, 2D hash: key is exact model position, value is maximum allowed insert for that position, from insertn_mdl_exc
+  my @deletin_mdl_posn_exc_AH = (); # 1D array: per feature, 2D hash: key is exact model position, value is maximum allowed delete for that position, from deletin_mdl_exc
   if(! opt_Get("--ignore_exc", $opt_HHR)) { 
     if((defined $alt_info_HHR->{"indfstrp"}{"exc_key"}) && 
        (defined $mdl_info_HR->{$alt_info_HHR->{"indfstrp"}{"exc_key"}})) { 
       vdr_CoordsToSegments($mdl_info_HR->{$alt_info_HHR->{"indfstrp"}{"exc_key"}}, \@indfstrp_exc_A, $FH_HR);
     }
+    if((defined $alt_info_HHR->{"indfstrp"}{"exc_key2"}) && 
+       (defined $mdl_info_HR->{$alt_info_HHR->{"indfstrp"}{"exc_key2"}})) { 
+      vdr_CoordsToSegments($mdl_info_HR->{$alt_info_HHR->{"indfstrp"}{"exc_key2"}}, \@indfstrp_mdl_exc_A, $FH_HR);
+    }
   }
   if(! $do_pv_hmmer) { 
     for($ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
-      %{$insertn_sgm_exc_AH[$ftr_idx]}  = ();
-      %{$deletin_sgm_exc_AH[$ftr_idx]}  = ();
-      %{$insertn_posn_exc_AH[$ftr_idx]} = ();
-      %{$deletin_posn_exc_AH[$ftr_idx]} = ();
+      %{$insertn_sgm_exc_AH[$ftr_idx]}      = ();
+      %{$deletin_sgm_exc_AH[$ftr_idx]}      = ();
+      %{$insertn_posn_exc_AH[$ftr_idx]}     = ();
+      %{$deletin_posn_exc_AH[$ftr_idx]}     = ();
+      %{$insertn_mdl_sgm_exc_AH[$ftr_idx]}  = ();
+      %{$deletin_mdl_sgm_exc_AH[$ftr_idx]}  = ();
+      %{$insertn_mdl_posn_exc_AH[$ftr_idx]} = ();
+      %{$deletin_mdl_posn_exc_AH[$ftr_idx]} = ();
       if(! opt_Get("--ignore_exc", $opt_HHR)) { 
         if((defined $alt_info_HHR->{"insertnp"}{"exc_key"}) && 
            (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnp"}{"exc_key"}})) { 
           vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnp"}{"exc_key"}}, undef, \%{$insertn_sgm_exc_AH[$ftr_idx]}, $FH_HR);
           vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$insertn_sgm_exc_AH[$ftr_idx]}, 0, \%{$insertn_posn_exc_AH[$ftr_idx]}, $FH_HR);
         }
+        if((defined $alt_info_HHR->{"insertnp"}{"exc_key2"}) && 
+           (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnp"}{"exc_key2"}})) { 
+          vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"insertnp"}{"exc_key2"}}, undef, \%{$insertn_mdl_sgm_exc_AH[$ftr_idx]}, $FH_HR);
+          vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$insertn_mdl_sgm_exc_AH[$ftr_idx]}, 0, \%{$insertn_mdl_posn_exc_AH[$ftr_idx]}, $FH_HR);
+        }
         if((defined $alt_info_HHR->{"deletinp"}{"exc_key"}) && 
            (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinp"}{"exc_key"}})) { 
           vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinp"}{"exc_key"}}, undef, \%{$deletin_sgm_exc_AH[$ftr_idx]}, $FH_HR);
           vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$deletin_sgm_exc_AH[$ftr_idx]}, 0, \%{$deletin_posn_exc_AH[$ftr_idx]}, $FH_HR);
+        }
+        if((defined $alt_info_HHR->{"deletinp"}{"exc_key2"}) && 
+           (defined $ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinp"}{"exc_key2"}})) { 
+          vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$alt_info_HHR->{"deletinp"}{"exc_key2"}}, undef, \%{$deletin_mdl_sgm_exc_AH[$ftr_idx]}, $FH_HR);
+          vdr_ExceptionSegmentsAndValuesToPositionsAndValues(\%{$deletin_mdl_sgm_exc_AH[$ftr_idx]}, 0, \%{$deletin_mdl_posn_exc_AH[$ftr_idx]}, $FH_HR);
         }
       }
     }
@@ -8456,6 +9096,8 @@ sub add_protein_validation_alerts {
     my $rpn_ncoords = undef; # only defined if we need to report a cdsstopp for this sequence
     my @rpn_seq_sgm_A  = ();  # only filled if we need to report a cdsstopp for this sequence
     my @rpn_replaced_A = ();  # only filled if we need to report a cdsstopp for this sequence
+    # alignment map of this sequence, to determine model coords of alerts; undef if sequence was not aligned
+    my $runs_AR = (defined $seq_ua2rf_HAR) ? $seq_ua2rf_HAR->{$seq_name} : undef;
     if($seq_len_HR->{$seq_name} >= $minpvlen) { 
       for($ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
         if(vdr_FeatureTypeIsCds($ftr_info_AHR, $ftr_idx)) { 
@@ -8463,11 +9105,12 @@ sub add_protein_validation_alerts {
           my $ftr_results_HR = \%{$ftr_results_HAHR->{$seq_name}[$ftr_idx]}; # for convenience
           # printf("in $sub_name, set ftr_results_HR to ftr_results_HAHR->{$seq_name}[$ftr_idx] ");
           my %alt_str_HH = (); # added to as we find alerts below, 
-          # possible 1d keys are: "p_", "pl_", and "pc_"
+          # possible 1d keys are: "p_", "pl_", "pc_" and "pcl_"
           #                       "p_" is for 'max scoring' blastx or hmmer hit, 
           #                       "pl_" is for longest blastx hit, 
-          #                       "pc_" is for max scoring blastx hit to a CDS only
-          #                       we try both and use the one that gives the minimum number of fatal alerts
+          #                       "pc_" is for max scoring blastx hit of the predicted CDS only
+          #                       "pcl_" is for longest blastx hit of the predicted CDS only
+          #                       we try all and use the one that gives the minimum number of fatal alerts
           # possible 2D keys are: "indfantp", "indfantn", "indfstrp", "indf5plg", "indf5pst", 
           #                       "indf3plg", "indf3pst", "insertnp", "deletinp", "cdsstopp"
           
@@ -8521,7 +9164,12 @@ sub add_protein_validation_alerts {
           # only proceed if we have a nucleotide prediction >= min length OR
           # we have no nucleotide prediction
           if(((defined $n_start) && ($n_len >= $minpvlen)) || (! defined $n_start)) { 
-            foreach my $ftr_results_prefix ("p_", "pl_", "pc_") { 
+            foreach my $ftr_results_prefix (@ftr_results_prefix_A) { 
+              # don't carry over the previous prefix's hit if this prefix has none
+              ($p_qstart, $p_qstop, $p_strand, $p_query, $p_hlen, $p_ins, $p_del, $p_trcstop, $p_score, $p_hstart, $p_hstop) = 
+                  (undef, undef, undef, undef, undef, undef, undef, undef, undef, undef, undef);
+              ($p_qseq_name, $p_qftr_idx, $p_qlen, $p_ftr_scoords, $p_sstart, $p_sstop) = (undef, undef, undef, undef, undef, undef);
+              $p_blastx_feature_flag = 0;
               if((defined $ftr_results_HR->{($ftr_results_prefix . "qstart")}) && 
                  (defined $ftr_results_HR->{($ftr_results_prefix . "qstop")})) { 
                 $p_qstart  = $ftr_results_HR->{($ftr_results_prefix . "qstart")};
@@ -8553,10 +9201,17 @@ sub add_protein_validation_alerts {
                 if($p_hlen >= $minpvlen) { 
                   if(! $p_blastx_feature_flag) { # this should always be true because if n_start is not defined then there was no 
                     # nucleotide feature to blastx against, but this is a rare alert so to be safe we require it here
-                    $alt_scoords = "seq:" . vdr_CoordsSegmentCreate($p_qstart, $p_qstop, $p_strand, $FH_HR) . ";";
+                    my $hit_scoords = vdr_CoordsSegmentCreate($p_qstart, $p_qstop, $p_strand, $FH_HR);
+                    $alt_scoords = "seq:" . $hit_scoords . ";";
                     $alt_mcoords = "mdl:";
+                    # if the sequence was aligned, model coords are the hit's sequence coords mapped through the alignment
+                    my $hit_mcoords = (defined $runs_AR) ? helper_ua2rf_runs_coords_to_mdl_coords($runs_AR, $hit_scoords, $FH_HR) : undef;
+                    if(defined $hit_mcoords) { 
+                      $alt_mcoords .= $hit_mcoords . ";";
+                    }
+                    # otherwise determine them from the protein positions of the hit
                     # see github issue #84: skip mdl coords (report VADRNULL) if subject hit exceeds reference CDS frame (over-length library protein)
-                    if((defined $p_hstart) && (defined $p_hstop) &&
+                    elsif((defined $p_hstart) && (defined $p_hstop) &&
                        (! vdr_CoordsProteinRelativeExceedsAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSegmentCreate($p_hstart, $p_hstop, "+", $FH_HR), $FH_HR))) {
                       # get subject nucleotide coords
                       # always create in + strand first, vdr_CoordsProteinRelativeToAbsolute requires it
@@ -8613,14 +9268,56 @@ sub add_protein_validation_alerts {
                   if($n_strand ne $p_strand) { 
                     my $exempted_region = 0; # set to '1' if an exception exempts the indfstrp alert
                     my $exc_coords = undef;
-                    # first calculate model coords, this is calc'ed same way regardless of value of $p_blastx_feature_flag
+                    # first calculate seq coords, this is calc'ed differently depending on value of $p_blastx_feature_flag
+                    my $hit_scoords = undef; # remains undef if we can't determine seq coords
+                    if($p_blastx_feature_flag) { 
+                      if(defined $n_scoords) { 
+                        # query is the feature fetched in its own orientation, so use strand relative to query
+                        # (prior to this $p_strand was used, which gave incorrect coords for negative strand features)
+                        $hit_scoords = vdr_CoordsRelativeToAbsolute($n_scoords, vdr_CoordsSegmentCreate($p_qstart, $p_qstop, helper_blastx_query_strand($p_strand, 1, $n_scoords, $FH_HR), $FH_HR), $FH_HR);
+                      }
+                    }
+                    else { # $p_blastx_feature_flag is 0
+                      $hit_scoords = vdr_CoordsSegmentCreate($p_qstart, $p_qstop, $p_strand, $FH_HR);
+                    }
+                    $alt_scoords = "seq:" . ((defined $hit_scoords) ? $hit_scoords : "VADRNULL") . ";";
+
+                    # calculate model coords: if the sequence was aligned, these are the hit's sequence coords 
+                    # mapped through the alignment
+                    my $hit_mcoords = ((defined $runs_AR) && (defined $hit_scoords)) ? helper_ua2rf_runs_coords_to_mdl_coords($runs_AR, $hit_scoords, $FH_HR) : undef;
                     $alt_mcoords = "mdl:";
+                    # always compute the approximate (protein-position-derived) model coords too,
+                    # regardless of whether $hit_mcoords (exact) is defined: the legacy indfstr_exc
+                    # key always matches on these, and they are also the fallback for unaligned
+                    # sequences when the recommended indfstr_mdl_exc key is used; restored from
+                    # VADR 1.7.3 (brief 26_0602-046)
                     # see github issue #84: skip mdl coords (report VADRNULL) if subject hit exceeds reference CDS frame (over-length library protein)
+                    my ($tmp_pos_alt_mcoords, $tmp_neg_alt_mcoords) = (undef, undef);
                     if((defined $p_hstart) && (defined $p_hstop) &&
                        (! vdr_CoordsProteinRelativeExceedsAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSegmentCreate($p_hstart, $p_hstop, "+", $FH_HR), $FH_HR))) {
                       # always create in + strand first, vdr_CoordsProteinRelativeToAbsolute requires it
-                      my $tmp_pos_alt_mcoords = vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSegmentCreate($p_hstart, $p_hstop, "+", $FH_HR), $FH_HR);
-                      my $tmp_neg_alt_mcoords = vdr_CoordsReverseComplement($tmp_pos_alt_mcoords, 0, $FH_HR); # 0: don't do carrots
+                      $tmp_pos_alt_mcoords = vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSegmentCreate($p_hstart, $p_hstop, "+", $FH_HR), $FH_HR);
+                      $tmp_neg_alt_mcoords = vdr_CoordsReverseComplement($tmp_pos_alt_mcoords, 0, $FH_HR); # 0: don't do carrots
+                      if(! defined $hit_mcoords) { 
+                        $hit_mcoords = ($p_strand eq "+") ? $tmp_pos_alt_mcoords : $tmp_neg_alt_mcoords;
+                      }
+                    }
+                    # indfstr_mdl_exc (recommended): matches on the exact model coords ($hit_mcoords),
+                    # falling back to the approximate ones if the sequence was not aligned
+                    my $hit_mcoords_for_mdl_exc = (defined $hit_mcoords) ? $hit_mcoords :
+                        ((defined $tmp_pos_alt_mcoords) ? (($p_strand eq "+") ? $tmp_pos_alt_mcoords : $tmp_neg_alt_mcoords) : undef);
+                    if(defined $hit_mcoords_for_mdl_exc) { 
+                      # always check for exceptions in + and - strand
+                      my $tmp_rc_hit_mcoords_for_mdl_exc = vdr_CoordsReverseComplement($hit_mcoords_for_mdl_exc, 0, $FH_HR); # 0: don't do carrots
+                      foreach $exc_coords (@indfstrp_mdl_exc_A) { 
+                        if((vdr_CoordsCheckIfSpans($exc_coords, $hit_mcoords_for_mdl_exc, $FH_HR)) || 
+                           (vdr_CoordsCheckIfSpans($exc_coords, $tmp_rc_hit_mcoords_for_mdl_exc, $FH_HR))) { 
+                          $exempted_region = 1;
+                        }
+                      }
+                    }
+                    # indfstr_exc (legacy): always matches on the approximate model coords
+                    if(defined $tmp_pos_alt_mcoords) { 
                       # always check for exceptions in + and - strand
                       foreach $exc_coords (@indfstrp_exc_A) { 
                         if((vdr_CoordsCheckIfSpans($exc_coords, $tmp_pos_alt_mcoords, $FH_HR)) || 
@@ -8628,24 +9325,8 @@ sub add_protein_validation_alerts {
                           $exempted_region = 1;
                         }
                       }
-                      $alt_mcoords .= (($p_strand eq "+") ? $tmp_pos_alt_mcoords : $tmp_neg_alt_mcoords) . ";";
                     }
-                    else { 
-                      $alt_mcoords .= "VADRNULL;";
-                    }
-                    # calculate seq coords, this is calc'ed differently depending on value of $p_blastx_feature_flag
-                    $alt_scoords = "seq:";
-                    if($p_blastx_feature_flag) { 
-                      if(defined $n_scoords) { 
-                        $alt_scoords .= vdr_CoordsRelativeToAbsolute($n_scoords, vdr_CoordsSegmentCreate($p_qstart, $p_qstop, $p_strand, $FH_HR), $FH_HR) . ";";
-                      }
-                      else { 
-                        $alt_scoords .= "VADRNULL;";
-                      }
-                    }
-                    else { # $p_blastx_feature_flag is 0
-                      $alt_scoords .= vdr_CoordsSegmentCreate($p_qstart, $p_qstop, $p_strand, $FH_HR) . ";";
-                    }
+                    $alt_mcoords .= ((defined $hit_mcoords) ? $hit_mcoords : "VADRNULL") . ";";
                     if(! $exempted_region) { 
                       $alt_str_HH{$ftr_results_prefix}{"indfstrp"} = $alt_scoords . $alt_mcoords . "VADRNULL";
                     }
@@ -8658,8 +9339,10 @@ sub add_protein_validation_alerts {
                     if($p_blastx_feature_flag) { 
                       # query blast sequence was a fetched feature sequence determine absolute (sequence) nt coords using
                       # vdr_CoordsRelativeToAbsolute(), this will correctly handle case where we have multiple segments
+                      # query is the feature fetched in its own orientation, so use strand relative to query
+                      # (prior to this $n_strand was used, which gave incorrect coords for negative strand features)
                       my $abs_p_qcoords = vdr_CoordsRelativeToAbsolute($n_scoords, 
-                                                                       vdr_CoordsSegmentCreate($p_qstart, $p_qstop, $n_strand, $FH_HR), 
+                                                                       vdr_CoordsSegmentCreate($p_qstart, $p_qstop, helper_blastx_query_strand($p_strand, 1, $n_scoords, $FH_HR), $FH_HR), 
                                                                        $FH_HR);
                       $p_sstart = vdr_Feature5pMostPosition($abs_p_qcoords, $FH_HR); 
                       $p_sstop  = vdr_Feature3pMostPosition($abs_p_qcoords, $FH_HR); 
@@ -8736,23 +9419,67 @@ sub add_protein_validation_alerts {
                       my @p_ins_len_A  = ();
                       my $nins = helper_blastx_breakdown_max_indel_str($p_ins, \@p_ins_qpos_A, \@p_ins_spos_A, \@p_ins_len_A, $FH_HR);
                       for(my $ins_idx = 0; $ins_idx < $nins; $ins_idx++) {
-                        # see github issue #84: subject insert position can exceed reference CDS frame (over-length library protein); no position-specific exception applies, so leave $nt_ins_spos undef and use default xmaxins
-                        my $nt_ins_spos = undef;
-                        if(! vdr_CoordsProteinRelativeExceedsAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSinglePositionSegmentCreate($p_ins_spos_A[$ins_idx], "+", $FH_HR), $FH_HR)) {
-                          $nt_ins_spos = vdr_Feature3pMostPosition(vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"},
-                                                                                                          vdr_CoordsSinglePositionSegmentCreate($p_ins_spos_A[$ins_idx], "+", $FH_HR),
+                        # determine $ins_aa_mpos: the subject (protein) position after which the insert occurs;
+                        # parse_blast.pl reports the subject position before the insert if the blastx alignment
+                        # is to the positive strand of the query, and the subject position after the insert
+                        # if it is to the negative strand of the query
+                        my $ins_aa_mpos = $p_ins_spos_A[$ins_idx];
+                        if(helper_blastx_query_strand($p_strand, $p_blastx_feature_flag, $p_ftr_scoords, $FH_HR) eq "-") { 
+                          $ins_aa_mpos--;
+                        }
+                        # determine the alert coords, and two candidate model positions to check
+                        # for position-specific exceptions: $nt_ins_spos_exact (alignment-derived,
+                        # used by the recommended insertn_mdl_exc key) if the sequence was aligned,
+                        # and $nt_ins_spos_approx (protein-position-derived, used by the legacy
+                        # insertn_exc key, and as the fallback for unaligned sequences, see github
+                        # issue #84); both are always computed, restored from VADR 1.7.3
+                        # (brief 26_0602-046)
+                        my ($ins_alt_scoords, $ins_alt_mcoords) = (undef, undef);
+                        my $nt_ins_spos_exact  = undef;
+                        my $nt_ins_spos_approx = undef;
+                        if(defined $runs_AR) { 
+                          ($ins_alt_scoords, $ins_alt_mcoords) = helper_blastx_max_indel_token_to_alt_coords(1, # $is_insert
+                                                                                                                 $p_ins_qpos_A[$ins_idx], $ins_aa_mpos, $p_ins_len_A[$ins_idx], 
+                                                                                                                 $p_blastx_feature_flag, $p_ftr_scoords, $ftr_info_AHR->[$ftr_idx]{"coords"}, $ftr_strand, $p_strand, 
+                                                                                                                 $seq_len_HR->{$seq_name}, $mdl_info_HR->{"length"}, $runs_AR, $FH_HR);
+                          if($ins_alt_mcoords =~ m/^mdl\:(\d+)\.\./) { $nt_ins_spos_exact = $1; }
+                        }
+                        # see github issue #84: subject insert position can exceed reference CDS frame (over-length library protein); no position-specific exception applies, so leave $nt_ins_spos_approx undef and use default xmaxins
+                        if(! vdr_CoordsProteinRelativeExceedsAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSinglePositionSegmentCreate($ins_aa_mpos, "+", $FH_HR), $FH_HR)) {
+                          $nt_ins_spos_approx = vdr_Feature3pMostPosition(vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"},
+                                                                                                          vdr_CoordsSinglePositionSegmentCreate($ins_aa_mpos, "+", $FH_HR),
                                                                                                           $FH_HR), $FH_HR);
                         }
-                        my $local_xmaxins = ((defined $nt_ins_spos) && (defined $insertn_posn_exc_AH[$ftr_idx]{$nt_ins_spos})) ? $insertn_posn_exc_AH[$ftr_idx]{$nt_ins_spos} : $xmaxins;
+                        # insertn_mdl_exc (recommended) matches on the exact position, falling back
+                        # to the approximate position if the sequence was not aligned; insertn_exc
+                        # (legacy) always matches on the approximate position
+                        my $nt_ins_spos_for_mdl_exc = (defined $nt_ins_spos_exact) ? $nt_ins_spos_exact : $nt_ins_spos_approx;
+                        my $local_xmaxins = $xmaxins;
+                        my $local_ins_exc_key = "-"; # exception key that set $local_xmaxins, for the .idl file
+                        if((defined $nt_ins_spos_for_mdl_exc) && (defined $insertn_mdl_posn_exc_AH[$ftr_idx]{$nt_ins_spos_for_mdl_exc})) { 
+                          $local_xmaxins = $insertn_mdl_posn_exc_AH[$ftr_idx]{$nt_ins_spos_for_mdl_exc};
+                          $local_ins_exc_key = $alt_info_HHR->{"insertnp"}{"exc_key2"};
+                        }
+                        elsif((defined $nt_ins_spos_approx) && (defined $insertn_posn_exc_AH[$ftr_idx]{$nt_ins_spos_approx})) { 
+                          $local_xmaxins = $insertn_posn_exc_AH[$ftr_idx]{$nt_ins_spos_approx};
+                          $local_ins_exc_key = $alt_info_HHR->{"insertnp"}{"exc_key"};
+                        }
+                        if(($do_idl) && ($p_ins_len_A[$ins_idx] > $xmaxins)) { 
+                          helper_idl_row_add($ftr_results_HAHR, $seq_name, $ftr_idx, "insertnp", $ftr_results_prefix, $p_ins_len_A[$ins_idx], 
+                                             (defined $nt_ins_spos_approx) ? $nt_ins_spos_approx : "-", (defined $nt_ins_spos_exact) ? $nt_ins_spos_exact : "-", 
+                                             $local_xmaxins, $local_ins_exc_key);
+                        }
                         if($p_ins_len_A[$ins_idx] > $local_xmaxins) { 
                           if(defined $alt_str_HH{$ftr_results_prefix}{"insertnp"}) { $alt_str_HH{$ftr_results_prefix}{"insertnp"} .= ":VADRSEP:"; } # we are adding another instance
                           else                               { $alt_str_HH{$ftr_results_prefix}{"insertnp"}  = ""; } # initialize
-                          ($alt_scoords, $alt_mcoords) = helper_blastx_max_indel_token_to_alt_coords(1, # $is_insert
-                                                                                                     $p_ins_qpos_A[$ins_idx], $p_ins_spos_A[$ins_idx], $p_ins_len_A[$ins_idx], 
-                                                                                                     $p_blastx_feature_flag, $p_ftr_scoords, $ftr_info_AHR->[$ftr_idx]{"coords"}, $ftr_strand, $p_strand, 
-                                                                                                     $seq_len_HR->{$seq_name}, $FH_HR);
+                          if(! defined $ins_alt_scoords) { 
+                            ($ins_alt_scoords, $ins_alt_mcoords) = helper_blastx_max_indel_token_to_alt_coords(1, # $is_insert
+                                                                                                                   $p_ins_qpos_A[$ins_idx], $ins_aa_mpos, $p_ins_len_A[$ins_idx], 
+                                                                                                                   $p_blastx_feature_flag, $p_ftr_scoords, $ftr_info_AHR->[$ftr_idx]{"coords"}, $ftr_strand, $p_strand, 
+                                                                                                                   $seq_len_HR->{$seq_name}, $mdl_info_HR->{"length"}, $runs_AR, $FH_HR);
+                          }
                           $alt_str_HH{$ftr_results_prefix}{"insertnp"} .= sprintf("%s%s%d>%d", 
-                                                            $alt_scoords, $alt_mcoords, $p_ins_len_A[$ins_idx], $local_xmaxins);
+                                                            $ins_alt_scoords, $ins_alt_mcoords, $p_ins_len_A[$ins_idx], $local_xmaxins);
                           
                         }
                       }
@@ -8764,26 +9491,64 @@ sub add_protein_validation_alerts {
                       my @p_del_len_A  = ();
                       my $ndel = helper_blastx_breakdown_max_indel_str($p_del, \@p_del_qpos_A, \@p_del_spos_A, \@p_del_len_A, $FH_HR);
                       for(my $del_idx = 0; $del_idx < $ndel; $del_idx++) {
-                        # see github issue #84: subject deletion position can exceed reference CDS frame (over-length library protein); no position-specific exception applies, so leave $nt_del_spos undef and use default xmaxdel
-                        my $nt_del_spos = undef;
-                        if(! vdr_CoordsProteinRelativeExceedsAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSinglePositionSegmentCreate($p_del_spos_A[$del_idx], "+", $FH_HR), $FH_HR)) {
-                          $nt_del_spos = 1 + vdr_Feature3pMostPosition(vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"},
-                                                                                                              vdr_CoordsSinglePositionSegmentCreate($p_del_spos_A[$del_idx], "+", $FH_HR),
-                                                                                                              $FH_HR), $FH_HR);
+                        # determine the alert coords, and two candidate first-deleted model
+                        # positions to check for position-specific exceptions: $nt_del_spos_exact
+                        # (alignment-derived, used by the recommended deletin_mdl_exc key) if the
+                        # sequence was aligned, and $nt_del_spos_approx (protein-position-derived,
+                        # used by the legacy deletin_exc key, and as the fallback for unaligned
+                        # sequences, see github issue #84); both are always computed, restored
+                        # from VADR 1.7.3 (brief 26_0602-046)
+                        my ($del_alt_scoords, $del_alt_mcoords) = (undef, undef);
+                        my $nt_del_spos_exact  = undef;
+                        my $nt_del_spos_approx = undef;
+                        if(defined $runs_AR) { 
+                          ($del_alt_scoords, $del_alt_mcoords) = helper_blastx_max_indel_token_to_alt_coords(0, # $is_insert
+                                                                                                                 $p_del_qpos_A[$del_idx], $p_del_spos_A[$del_idx], $p_del_len_A[$del_idx], 
+                                                                                                                 $p_blastx_feature_flag, $p_ftr_scoords, $ftr_info_AHR->[$ftr_idx]{"coords"}, $ftr_strand, $p_strand, 
+                                                                                                                 $seq_len_HR->{$seq_name}, $mdl_info_HR->{"length"}, $runs_AR, $FH_HR);
+                          if($del_alt_mcoords =~ m/^mdl\:(\d+)\.\./) { $nt_del_spos_exact = $1; }
                         }
-                        # we add 1 to make nt_del_spos bc the value returned from vdr_Feature3pMostPosition is the nucleotide subject position of the 3' most nt in the AA
-                        # just before the deletion so deletion actually starts at that position + 1
+                        # see github issue #84: subject deletion position can exceed reference CDS frame (over-length library protein); no position-specific exception applies, so leave $nt_del_spos_approx undef and use default xmaxdel
+                        if(! vdr_CoordsProteinRelativeExceedsAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"}, vdr_CoordsSinglePositionSegmentCreate($p_del_spos_A[$del_idx] + 1, "+", $FH_HR), $FH_HR)) {
+                          $nt_del_spos_approx = vdr_Feature5pMostPosition(vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$ftr_idx]{"coords"},
+                                                                                                         vdr_CoordsSinglePositionSegmentCreate($p_del_spos_A[$del_idx] + 1, "+", $FH_HR),
+                                                                                                         $FH_HR), $FH_HR);
+                        }
+                        # $p_del_spos_A[$del_idx] is the AA just before the deletion, so the deletion starts at the
+                        # 5'-most model position of the next AA (the first deleted position, which is also the first
+                        # position of the deletinp model coords); this is not simply 1 more than the 3'-most position
+                        # of the AA before the deletion for negative strand CDSs or if that AA ends a CDS segment
 
-                        my $local_xmaxdel = ((defined $nt_del_spos) && (defined $deletin_posn_exc_AH[$ftr_idx]{$nt_del_spos})) ? $deletin_posn_exc_AH[$ftr_idx]{$nt_del_spos} : $xmaxdel;
+                        # deletin_mdl_exc (recommended) matches on the exact position, falling back
+                        # to the approximate position if the sequence was not aligned; deletin_exc
+                        # (legacy) always matches on the approximate position
+                        my $nt_del_spos_for_mdl_exc = (defined $nt_del_spos_exact) ? $nt_del_spos_exact : $nt_del_spos_approx;
+                        my $local_xmaxdel = $xmaxdel;
+                        my $local_del_exc_key = "-"; # exception key that set $local_xmaxdel, for the .idl file
+                        if((defined $nt_del_spos_for_mdl_exc) && (defined $deletin_mdl_posn_exc_AH[$ftr_idx]{$nt_del_spos_for_mdl_exc})) { 
+                          $local_xmaxdel = $deletin_mdl_posn_exc_AH[$ftr_idx]{$nt_del_spos_for_mdl_exc};
+                          $local_del_exc_key = $alt_info_HHR->{"deletinp"}{"exc_key2"};
+                        }
+                        elsif((defined $nt_del_spos_approx) && (defined $deletin_posn_exc_AH[$ftr_idx]{$nt_del_spos_approx})) { 
+                          $local_xmaxdel = $deletin_posn_exc_AH[$ftr_idx]{$nt_del_spos_approx};
+                          $local_del_exc_key = $alt_info_HHR->{"deletinp"}{"exc_key"};
+                        }
+                        if(($do_idl) && ($p_del_len_A[$del_idx] > $xmaxdel)) { 
+                          helper_idl_row_add($ftr_results_HAHR, $seq_name, $ftr_idx, "deletinp", $ftr_results_prefix, $p_del_len_A[$del_idx], 
+                                             (defined $nt_del_spos_approx) ? $nt_del_spos_approx : "-", (defined $nt_del_spos_exact) ? $nt_del_spos_exact : "-", 
+                                             $local_xmaxdel, $local_del_exc_key);
+                        }
                         if($p_del_len_A[$del_idx] > $local_xmaxdel) { 
                           if(defined $alt_str_HH{$ftr_results_prefix}{"deletinp"}) { $alt_str_HH{$ftr_results_prefix}{"deletinp"} .= ":VADRSEP:"; } # we are adding another instance
                           else                                                     { $alt_str_HH{$ftr_results_prefix}{"deletinp"} = ""; }           # initialize
-                          ($alt_scoords, $alt_mcoords) = helper_blastx_max_indel_token_to_alt_coords(0, # $is_insert
-                                                                                                     $p_del_qpos_A[$del_idx], $p_del_spos_A[$del_idx], $p_del_len_A[$del_idx], 
-                                                                                                     $p_blastx_feature_flag, $p_ftr_scoords, $ftr_info_AHR->[$ftr_idx]{"coords"}, $ftr_strand, $p_strand, 
-                                                                                                     $seq_len_HR->{$seq_name}, $FH_HR);
+                          if(! defined $del_alt_scoords) { 
+                            ($del_alt_scoords, $del_alt_mcoords) = helper_blastx_max_indel_token_to_alt_coords(0, # $is_insert
+                                                                                                                   $p_del_qpos_A[$del_idx], $p_del_spos_A[$del_idx], $p_del_len_A[$del_idx], 
+                                                                                                                   $p_blastx_feature_flag, $p_ftr_scoords, $ftr_info_AHR->[$ftr_idx]{"coords"}, $ftr_strand, $p_strand, 
+                                                                                                                   $seq_len_HR->{$seq_name}, $mdl_info_HR->{"length"}, $runs_AR, $FH_HR);
+                          }
                           $alt_str_HH{$ftr_results_prefix}{"deletinp"} .= sprintf("%s%s%d>%d", 
-                                                            $alt_scoords, $alt_mcoords, $p_del_len_A[$del_idx], $local_xmaxdel);
+                                                            $del_alt_scoords, $del_alt_mcoords, $p_del_len_A[$del_idx], $local_xmaxdel);
                         }
                       }
                     }
@@ -8794,6 +9559,12 @@ sub add_protein_validation_alerts {
                       # is redundant and could needlessly confuse user, but for models built from multiple sequences (e.g. cox1)
                       # we want to keep it in there because model coords pertain to the specific blastx query
                       my ($cdsstopp_scoords, $cdsstopp_mcoords, $cdsstopp_detail) = alert_instance_parse($cdsstopp_alt_str);
+                      # if the sequence was aligned, model coords are the stop codon's sequence coords mapped
+                      # through the alignment, instead of the model coords determined from its protein position
+                      if((defined $runs_AR) && ($cdsstopp_scoords =~ m/^\d+\.\.\d+\:[\+\-]/)) { 
+                        my $stop_mcoords = helper_ua2rf_runs_coords_to_mdl_coords($runs_AR, $cdsstopp_scoords, $FH_HR);
+                        if(defined $stop_mcoords) { $cdsstopp_mcoords = $stop_mcoords; }
+                      }
                       my $beginning_of_detail = ($cdsstopp_detail eq "VADRNULL") ? "VADRNULL" : substr($cdsstopp_detail, 0, length($mdl_name));
                       if($beginning_of_detail eq $mdl_name) { 
                         $cdsstopp_detail = "VADRNULL"; 
@@ -8849,63 +9620,24 @@ sub add_protein_validation_alerts {
                   } # end of 'else' entered if $n_strand eq $p_strand
                 } # end of 'else' entered if $p_qstart is defined
               } # end of 'if(defined $n_start)'
-            } # end of 'foreach my $ftr_results_prefix ("p_", "pl_", "pc_")'
+            } # end of 'foreach my $ftr_results_prefix (@ftr_results_prefix_A)'
 
-            # we may have two alternative sets of alerts,
-            # figure out which one to use actually add the alerts
-            # (if we only have one set of alerts (prefix = "p_", use that one)
-            my $alt_code;
-            my $winning_prefix = "p_";
-            if((defined $alt_str_HH{"pl_"}) || (defined $alt_str_HH{"pc_"})) { 
-              # we have at least two alternatives, pick winner
-              my %nalt_H       = ();
-              my %nalt_fatal_H = ();
-              foreach my $ftr_results_prefix ("p_", "pl_", "pc_") { 
-                $nalt_H{$ftr_results_prefix} = 0;
-                $nalt_fatal_H{$ftr_results_prefix} = 0;
-                if(defined $alt_str_HH{$ftr_results_prefix}) { 
-                  foreach $alt_code (sort keys %{$alt_str_HH{$ftr_results_prefix}}) { 
-                    my @alt_str_A = split(":VADRSEP:", $alt_str_HH{$ftr_results_prefix}{$alt_code});
-                    my $nalt = scalar(@alt_str_A);
-                    $nalt_H{$ftr_results_prefix} += $nalt;
-                    if(vdr_FeatureAlertCausesFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code)) { 
-                      $nalt_fatal_H{$ftr_results_prefix} += $nalt;
-                    }
-                  }
-                }
-              }
-              # preference is p_ > pc_ > pl_ 
-              # pick prefix with fewest fatal alerts, if there's a tie, pick prefix with fewest total alerts
-              $winning_prefix     = "p_";
-              my $winning_nalt       = $nalt_H{$winning_prefix};
-              my $winning_nalt_fatal = $nalt_fatal_H{$winning_prefix};
-              if((defined $ftr_results_HR->{"pc_qstart"}) && 
-                 (defined $ftr_results_HR->{"pc_qstop"}) && 
-                 (defined $nalt_fatal_H{"pc_"})) { 
-                if(($nalt_fatal_H{"pc_"}  <  $winning_nalt_fatal) || 
-                   (($nalt_fatal_H{"pc_"} == $winning_nalt_fatal) && ($nalt_H{"pc_"} < $winning_nalt))) { 
-                  $winning_prefix     = "pc_";
-                  $winning_nalt       = $nalt_H{$winning_prefix};
-                  $winning_nalt_fatal = $nalt_fatal_H{$winning_prefix};
-                }
-              }
-              if((defined $ftr_results_HR->{"pl_qstart"}) && 
-                 (defined $ftr_results_HR->{"pl_qstop"}) && 
-                 (defined $nalt_fatal_H{"pl_"})) { 
-                if(($nalt_fatal_H{"pl_"}  <  $winning_nalt_fatal) || 
-                   (($nalt_fatal_H{"pl_"} == $winning_nalt_fatal) && ($nalt_H{"pl_"} < $winning_nalt))) { 
-                  $winning_prefix     = "pl_";
-                  $winning_nalt       = $nalt_H{$winning_prefix};
-                  $winning_nalt_fatal = $nalt_fatal_H{$winning_prefix};
-                }
-              }
+            # pick the stored hit whose alerts we report (the one with the fewest fatal alerts)
+            my $winning_prefix = helper_protein_validation_select_hit($ftr_results_HR, \%alt_str_HH, \@ftr_results_prefix_A, $ftr_info_AHR, $alt_info_HHR, $ftr_idx, $FH_HR);
+            # mark which stored .idl lines are from the selected hit (brief 26_0602-055)
+            if(($do_idl) && (defined $ftr_results_HR->{"idl_AA"})) { 
+              helper_idl_rows_mark_selected_hit($ftr_results_HR->{"idl_AA"}, $winning_prefix);
             }
-            # if pc_ or pl_ was the winner, overwrite p_ values in ftr_results_HR with pc_ or pl_ values, so future subroutines use correct values
+            # if a hit other than p_ won, overwrite all p_ values in ftr_results_HR with its values (including ones
+            # it does not have), so future subroutines use correct values
             if($winning_prefix ne "p_") { 
-              foreach my $alt_key ("qstart", "qstop", "strand", "query", "len", "ins", "del", "trcstop", "score", "hstart", "hstop", "score", "q_ftr_idx", "frame") { 
-                my $winning_alt_key = $winning_prefix . $alt_key;
+              foreach my $alt_key ("qstart", "qstop", "strand", "query", "len", "ins", "del", "trcstop", "score", "hstart", "hstop", "q_ftr_idx", "frame", 
+                                   "hacc", "slen", "qrange", "tie", "scoords", "pcoords") { 
                 if(defined $ftr_results_HR->{($winning_prefix . $alt_key)}) { 
                   $ftr_results_HR->{("p_" . $alt_key)} = $ftr_results_HR->{($winning_prefix . $alt_key)};
+                }
+                else { 
+                  delete $ftr_results_HR->{("p_" . $alt_key)};
                 }
               }
             }
@@ -8931,12 +9663,28 @@ sub add_protein_validation_alerts {
 #             blastx queries against the appropriate target blast DBs
 #             and summarize the output with parse_blast.pl.
 #
+#             parse_blastx_results() ignores hits of a predicted CDS
+#             to proteins of any other feature, so if the blastx DB
+#             has at least --xftravg proteins per CDS feature, the
+#             predicted CDS of each feature are searched (for all
+#             sequences at once) only against that feature's proteins.
+#             Full length sequences are searched against all proteins.
+#             -dbsize is set to the size of the full DB so e-values do
+#             not change. If the DB has fewer proteins per CDS feature
+#             (one search per feature then costs more than it saves),
+#             --xallprot is used, or the DB cannot be split up by
+#             feature (see blastx_db_partition_by_feature()), all
+#             queries are searched against all proteins in a single
+#             blastx search, as before.
+#
 # Arguments: 
 #  $execs_HR:                  REF to a hash with "blastx" and "parse_blastx.pl""
 #                              executable paths
 #  $out_root:                  output root for the file names
 #  $mdl_info_HR:               REF to hash of arrays of model info
 #  $ftr_info_AHR:              REF to hash of arrays with information on the features, PRE-FILLED
+#  $ftr_info_blastx_AHR:       REF to feature info for the model the blastx DB belongs to, PRE-FILLED
+#                              (same as $ftr_info_AHR unless --xsub used)
 #  $blastx_db_file             blastx DB file to use (usually $mdl_info_HR->{"blastdbpath"}, but can be diff if --xsub used)
 #  $do_separate_cds_fa_files:  '1' if we output a separate file for the protein validation stage
 #  $opt_HHR:                   REF to 2D hash of option values, see top of sqp_opts.pm for description
@@ -8949,10 +9697,10 @@ sub add_protein_validation_alerts {
 ################################################################# 
 sub run_blastx_and_summarize_output {
   my $sub_name = "run_blastx_and_summarize_output";
-  my $nargs_exp = 8;
+  my $nargs_exp = 9;
   if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
 
-  my ($execs_HR, $out_root, $mdl_info_HR, $ftr_info_AHR, $blastx_db_file,$do_separate_cds_fa_files, $opt_HHR, $ofile_info_HHR) = @_;
+  my ($execs_HR, $out_root, $mdl_info_HR, $ftr_info_AHR, $ftr_info_blastx_AHR, $blastx_db_file, $do_separate_cds_fa_files, $opt_HHR, $ofile_info_HHR) = @_;
 
   my $do_keep = opt_Get("--keep", $opt_HHR);
   my $nftr = scalar(@{$ftr_info_AHR});
@@ -8986,11 +9734,142 @@ sub run_blastx_and_summarize_output {
   if(opt_IsUsed("--xwordsize", $opt_HHR)) { 
     $blastx_options .= " -word_size " . opt_Get("--xwordsize", $opt_HHR); 
   }
-  my $xnumali = opt_Get("--xnumali", $opt_HHR);
+  # determine the number of alignments to keep in the blastx output (-num_alignments):
+  # if --xnumali was used, use that exact value (user override, may truncate);
+  # otherwise default to the number of sequences in the blastx db, so that NO
+  # alignments are ever discarded due to top-N truncation. This guarantees that each
+  # predicted CDS's own proteins are always evaluated by the fewest-fatal alt-selection,
+  # regardless of their blastx score rank. blastx -num_alignments is a reporting limit
+  # applied after all hits are scored and sorted (unlike -max_target_seqs), so raising
+  # it cannot change or miss any hit, only report more of them.
+  my $xnumali = undef;
+  if(opt_IsUsed("--xnumali", $opt_HHR)) {
+    $xnumali = opt_Get("--xnumali", $opt_HHR);
+  }
+  else {
+    $xnumali = blastx_db_num_seqs($blastx_db_file, $ofile_info_HHR);
+  }
 
   my $blastx_out_file = $out_root . "." . $mdl_name . ".blastx.out";
-  my $blastx_cmd = $execs_HR->{"blastx"} . " -num_threads $ncpu -num_alignments $xnumali -query $blastx_query_fa_file -db $blastx_db_file -seg no -out $blastx_out_file" . $blastx_options;
-  utl_RunCommand($blastx_cmd, opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"});
+
+  # Determine if we can search each feature's predicted CDS separately.
+  # parse_blastx_results() only uses a hit of a predicted CDS query if the target
+  # protein belongs to the same CDS feature, so each feature's predicted CDS only
+  # need to be searched against that feature's proteins. Full length sequences
+  # are searched against all proteins. -dbsize is set to the size of the full db
+  # so e-values are unchanged. Each search has a fixed cost (makeblastdb and
+  # blastx startup), so we only do this if the db has at least --xftravg
+  # proteins per CDS feature; with about one protein per feature, a search per
+  # feature costs more than it saves. Results do not depend on the order of the
+  # predicted CDS queries of different features (each only affects its own
+  # feature's results), only on full length sequence queries coming first and on
+  # the order of hits within each query, which searching subsets of the db (in
+  # db order) does not change.
+  my @prot_rec_A = (); # [0..$i..$nprot-1]: fasta record of protein $i, in db order
+  my @prot_ftr_A = (); # [0..$i..$nprot-1]: blastx db feature index of protein $i
+  my $db_nletters = 0; # total residues in blastx db, 0 if we can't partition it by feature
+  if(! opt_Get("--xallprot", $opt_HHR)) { 
+    $db_nletters = blastx_db_partition_by_feature($blastx_db_file, $ftr_info_blastx_AHR, \@prot_rec_A, \@prot_ftr_A, $ofile_info_HHR);
+  }
+  my %ftr_nprot_H = (); # key: blastx db feature index, value: number of proteins
+  foreach my $t_ftr_idx (@prot_ftr_A) { $ftr_nprot_H{$t_ftr_idx}++; }
+  if($db_nletters > 0) { 
+    my $ncds_blastx = vdr_FeatureInfoCountType($ftr_info_blastx_AHR, "CDS");
+    if(scalar(@prot_ftr_A) < (opt_Get("--xftravg", $opt_HHR) * $ncds_blastx)) { 
+      $db_nletters = 0;
+    }
+  }
+
+  # determine the predicted CDS query files and which blastx db feature each pertains to
+  my @job_qfa_A   = (); # query fasta file for each feature's predicted CDS
+  my @job_tftr_A  = (); # blastx db feature index for each feature's predicted CDS
+  if($db_nletters > 0) { 
+    my %ftr_type_idx2ftr_idx_blastx_H = ();
+    vdr_FeatureInfoMapFtrTypeIndicesToFtrIndices($ftr_info_blastx_AHR, \%ftr_type_idx2ftr_idx_blastx_H, $ofile_info_HHR->{"FH"});
+    for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+      if(vdr_FeatureTypeIsCds($ftr_info_AHR, $ftr_idx)) { 
+        my $ofile_info_key = $mdl_name . ".pfa." . $ftr_idx;
+        if($do_separate_cds_fa_files) { 
+          $ofile_info_key .= ".pv";
+        }
+        if((exists $ofile_info_HHR->{"fullpath"}{$ofile_info_key}) && (-s $ofile_info_HHR->{"fullpath"}{$ofile_info_key})) { 
+          # parse_blastx_results() maps the query to a blastx db feature by its feature type and index (e.g. "CDS.4")
+          my $t_ftr_idx = $ftr_type_idx2ftr_idx_blastx_H{vdr_FeatureTypeAndTypeIndexString($ftr_info_AHR, $ftr_idx, ".")};
+          if(! defined $t_ftr_idx) { # can't map this query to a blastx db feature, search all queries against all proteins
+            $db_nletters = 0;
+            last;
+          }
+          push(@job_qfa_A,  $ofile_info_HHR->{"fullpath"}{$ofile_info_key});
+          push(@job_tftr_A, $t_ftr_idx);
+        }
+      }
+    }
+  }
+
+  # one search per feature: [0..$g..$ngroup-1]: query files and db feature for search $g
+  # features with no proteins are not searched: no hit to another feature's protein can be used
+  my @group_qfa_AA  = ();
+  my @group_tftr_AH = ();
+  if($db_nletters > 0) { 
+    for(my $job_idx = 0; $job_idx < scalar(@job_qfa_A); $job_idx++) { 
+      my $t_ftr_idx = $job_tftr_A[$job_idx];
+      if(defined $ftr_nprot_H{$t_ftr_idx}) { 
+        my $g = scalar(@group_qfa_AA);
+        push(@{$group_qfa_AA[$g]}, $job_qfa_A[$job_idx]);
+        $group_tftr_AH[$g]{$t_ftr_idx} = 1;
+      }
+    }
+  }
+
+  my $blastx_cmd_root = $execs_HR->{"blastx"} . " -num_threads $ncpu -num_alignments $xnumali";
+  if($db_nletters == 0) { 
+    # search all queries against all proteins
+    my $blastx_cmd = $blastx_cmd_root . " -query $blastx_query_fa_file -db $blastx_db_file -seg no -out $blastx_out_file" . $blastx_options;
+    utl_RunCommand($blastx_cmd, opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"});
+  }
+  else { 
+    # search full length sequences against all proteins, then each feature's
+    # predicted CDS against its proteins, and concatenate the blastx
+    # output; parse_blast.pl parses the concatenated output the same as a
+    # single blastx output
+    my $ftr_dir = $out_root . "." . $mdl_name . ".pv.blastx.ftr";
+    if(-d $ftr_dir) { utl_RunCommand("rm -rf $ftr_dir", opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"}); }
+    utl_RunCommand("mkdir $ftr_dir", opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"});
+    my $full_fa_file = $ftr_dir . "/full.fa";
+    sqf_FastaFileRemoveDescriptions($ofile_info_HHR->{"fullpath"}{$mdl_name . ".a.fa"}, $full_fa_file, $ofile_info_HHR);
+    my $full_out_file = $ftr_dir . "/full.blastx.out";
+    my $blastx_cmd = $blastx_cmd_root . " -query $full_fa_file -db $blastx_db_file -seg no -out $full_out_file" . $blastx_options;
+    utl_RunCommand($blastx_cmd, opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"});
+    open(my $blastx_out_FH, ">", $blastx_out_file) || ofile_FileOpenFailure($blastx_out_file, $sub_name, $!, "writing", $ofile_info_HHR->{"FH"});
+    blastx_append_file_to_fh($full_out_file, $blastx_out_FH, $ofile_info_HHR->{"FH"});
+    for(my $g = 0; $g < scalar(@group_qfa_AA); $g++) { 
+      # query file: the group's predicted CDS files concatenated
+      my $grp_qfa_file = $ftr_dir . "/g" . $g . ".query.fa";
+      open(my $grp_qfa_FH, ">", $grp_qfa_file) || ofile_FileOpenFailure($grp_qfa_file, $sub_name, $!, "writing", $ofile_info_HHR->{"FH"});
+      foreach my $qfa_file (@{$group_qfa_AA[$g]}) { 
+        blastx_append_file_to_fh($qfa_file, $grp_qfa_FH, $ofile_info_HHR->{"FH"});
+      }
+      close($grp_qfa_FH);
+      # db: the group's features' proteins, in db order
+      my $grp_db_file = $ftr_dir . "/g" . $g . ".prot.fa";
+      open(my $grp_db_FH, ">", $grp_db_file) || ofile_FileOpenFailure($grp_db_file, $sub_name, $!, "writing", $ofile_info_HHR->{"FH"});
+      for(my $i = 0; $i < scalar(@prot_rec_A); $i++) { 
+        if(defined $group_tftr_AH[$g]{$prot_ftr_A[$i]}) { 
+          print $grp_db_FH $prot_rec_A[$i];
+        }
+      }
+      close($grp_db_FH);
+      sqf_BlastDbCreate($execs_HR->{"makeblastdb"}, "prot", $grp_db_file, $opt_HHR, $ofile_info_HHR->{"FH"});
+      my $grp_out_file = $ftr_dir . "/g" . $g . ".blastx.out";
+      $blastx_cmd = $blastx_cmd_root . " -query $grp_qfa_file -db $grp_db_file -dbsize $db_nletters -seg no -out $grp_out_file" . $blastx_options;
+      utl_RunCommand($blastx_cmd, opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"});
+      blastx_append_file_to_fh($grp_out_file, $blastx_out_FH, $ofile_info_HHR->{"FH"});
+    }
+    close($blastx_out_FH);
+    if(! $do_keep) { 
+      utl_RunCommand("rm -rf $ftr_dir", opt_Get("-v", $opt_HHR), 0, $ofile_info_HHR->{"FH"});
+    }
+  }
   ofile_AddClosedFileToOutputInfo($ofile_info_HHR, $mdl_name . ".blastx-out", $blastx_out_file, 0, $do_keep, "blastx output for model $mdl_name");
 
   # now summarize its output
@@ -9003,6 +9882,257 @@ sub run_blastx_and_summarize_output {
 }
 
 #################################################################
+# Subroutine:  blastx_db_num_seqs()
+# Incept:      EPN, Tue Jun 16 2026 (w/Claude)
+#
+# Purpose:    Return the number of sequences in a blastx (protein) db,
+#             by counting the header lines in the protein fasta file the
+#             db was built from with makeblastdb. That fasta file must
+#             exist next to the db files (it is checked for at startup).
+#             Used to set blastx -num_alignments high enough that no
+#             alignment is ever discarded due to top-N truncation.
+#             We count from the fasta rather than running
+#             'blastdbcmd -info' so that blastdbcmd is not a required
+#             executable (some BLAST+ installations do not include it).
+#
+# Arguments:
+#  $blastx_db_file:  path to the blastx db, which is also the path
+#                    to the protein fasta file it was built from
+#  $ofile_info_HHR:  REF to 2D hash of output file information
+#
+# Returns:    number of sequences in the db (>= 1)
+#
+# Dies:       if the fasta file cannot be opened or has 0 sequences
+#
+#################################################################
+sub blastx_db_num_seqs {
+  my $sub_name = "blastx_db_num_seqs";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($blastx_db_file, $ofile_info_HHR) = @_;
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  my $nseq = 0;
+  open(IN, $blastx_db_file) || ofile_FileOpenFailure($blastx_db_file, $sub_name, $!, "reading", $FH_HR);
+  while(my $line = <IN>) {
+    if($line =~ /^>/) { $nseq++; }
+  }
+  close(IN);
+
+  if($nseq < 1) {
+    ofile_FAIL("ERROR in $sub_name, no sequences found in blastx db fasta file $blastx_db_file", 1, $FH_HR);
+  }
+
+  return $nseq;
+}
+
+#################################################################
+# Subroutine:  blastx_db_partition_by_feature()
+# Incept:      EPN, Sun Oct 18 2026 (w/Claude)
+#
+# Purpose:    Split the proteins in a blastx db up by the CDS 
+#             feature they belong to, so that each predicted CDS
+#             can be searched against only its own feature's
+#             proteins. Protein names must follow the convention
+#             <protein-accession>/<coords-str> (see
+#             helper_protein_validation_db_seqname_to_ftr_idx()).
+#
+#             Returns 0, meaning the db should not be split up and
+#             all queries should be searched against all proteins, if:
+#             - there are fewer than 2 CDS features
+#             - the db was built with makeblastdb -parse_seqids
+#               (this can change how protein names are output)
+#             - the db's .pin file can't be read
+#             - the fasta file the db was built from does not match
+#               the db (different number of sequences or residues)
+#             - any protein does not map to exactly one CDS feature
+#             In each of these cases, the result is the same
+#             as if we did not split up the db.
+#
+# Arguments:
+#  $blastx_db_file:  path to the blastx db, which is also the path
+#                    to the protein fasta file it was built from
+#  $ftr_info_AHR:    REF to feature info for the model the db belongs to
+#  $prot_rec_AR:     REF to array, FILLED HERE: [0..$i..$nprot-1]: fasta
+#                    record (header line and sequence lines) of protein $i,
+#                    in db order
+#  $prot_ftr_AR:     REF to array, FILLED HERE: [0..$i..$nprot-1]: index
+#                    of the CDS feature in @{$ftr_info_AHR} protein $i
+#                    belongs to
+#  $ofile_info_HHR:  REF to 2D hash of output file information
+#
+# Returns:    total number of residues in the db (as stored in the
+#             db, to use as blastx -dbsize), or 0 if the db should
+#             not be split up (see above)
+#
+# Dies:       if the fasta file cannot be opened
+#
+#################################################################
+sub blastx_db_partition_by_feature {
+  my $sub_name = "blastx_db_partition_by_feature";
+  my $nargs_exp = 5;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($blastx_db_file, $ftr_info_AHR, $prot_rec_AR, $prot_ftr_AR, $ofile_info_HHR) = @_;
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  my $nftr = scalar(@{$ftr_info_AHR});
+  # map CDS coords to feature index, if two CDS have the same coords we can't map their proteins
+  my %coords2ftr_idx_H = ();
+  my $ncds = 0;
+  for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+    if($ftr_info_AHR->[$ftr_idx]{"type"} eq "CDS") { 
+      $ncds++;
+      my $coords = $ftr_info_AHR->[$ftr_idx]{"coords"};
+      $coords2ftr_idx_H{$coords} = (defined $coords2ftr_idx_H{$coords}) ? -1 : $ftr_idx;
+    }
+  }
+  if($ncds < 2) { return 0; }
+
+  # -parse_seqids dbs have these files (v5: .pog, .pos; v4: .psd, .psi)
+  foreach my $sfx (".pog", ".pos", ".psd", ".psi") { 
+    if(-e $blastx_db_file . $sfx) { return 0; }
+  }
+
+  my ($db_nseq, $db_nletters) = blastx_db_read_pin_header($blastx_db_file . ".pin");
+  if((! defined $db_nseq) || (! defined $db_nletters) || ($db_nletters <= 0)) { return 0; }
+
+  @{$prot_rec_AR} = ();
+  @{$prot_ftr_AR} = ();
+  my $nseq     = 0;
+  my $nletters = 0;
+  my $ftr_idx  = undef;
+  open(IN, $blastx_db_file) || ofile_FileOpenFailure($blastx_db_file, $sub_name, $!, "reading", $FH_HR);
+  while(my $line = <IN>) { 
+    if($line =~ /^>(\S*)/) { 
+      my $name = $1;
+      $nseq++;
+      $ftr_idx = undef;
+      if($name =~ /(\S+)\/(\S+)/) { 
+        $ftr_idx = $coords2ftr_idx_H{$2};
+      }
+      if((! defined $ftr_idx) || ($ftr_idx == -1)) { 
+        close(IN);
+        @{$prot_rec_AR} = ();
+        @{$prot_ftr_AR} = ();
+        return 0;
+      }
+      push(@{$prot_rec_AR}, $line);
+      push(@{$prot_ftr_AR}, $ftr_idx);
+    }
+    elsif(defined $ftr_idx) { 
+      $prot_rec_AR->[-1] .= $line;
+      my $seqline = $line;
+      $seqline =~ s/\s//g;
+      $nletters += length($seqline);
+    }
+  }
+  close(IN);
+
+  if(($nseq != $db_nseq) || ($nletters != $db_nletters)) { 
+    @{$prot_rec_AR} = ();
+    @{$prot_ftr_AR} = ();
+    return 0;
+  }
+
+  return $db_nletters;
+}
+
+#################################################################
+# Subroutine:  blastx_append_file_to_fh()
+# Incept:      EPN, Sun Oct 18 2026 (w/Claude)
+#
+# Purpose:    Append the contents of a file to an open file handle.
+#             Used to concatenate per-feature blastx output files
+#             without running a separate 'cat' command for each.
+#
+# Arguments:
+#  $in_file:  file to append
+#  $out_FH:   open output file handle to append to
+#  $FH_HR:    REF to hash of file handles
+#
+# Returns:    void
+#
+# Dies:       if $in_file cannot be opened
+#
+#################################################################
+sub blastx_append_file_to_fh {
+  my $sub_name = "blastx_append_file_to_fh";
+  my $nargs_exp = 3;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($in_file, $out_FH, $FH_HR) = @_;
+
+  my $buf;
+  open(my $in_FH, "<", $in_file) || ofile_FileOpenFailure($in_file, $sub_name, $!, "reading", $FH_HR);
+  while(read($in_FH, $buf, 1048576)) { 
+    print $out_FH $buf;
+  }
+  close($in_FH);
+
+  return;
+}
+
+#################################################################
+# Subroutine:  blastx_db_read_pin_header()
+# Incept:      EPN, Sun Oct 18 2026 (w/Claude)
+#
+# Purpose:    Read the number of sequences and the total number
+#             of residues from the header of a protein blast db
+#             index (.pin) file, format version 4 or 5.
+#
+# Arguments:
+#  $pin_file:  path to the .pin file
+#
+# Returns:    two values: number of sequences and total number of
+#             residues, both undef if the file can't be read or
+#             is not a version 4 or 5 protein db index file
+#
+#################################################################
+sub blastx_db_read_pin_header {
+  my $sub_name = "blastx_db_read_pin_header";
+  my $nargs_exp = 1;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($pin_file) = @_;
+
+  my $buf;
+  open(my $pin_FH, "<", $pin_file) || return (undef, undef);
+  binmode($pin_FH);
+  # read a 4-byte big-endian integer
+  my $read_int = sub { 
+    return (read($pin_FH, $buf, 4) == 4) ? unpack("N", $buf) : undef;
+  };
+  # read a string preceded by its 4-byte big-endian length
+  my $read_str = sub { 
+    my $len = $read_int->();
+    return ((defined $len) && (read($pin_FH, $buf, $len) == $len)) ? 1 : undef;
+  };
+  my $version = $read_int->();
+  my $dbtype  = $read_int->();
+  if((! defined $version) || (! defined $dbtype) || 
+     (($version != 4) && ($version != 5)) || ($dbtype != 1)) { 
+    close($pin_FH); 
+    return (undef, undef);
+  }
+  if(($version == 5) && (! defined $read_int->())) { close($pin_FH); return (undef, undef); } # volume number
+  if(! defined $read_str->())                      { close($pin_FH); return (undef, undef); } # title
+  if(($version == 5) && (! defined $read_str->())) { close($pin_FH); return (undef, undef); } # lmdb file name
+  if(! defined $read_str->())                      { close($pin_FH); return (undef, undef); } # date
+  my $nseq = $read_int->();
+  # total residues is an 8-byte little-endian integer
+  my $nletters = undef;
+  if(read($pin_FH, $buf, 8) == 8) { 
+    my ($lo, $hi) = unpack("VV", $buf);
+    $nletters = $hi * 4294967296 + $lo;
+  }
+  close($pin_FH);
+
+  return ($nseq, $nletters);
+}
+
+#################################################################
 # Subroutine:  parse_blastx_results()
 # Incept:      EPN, Thu Oct  4 15:25:00 2018
 #              [modified from subroutine of same name by Alejandro Schaffer, compare_predictions.pl]
@@ -9012,13 +10142,17 @@ sub run_blastx_and_summarize_output {
 #
 # Arguments: 
 #  $blastx_summary_file: path to blastx summary file to parse
-#  $ftr_results_prefix:  prefix to use to store results, either "p_", "pc_", or "pl_";
-#                        if "pl_" we will store longest hit, not max scoring
-#                        if "pc_" we will ignore hits to the full sequence, focusing only on hits to predicted CDS
+#  $ftr_results_prefix_AR: REF to array of prefixes to store results as, each is "p_", "pc_", "pl_" or "pcl_":
+#                          "p_":   max scoring hit, of the predicted CDS or the full sequence
+#                          "pl_":  longest hit, of the predicted CDS or the full sequence
+#                          "pc_":  max scoring hit, of the predicted CDS only
+#                          "pcl_": longest hit, of the predicted CDS only
 #  $seq_name_AR:         REF to array of sequence names
 #  $seq_len_HR:          REF to hash of sequence lengths
 #  $ftr_info_AHR:        REF to array of hashes with feature info 
 #  $ftr_results_HAHR:    REF to feature results HAH, ADDED TO HERE
+#  $stg_results_HHHR:    REF to stage results (coverage-determination hits are used to check the
+#                        location of hits of the full sequence, see helper_protein_validation_fullseq_hit_is_eligible())
 #  $opt_HHR:             REF to 2D hash of option values, see top of sqp_opts.pm for description
 #  $ofile_info_HHR:      REF to 2D hash of output file information, ADDED TO HERE
 #
@@ -9029,23 +10163,25 @@ sub run_blastx_and_summarize_output {
 ################################################################# 
 sub parse_blastx_results { 
   my $sub_name = "parse_blastx_results";
-  my $nargs_exp = 8;
+  my $nargs_exp = 9;
   if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
 
-  my ($blastx_summary_file, $ftr_results_prefix, $seq_name_AR, $seq_len_HR, $ftr_info_AHR, $ftr_results_HAHR, $opt_HHR, $ofile_info_HHR) = @_;
+  my ($blastx_summary_file, $ftr_results_prefix_AR, $seq_name_AR, $seq_len_HR, $ftr_info_AHR, $ftr_results_HAHR, $stg_results_HHHR, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
 
   # printf("in $sub_name, blastx_summary_file: $blastx_summary_file\n");
 
-  # deal with input ftr_results_prefix
-  if(($ftr_results_prefix ne "p_") && 
-     ($ftr_results_prefix ne "pc_") && 
-     ($ftr_results_prefix ne "pl_")) { 
-    ofile_FAIL("ERROR in $sub_name, unexpected ftr_results_prefix $ftr_results_prefix", 1, $FH_HR);
+  # deal with input ftr_results_prefix_AR
+  foreach my $ftr_results_prefix (@{$ftr_results_prefix_AR}) { 
+    if(($ftr_results_prefix ne "p_") && 
+       ($ftr_results_prefix ne "pc_") && 
+       ($ftr_results_prefix ne "pl_") && 
+       ($ftr_results_prefix ne "pcl_")) { 
+      ofile_FAIL("ERROR in $sub_name, unexpected ftr_results_prefix $ftr_results_prefix", 1, $FH_HR);
+    }
   }
-  my $do_longest = ($ftr_results_prefix eq "pl_") ? 1 : 0;
-  my $do_ignore_fullseq = ($ftr_results_prefix eq "pc_") ? 1 : 0;
-
-  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+  my $xhsfract = opt_Get("--xhsfract", $opt_HHR);
 
   utl_FileValidateExistsAndNonEmpty($blastx_summary_file, "blastx summary file", $sub_name, 1, $FH_HR);
   my $nftr = scalar(@{$ftr_info_AHR});
@@ -9079,6 +10215,7 @@ sub parse_blastx_results {
   my $t_ftr_idx  = undef; # feature index target (subject) pertains to [0..$nftr-1]
   my $t_ftr_nsgm = undef; # number of segmens in the target feature 
   my $t_strand   = undef; # summary strand of feature $t_ftr_idx
+  my $t_slen     = undef; # length of target (subject) protein, parsed from SLEN line
   my %cur_H = (); # values for current hit (HSP)
   
   # 
@@ -9149,6 +10286,7 @@ sub parse_blastx_results {
           ofile_FAIL("ERROR in $sub_name, reading $blastx_summary_file, unable to parse HACC line $line", 1, $FH_HR);
         }
         $t_ftr_nsgm = vdr_FeatureNumSegments($ftr_info_AHR, $t_ftr_idx);
+        $t_slen     = undef; # SLEN line for this target, if any, follows this HACC line
       }
       elsif($key eq "SLEN") { 
         if((! defined $cur_H{"QACC"}) || (! defined $cur_H{"HACC"})) { 
@@ -9158,6 +10296,9 @@ sub parse_blastx_results {
           ofile_FAIL("ERROR in $sub_name, reading $blastx_summary_file, unable to parse blastx summary SLEN line $line", 1, $FH_HR);
         }
         $cur_H{$key} = $value;
+        # %cur_H is reset after each HSP but SLEN is only reported once per target,
+        # so also keep it in $t_slen which persists until the next HACC line
+        $t_slen = $value;
       }
       elsif($key eq "HSP") { 
         if((! defined $cur_H{"QACC"}) || (! defined $cur_H{"HACC"})) { 
@@ -9254,12 +10395,10 @@ sub parse_blastx_results {
             my ($blast_qstart, $blast_qstop) = ($1, $2);
             my $blast_strand = ($blast_qstart <= $blast_qstop) ? "+" : "-";
             
-            # should we store this query/target/hit trio?
-            # we do if A, B, C, D are all TRUE and at least one of X or Y or Z is TRUE
-            #  A. this query/target pair is compatible (query is full sequence or correct CDS feature) 
-            #     if $do_ignore_fullseq, then we do not allow query to be the full sequence
-            #  B. if --xlongest not used: this is the highest scoring hit for this feature for this sequence (query/target pair)? 
-            #     if --xlongest is  used: this is the longest hit (query coords) for this feature for this sequence (query/target pair)? 
+            # should we store this query/target/hit trio, and as which stored hit(s)?
+            # the hit is usable for target CDS feature t if A, C and D are all TRUE and at least one of X or Y or Z is TRUE:
+            #  A. the query is the predicted CDS of feature t, or the query is the full sequence and the hit is on the
+            #     strand and in the location of CDS t (see helper_protein_validation_fullseq_hit_is_eligible())
             #  C. query length (full length seq or predicted CDS) is at least <x> nt from --minpvlen
             #  D. --xnoid NOT used OR alignment is not full length and 100% identical (--xnoid is an option used for
             #     testing training sets where we want to ignore self hits)
@@ -9270,31 +10409,19 @@ sub parse_blastx_results {
             #  Y. hit score is above minimum (--xlonescore)
             #  Z. query is the full sequence ($q_ftr_idx == -1) and blast hit overlaps by at least 1 nt 
             #     with a nucleotide prediction for the current target CDS
+            #
+            # a usable hit is stored as each prefix in @{$ftr_results_prefix_AR} that takes hits of its query
+            # ("pc_" and "pcl_" take only hits of the predicted CDS) for which B is TRUE:
+            #  B. for "p_" and "pc_": this is the highest scoring hit so far for this sequence/feature
+            #     for "pl_" and "pcl_": this is the longest hit (query coords) so far for this sequence/feature
 
             my $blast_hit_qlen = abs($blast_qstart - $blast_qstop) + 1;
-            my $a_true = ((($q_ftr_idx == -1) && (! $do_ignore_fullseq)) || ($q_ftr_idx == $t_ftr_idx)) ? 1 : 0; # query is full sequence (and !do_ignore_fullseq) OR query is fetched CDS that pertains to target
-            my $b_true = undef;
-            if(! $do_longest) { 
-              $b_true = ((! defined $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) ||  # first hit, so must be highest score
-                         ($cur_H{"RAWSCORE"} > $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) || # highest scoring hit
-                         (($cur_H{"RAWSCORE"} == $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) && ($ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "q_ftr_idx")} == -1) && ($t_ftr_nsgm > 1))) 
-                  ? 1 : 0; 
-                  # the final possibility in the 3 way if is: 
-                  #  - tied for highest scoring, and 
-                  #  - current highest scoring is to full seq, and 
-                  #  - CDS has multiple segments
-                  # this allows a feature that has a stop codon in multiple segments to match better to the feature seq instead of the full seq (e.g. fluC GM968015 "1..728:+,957..957:+" (which is like NC_006312)
-            }
-            else { 
-              $b_true = ((! defined $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) ||  # first hit, so must be longest
-                         ($blast_hit_qlen > $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "len")}) || # longest hit
-                         (($blast_hit_qlen == $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "len")}) && ($ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "q_ftr_idx")} == -1) && ($t_ftr_nsgm > 1))) 
-                  ? 1 : 0; # longest hit
-                  # the final possibility in the 3 way if is: 
-                  #  - tied for longest 
-                  #  - current longest is to full seq, and 
-                  #  - CDS has multiple segments
-                  # this allows a feature that has a stop codon in multiple segments to match better to the feature seq instead of the full seq (e.g. fluC GM968015 "1..728:+,957..957:+" (which is like NC_006312)
+            my $is_fullseq = ($q_ftr_idx == -1) ? 1 : 0;
+            my $a_true = (($is_fullseq) || ($q_ftr_idx == $t_ftr_idx)) ? 1 : 0; # query is full sequence OR query is fetched CDS that pertains to target
+            if(($a_true) && ($is_fullseq) && 
+               (! helper_protein_validation_fullseq_hit_is_eligible($ftr_results_HAHR->{$seq_name}, $t_ftr_idx, $ftr_info_AHR, $blast_qstart, $blast_qstop, $blast_strand, $xhsfract, 
+                                                                    ((defined $stg_results_HHHR) && (defined $stg_results_HHHR->{$seq_name}{"std.cdt.bs"})) ? $stg_results_HHHR->{$seq_name}{"std.cdt.bs"} : undef, $FH_HR))) { 
+              $a_true = 0; # hit of full sequence is not on the strand and in the location of the target CDS
             }
 
             my $c_true = ($q_len >= $minpvlen) ? 1 : 0; # length >= --minpvlen
@@ -9308,7 +10435,7 @@ sub parse_blastx_results {
                 $d_true = 1; 
               }
             }
-            if($a_true && $b_true && $c_true && $d_true) { 
+            if($a_true && $c_true && $d_true) { 
               my $x_true = ($q_ftr_idx != -1) ? 1 : 0; # D is true if query is a single CDS as opposed to full sequence
               my $y_true = ($cur_H{"RAWSCORE"} >= $xlonescore) ? 1 : 0; # E is true if raw score exceeds --xlonescore
               my $z_true = 0; 
@@ -9321,94 +10448,172 @@ sub parse_blastx_results {
                 }
               }
               if($x_true || $y_true || $z_true) { 
-                # store the hit
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "qstart")}  = $blast_qstart;
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "qstop")}   = $blast_qstop;
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")}  = $blast_strand;
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "len")}     = $blast_hit_qlen;
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "query")}   = $cur_H{"QACC"};
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}   = $cur_H{"RAWSCORE"};
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "frame")}   = $cur_H{"FRAME"};
-                $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "q_ftr_idx")} = $q_ftr_idx;
-                # p_strand is actually complicated to set:
-                # if q_ftr_idx == -1, query is the full sequence in which case we use blast_strand from output
-                # if q_ftr_idx != -1, query is a single CDS so blast_strand will be + if same strand as target, - if opposite 
-                if($q_ftr_idx == -1) { 
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = $blast_strand;
-                }
-                else { 
-                  # query is a single CDS, if blast_strand is "+" this means that it agrees with 
-                  # strand of the CDS, if blast_strand is "-" then it disagrees
-                  if(! defined $t_strand) { 
-                    ofile_FAIL("ERROR in $sub_name, reading $blastx_summary_file, unable to set strand of hit because t_strand is undef", 1, $FH_HR);
-                  }
-                  if($blast_strand eq "+") { 
-                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = $t_strand;
-                  } 
-                  elsif($t_strand eq "+") { # blast_strand is "-"
-                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = "-";
-                  }
-                  elsif($t_strand eq "-") { # blast_strand is "-"
-                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = "+";
-                  }
-                  else { # blast_strand is "-", t_strand is not "+" or "-", should be "?"
-                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = "?";
-                  }
-                }
-                if(defined $cur_H{"INS"}) { 
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "ins")} = $cur_H{"INS"};
-                }
-                else { 
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "ins")} = undef;
-                }
-                if(defined $cur_H{"DEL"}) { 
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "del")} = $cur_H{"DEL"};
-                }
-                else { 
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "del")} = undef;
-                }
-                if((defined $cur_H{"SRANGE"}) && ($cur_H{"SRANGE"} =~ /^(\d+)..(\d+)$/)) { 
-                  ($ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "hstart")}, $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "hstop")}) = 
-                      ($1, $2);
-                }
-                else { 
-                  ofile_FAIL("ERROR in $sub_name, trying to store hit but don't have defined and parseable SRANGE line (seq: $seq_name, line: $line_idx)\n", 1, $FH_HR);
-                }
-                if(defined $cur_H{"QSTOP"}) { 
-                  if(! defined $cur_H{"HSTOP"}) { 
-                    ofile_FAIL("ERROR in $sub_name, read QSTOP but not HSTOP line (seq: $seq_name, line: $line_idx)\n", 1, $FH_HR);
-                  }
-                  # we want to store only the first (5'-most) stop codon
-                  # query is the sequence, subject is the model (protein sequence)
-                  my $first_qstop = $cur_H{"QSTOP"};
-                  $first_qstop =~ s/\;.*$//; # remove first ';' and anything after it
-                  if($q_ftr_idx != -1) { # query is a feature, not the full sequence, so we need to determine coords in full seq
-                    if(defined $q_coords) { # $q_coords should be defined but this is just a sanity check
-                      $first_qstop = vdr_CoordsRelativeToAbsolute($q_coords, $first_qstop, $FH_HR);
-                    }
-                    else { 
-                      $first_qstop = "-"
-                    }
-                  }
-                  my $first_hstop = $cur_H{"HSTOP"};
-                  $first_hstop =~ s/\;.*$//; # remove first ';' and anything after it
-                  # check to see if the stop position exceeds the reference (model) length for the CDS
-                  # this is possible if there are proteins in the blastx library that are longer than the reference (model CDS)
-                  # this was a bug up until v1.6.4; logged as github issue #84
-                  if(vdr_CoordsMax(vdr_CoordsProteinToNucleotide($first_hstop, $FH_HR), $FH_HR) > vdr_CoordsLength($ftr_info_AHR->[$t_ftr_idx]{"coords"}, $FH_HR)) {
-                    $first_hstop = "VADRNULL"; # we can't determine the reference positions, we'll eventually report '-' for mdl_coords
+                foreach my $ftr_results_prefix (@{$ftr_results_prefix_AR}) { 
+                  my $do_longest        = (($ftr_results_prefix eq "pl_") || ($ftr_results_prefix eq "pcl_")) ? 1 : 0;
+                  my $do_ignore_fullseq = (($ftr_results_prefix eq "pc_") || ($ftr_results_prefix eq "pcl_")) ? 1 : 0;
+                  if(($is_fullseq) && ($do_ignore_fullseq)) { next; }
+                  my $b_true = undef;
+                  if(! $do_longest) { 
+                    $b_true = ((! defined $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) ||  # first hit, so must be highest score
+                               ($cur_H{"RAWSCORE"} > $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) || # highest scoring hit
+                               (($cur_H{"RAWSCORE"} == $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) && ($ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "q_ftr_idx")} == -1) && ($t_ftr_nsgm > 1))) 
+                        ? 1 : 0; 
+                        # the final possibility in the 3 way if is: 
+                        #  - tied for highest scoring, and 
+                        #  - current highest scoring is to full seq, and 
+                        #  - CDS has multiple segments
+                        # this allows a feature that has a stop codon in multiple segments to match better to the feature seq instead of the full seq (e.g. fluC GM968015 "1..728:+,957..957:+" (which is like NC_006312)
                   }
                   else { 
-                    $first_hstop = vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$t_ftr_idx]{"coords"}, $first_hstop, $FH_HR);
+                    $b_true = ((! defined $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}) ||  # first hit, so must be longest
+                               ($blast_hit_qlen > $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "len")}) || # longest hit
+                               (($blast_hit_qlen == $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "len")}) && ($ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "q_ftr_idx")} == -1) && ($t_ftr_nsgm > 1))) 
+                        ? 1 : 0; # longest hit
+                        # the final possibility in the 3 way if is: 
+                        #  - tied for longest 
+                        #  - current longest is to full seq, and 
+                        #  - CDS has multiple segments
+                        # this allows a feature that has a stop codon in multiple segments to match better to the feature seq instead of the full seq (e.g. fluC GM968015 "1..728:+,957..957:+" (which is like NC_006312)
                   }
-                  my $hacc_accn = $cur_H{"HACC"};
-                  if($hacc_accn =~ /(\S+)\/\S+/) { 
-                    $hacc_accn = $1;
+                  if($b_true) { 
+                    # store the hit
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "qstart")}  = $blast_qstart;
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "qstop")}   = $blast_qstop;
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")}  = $blast_strand;
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "len")}     = $blast_hit_qlen;
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "query")}   = $cur_H{"QACC"};
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "score")}   = $cur_H{"RAWSCORE"};
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "frame")}   = $cur_H{"FRAME"};
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "q_ftr_idx")} = $q_ftr_idx;
+                    # information on the stored hit that is reported in the .fcd file
+                    # (brief 26_0602-030): the target protein, its length, the query range,
+                    # and the set of other targets tied with this one (reset here because
+                    # this hit replaces any previously stored hit for this prefix)
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "hacc")}   = $cur_H{"HACC"};
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "slen")}   = (defined $t_slen) ? $t_slen : undef;
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "qrange")} = $value;
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "tie")}    = {};
+                    # blastx reports query coordinates relative to the query, which is either
+                    # the full sequence or the predicted CDS; convert to sequence (genome)
+                    # coordinates through the query's own coordinates if the query is a CDS
+                    my $hit_scoords = undef;
+                    if($q_ftr_idx == -1) { 
+                      $hit_scoords = vdr_CoordsSegmentCreate($blast_qstart, $blast_qstop, $blast_strand, $FH_HR);
+                    }
+                    elsif(defined $q_coords) { # $q_coords should be defined, this is just a sanity check
+                      # vdr_CoordsRelativeToAbsolute() requires a plus strand relative segment,
+                      # so build one and reverse complement the result if necessary
+                      my $rel_sgm = ($blast_strand eq "+") ? 
+                          vdr_CoordsSegmentCreate($blast_qstart, $blast_qstop, "+", $FH_HR) : 
+                          vdr_CoordsSegmentCreate($blast_qstop,  $blast_qstart, "+", $FH_HR);
+                      $hit_scoords = vdr_CoordsRelativeToAbsolute($q_coords, $rel_sgm, $FH_HR);
+                      if($blast_strand eq "-") { 
+                        $hit_scoords = vdr_CoordsReverseComplement($hit_scoords, 0, $FH_HR); # 0: don't do carrots
+                      }
+                    }
+                    $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "scoords")} = $hit_scoords;
+                    # p_strand is actually complicated to set:
+                    # if q_ftr_idx == -1, query is the full sequence in which case we use blast_strand from output
+                    # if q_ftr_idx != -1, query is a single CDS so blast_strand will be + if same strand as target, - if opposite 
+                    if($q_ftr_idx == -1) { 
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = $blast_strand;
+                    }
+                    else { 
+                      # query is a single CDS, if blast_strand is "+" this means that it agrees with 
+                      # strand of the CDS, if blast_strand is "-" then it disagrees
+                      if(! defined $t_strand) { 
+                        ofile_FAIL("ERROR in $sub_name, reading $blastx_summary_file, unable to set strand of hit because t_strand is undef", 1, $FH_HR);
+                      }
+                      if($blast_strand eq "+") { 
+                        $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = $t_strand;
+                      } 
+                      elsif($t_strand eq "+") { # blast_strand is "-"
+                        $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = "-";
+                      }
+                      elsif($t_strand eq "-") { # blast_strand is "-"
+                        $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = "+";
+                      }
+                      else { # blast_strand is "-", t_strand is not "+" or "-", should be "?"
+                        $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "strand")} = "?";
+                      }
+                    }
+                    if(defined $cur_H{"INS"}) { 
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "ins")} = $cur_H{"INS"};
+                    }
+                    else { 
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "ins")} = undef;
+                    }
+                    if(defined $cur_H{"DEL"}) { 
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "del")} = $cur_H{"DEL"};
+                    }
+                    else { 
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "del")} = undef;
+                    }
+                    if((defined $cur_H{"SRANGE"}) && ($cur_H{"SRANGE"} =~ /^(\d+)..(\d+)$/)) { 
+                      ($ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "hstart")}, $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "hstop")}) = 
+                          ($1, $2);
+                      # protein coordinates of the hit, reported in the .fcd file (brief 26_0602-030);
+                      # its model coordinates are determined from the alignment once the winning
+                      # hit is known, in add_protein_validation_mdl_coords() (brief 26_0602-035)
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "pcoords")} = $1 . ".." . $2;
+                    }
+                    else { 
+                      ofile_FAIL("ERROR in $sub_name, trying to store hit but don't have defined and parseable SRANGE line (seq: $seq_name, line: $line_idx)\n", 1, $FH_HR);
+                    }
+                    if(defined $cur_H{"QSTOP"}) { 
+                      if(! defined $cur_H{"HSTOP"}) { 
+                        ofile_FAIL("ERROR in $sub_name, read QSTOP but not HSTOP line (seq: $seq_name, line: $line_idx)\n", 1, $FH_HR);
+                      }
+                      # we want to store only the first (5'-most) stop codon
+                      # query is the sequence, subject is the model (protein sequence)
+                      my $first_qstop = $cur_H{"QSTOP"};
+                      $first_qstop =~ s/\;.*$//; # remove first ';' and anything after it
+                      if($q_ftr_idx != -1) { # query is a feature, not the full sequence, so we need to determine coords in full seq
+                        if(defined $q_coords) { # $q_coords should be defined but this is just a sanity check
+                          $first_qstop = vdr_CoordsRelativeToAbsolute($q_coords, $first_qstop, $FH_HR);
+                        }
+                        else { 
+                          $first_qstop = "-"
+                        }
+                      }
+                      my $first_hstop = $cur_H{"HSTOP"};
+                      $first_hstop =~ s/\;.*$//; # remove first ';' and anything after it
+                      # check to see if the stop position exceeds the reference (model) length for the CDS
+                      # this is possible if there are proteins in the blastx library that are longer than the reference (model CDS)
+                      # this was a bug up until v1.6.4; logged as github issue #84
+                      if(vdr_CoordsMax(vdr_CoordsProteinToNucleotide($first_hstop, $FH_HR), $FH_HR) > vdr_CoordsLength($ftr_info_AHR->[$t_ftr_idx]{"coords"}, $FH_HR)) {
+                        $first_hstop = "VADRNULL"; # we can't determine the reference positions, we'll eventually report '-' for mdl_coords
+                      }
+                      else { 
+                        $first_hstop = vdr_CoordsProteinRelativeToAbsolute($ftr_info_AHR->[$t_ftr_idx]{"coords"}, $first_hstop, $FH_HR);
+                      }
+                      my $hacc_accn = $cur_H{"HACC"};
+                      if($hacc_accn =~ /(\S+)\/\S+/) { 
+                        $hacc_accn = $1;
+                      }
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "trcstop")} = "seq:" . $first_qstop . ";mdl:" . $first_hstop . ";" . $hacc_accn;
+                    }
+                    else { 
+                      $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "trcstop")} = undef;
+                    }
                   }
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "trcstop")} = "seq:" . $first_qstop . ";mdl:" . $first_hstop . ";" . $hacc_accn;
-                }
-                else { 
-                  $ftr_results_HAHR->{$seq_name}[$t_ftr_idx]{($ftr_results_prefix . "trcstop")} = undef;
+                  else { 
+                    # this hit is usable for this prefix but is not the one we are keeping
+                    # because a higher scoring (or longer) hit was already stored; if it has
+                    # the same query, raw score and query range as the stored hit then it is
+                    # tied with it, record its target so we can report the number of tied
+                    # targets in the .fcd file (brief 26_0602-030); hits of the full sequence
+                    # never reach here for "pc_" and "pcl_" (see 'next' above)
+                    my $stored_HR = $ftr_results_HAHR->{$seq_name}[$t_ftr_idx];
+                    if((defined $stored_HR->{($ftr_results_prefix . "hacc")})   && 
+                       (defined $stored_HR->{($ftr_results_prefix . "qrange")}) && 
+                       ($stored_HR->{($ftr_results_prefix . "query")}  eq $cur_H{"QACC"})     && 
+                       ($stored_HR->{($ftr_results_prefix . "score")}  == $cur_H{"RAWSCORE"}) && 
+                       ($stored_HR->{($ftr_results_prefix . "qrange")} eq $value)             && 
+                       ($stored_HR->{($ftr_results_prefix . "hacc")}   ne $cur_H{"HACC"})) { 
+                      $stored_HR->{($ftr_results_prefix . "tie")}{$cur_H{"HACC"}} = 1;
+                    }
+                  }
                 }
               }
             }
@@ -9431,6 +10636,7 @@ sub parse_blastx_results {
       %cur_H = (); 
       $cur_H{"QACC"} = $save_qacc; # save QACC
       $t_ftr_idx = undef;
+      $t_slen    = undef;
     }
   } # end of 'while($my $line = <IN>)'
   close(IN);
@@ -9766,6 +10972,14 @@ sub parse_hmmer_domtblout {
           $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_query"}  = $source_val;
           $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_score"}  = $hit_score;
           $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_frame"}  = convert_esl_translate_to_blastx_frame($frame, $FH_HR);
+          # information on the selected hit reported in the .fcd file (brief 26_0602-030);
+          # with --pv_hmmer the 'protein' is the HMM, so there is no source accession to
+          # report for p_ftr and no set of tied targets
+          $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_q_ftr_idx"} = $seq_ftr_idx;
+          $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_hacc"}    = $mdl_name;
+          $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_slen"}    = $mdl_len;
+          $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_pcoords"} = $hmm_from . ".." . $hmm_to;
+          $ftr_results_HAHR->{$seq_name}[$mdl_ftr_idx]{"p_scoords"} = $hmmer_env_nt_coords;
         } # end of 'if($x_true || $y_true)'
       } # end of 'if($a_true && $b_true && $c_true)'
     } # end of 'if($line !~ m/^\#/)'
@@ -9973,6 +11187,44 @@ sub helper_blastx_breakdown_max_indel_str {
 }
 
 #################################################################
+# Subroutine: helper_blastx_query_strand
+# Incept:     EPN, Tue Oct  6 2026 (w/Claude)
+#
+# Purpose: Determine the strand of a blastx alignment relative to
+#          the blastx query sequence, for converting blastx query
+#          positions to sequence coordinates.
+#
+#          If the query is the full sequence, this is $blastx_strand.
+#          If the query is a single fetched feature, the feature was
+#          fetched in its own orientation (e.g. reverse complemented
+#          if it is on the negative strand), so the alignment is to
+#          the positive strand of the query if $blastx_strand matches
+#          the strand of the feature in the sequence ($ftr_scoords)
+#          and to the negative strand of the query otherwise.
+#
+# Arguments:
+#   $blastx_strand: strand of blastx hit (a 'p_strand' value in ftr_results)
+#   $is_feature:    '1' if blastx query is a fetched feature, '0' if full sequence
+#   $ftr_scoords:   sequence coords of the feature, only used if $is_feature
+#   $FH_HR:         ref to hash of file handles, including 'log'
+#
+# Returns:  "+" or "-"
+#
+#################################################################
+sub helper_blastx_query_strand {
+  my $sub_name  = "helper_blastx_query_strand";
+  my $nargs_expected = 4;
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+
+  my ($blastx_strand, $is_feature, $ftr_scoords, $FH_HR) = (@_);
+
+  if(! $is_feature) { 
+    return $blastx_strand;
+  }
+  return ($blastx_strand eq vdr_FeatureSummaryStrand($ftr_scoords, $FH_HR)) ? "+" : "-";
+}
+
+#################################################################
 # Subroutine: helper_blastx_max_indel_token_to_alt_coords
 # Incept:     EPN, Tue May 25 18:42:57 2021
 #
@@ -9982,8 +11234,12 @@ sub helper_blastx_breakdown_max_indel_str {
 #
 # Arguments:
 #   $is_insert:     '1' if this is an insert, '0' if delete
-#   $spos:          sequence position of indel
-#   $aa_mpos:       amino acid position of indel
+#   $spos:          query sequence position of indel, from parse_blast.pl: for an insert, the
+#                   position just before the insert if the blastx alignment is to the positive
+#                   strand of the query and the position just after the insert if it is to the
+#                   negative strand of the query; for a delete, the position just prior to (5'
+#                   of) the deletion
+#   $aa_mpos:       amino acid (subject) position after which the indel occurs
 #   $len:           length of indel in nucleotides
 #   $is_feature:    '1' if sequence is a feature so $ins_spos is relative to the feature coords $ftr_coords
 #                   '0' if sequence is a the full sequence (not a feature) so $ins_spos is absolute coords
@@ -9992,19 +11248,30 @@ sub helper_blastx_breakdown_max_indel_str {
 #   $ftr_strand:    feature summary strand
 #   $blastx_strand: strand of blastx query 
 #   $seq_len:       total length of sequence
+#   $mdl_len:       total length of model
+#   $runs_AR:       REF to compact sequence to model position map for the sequence, from
+#                   helper_ua2rf_runs_create(), undef if sequence was not aligned, in which
+#                   case model coords are determined from $aa_mpos
 #   $FH_HR:         ref to hash of file handles, including 'log'
 #             
 # Returns:  2 values:
 #           $alt_scoords: alert sequence coords string
 #           $alt_mcoords: alert model    coords string
 #
+#           If $runs_AR is defined, model coords are determined from the alignment: 
+#           for an insert, the model position that the sequence position just before 
+#           the insert (in the direction of the feature) maps to (the same way all
+#           alert model coords are determined: an inserted position maps to the model
+#           position it follows); for a delete, the $len model positions after the 
+#           model position the sequence position just before the deletion maps to.
+#
 #################################################################
 sub helper_blastx_max_indel_token_to_alt_coords {
   my $sub_name  = "helper_blastx_max_indel_token_to_alt_coords";
-  my $nargs_expected = 11;
+  my $nargs_expected = 13;
   if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
   
-  my ($is_insert, $spos, $aa_mpos, $len, $is_feature, $ftr_scoords, $ftr_mcoords, $ftr_strand, $blastx_strand, $seq_len, $FH_HR) = (@_);
+  my ($is_insert, $spos, $aa_mpos, $len, $is_feature, $ftr_scoords, $ftr_mcoords, $ftr_strand, $blastx_strand, $seq_len, $mdl_len, $runs_AR, $FH_HR) = (@_);
 
   # printf("in $sub_name\n\tspos: $spos\n\taa_mpos: $aa_mpos\n\tlen: $len\n\tis_feature: $is_feature\n\tftr_scoords: $ftr_scoords\n\tftr_mcoords: $ftr_mcoords\n\tblastx_strand: $blastx_strand\n\tseq_len: $seq_len\n\n");
 
@@ -10016,24 +11283,50 @@ sub helper_blastx_max_indel_token_to_alt_coords {
   my $alt_scoords      = undef; # to return: alert sequence coords string
   my $alt_mcoords      = undef; # to return: alert model    coords string
 
+  # determine strand of the blastx alignment relative to the blastx query, see
+  # helper_blastx_query_strand(). Prior to this, $ftr_strand and $blastx_strand were
+  # used directly for feature queries, which gave incorrect sequence coords for
+  # negative strand features and could cause a fatal error on an insert near
+  # the 5' end of the feature (negative relative stop position).
+  my $query_blastx_strand = helper_blastx_query_strand($blastx_strand, $is_feature, $ftr_scoords, $FH_HR);
+
   if($is_insert) { 
     # determine sequence coordinates
     # determine coordinates in full sequence, this is complicated by fact that blastx query can be full seq or a single feature
-    if(($is_feature && ($ftr_strand eq "+")) || ((! $is_feature) && ($blastx_strand eq "+"))) { 
-      # blast alignment is to positive strand
-      $relative_scoords = vdr_CoordsSegmentCreate($spos, $spos + $len - 1, $blastx_strand, $FH_HR);
+    # $spos is the query position just before (positive strand) or just after
+    # (negative strand) the inserted nucleotides
+    if($query_blastx_strand eq "+") {
+      # blast alignment is to positive strand of query
+      $relative_scoords = vdr_CoordsSegmentCreate($spos + 1, $spos + $len, "+", $FH_HR);
     }
     else { 
-      # blast alignment is to negative strand
-      $relative_scoords = vdr_CoordsSegmentCreate($spos, $spos - $len + 1, $blastx_strand, $FH_HR);
+      # blast alignment is to negative strand of query
+      $relative_scoords = vdr_CoordsSegmentCreate($spos + $len, $spos + 1, "-", $FH_HR);
     }
     $absolute_scoords = ($is_feature) ? 
         $ftr_scoords : vdr_CoordsSegmentCreate(1, $seq_len, "+", $FH_HR); # the full sequence
-    $alt_scoords = sprintf("seq:%s;", vdr_CoordsRelativeToAbsolute($absolute_scoords, $relative_scoords, $FH_HR));
+    my $ins_scoords = vdr_CoordsRelativeToAbsolute($absolute_scoords, $relative_scoords, $FH_HR);
+    $alt_scoords = sprintf("seq:%s;", $ins_scoords);
     
     # determine model coordinates
+    # if the sequence was aligned: the model position that the sequence position 
+    # just before the first inserted position (in the direction of the feature) maps to
+    my $ins_mpos = undef;
+    my @ins_sstart_A  = ();
+    my @ins_sstrand_A = ();
+    if(defined $runs_AR) { 
+      vdr_FeatureStartStopStrandArrays($ins_scoords, \@ins_sstart_A, undef, \@ins_sstrand_A, $FH_HR);
+      my $prv_spos = ($ins_sstrand_A[0] eq "-") ? ($ins_sstart_A[0] + 1) : ($ins_sstart_A[0] - 1);
+      if(($prv_spos >= 1) && ($prv_spos <= $seq_len)) { 
+        $ins_mpos = abs(helper_ua2rf_runs_lookup($runs_AR, $prv_spos, $FH_HR));
+      }
+    }
+    if(defined $ins_mpos) { 
+      $alt_mcoords = sprintf("mdl:%s;", vdr_CoordsSegmentCreate($ins_mpos, $ins_mpos, $ins_sstrand_A[0], $FH_HR));
+    }
+    # otherwise determine model coordinates from the protein position
     # see github issue #84: report VADRNULL mdl coords if subject insert position exceeds reference CDS frame (over-length library protein)
-    if(vdr_CoordsProteinRelativeExceedsAbsolute($ftr_mcoords, vdr_CoordsSegmentCreate($aa_mpos, $aa_mpos, "+", $FH_HR), $FH_HR)) {
+    elsif(vdr_CoordsProteinRelativeExceedsAbsolute($ftr_mcoords, vdr_CoordsSegmentCreate($aa_mpos, $aa_mpos, "+", $FH_HR), $FH_HR)) {
       $alt_mcoords = "mdl:VADRNULL;";
     }
     else {
@@ -10051,15 +11344,42 @@ sub helper_blastx_max_indel_token_to_alt_coords {
   }
   else { # delete
     # determine sequence coordinates
-    $relative_scoords = vdr_CoordsSegmentCreate($spos, $spos, $blastx_strand, $FH_HR);
+    # use $query_blastx_strand (not $blastx_strand), else for a negative strand feature query
+    # the returned single position is reported on the wrong (+) strand
+    $relative_scoords = vdr_CoordsSegmentCreate($spos, $spos, $query_blastx_strand, $FH_HR);
     $absolute_scoords = ($is_feature) ? 
         $ftr_scoords : vdr_CoordsSegmentCreate(1, $seq_len, "+", $FH_HR); # the full sequence
-    $alt_scoords = sprintf("seq:%s;", vdr_CoordsRelativeToAbsolute($absolute_scoords, $relative_scoords, $FH_HR));
+    my $del_scoords = vdr_CoordsRelativeToAbsolute($absolute_scoords, $relative_scoords, $FH_HR);
+    $alt_scoords = sprintf("seq:%s;", $del_scoords);
     
     # determine model coordinates
+    # if the sequence was aligned: the $len model positions after (in the direction of 
+    # the feature) the model position that the sequence position just before the 
+    # deletion maps to, limited to the model
+    my $del_mcoords = undef;
+    if(defined $runs_AR) { 
+      my @del_sstart_A  = ();
+      my @del_sstrand_A = ();
+      vdr_FeatureStartStopStrandArrays($del_scoords, \@del_sstart_A, undef, \@del_sstrand_A, $FH_HR);
+      if(($del_sstart_A[0] >= 1) && ($del_sstart_A[0] <= $seq_len)) { 
+        my $prv_mpos = abs(helper_ua2rf_runs_lookup($runs_AR, $del_sstart_A[0], $FH_HR));
+        if($del_sstrand_A[0] eq "-") { 
+          if($prv_mpos > 1) { 
+            $del_mcoords = vdr_CoordsSegmentCreate($prv_mpos - 1, (($prv_mpos - $len) >= 1) ? ($prv_mpos - $len) : 1, "-", $FH_HR);
+          }
+        }
+        elsif($prv_mpos < $mdl_len) { 
+          $del_mcoords = vdr_CoordsSegmentCreate($prv_mpos + 1, (($prv_mpos + $len) <= $mdl_len) ? ($prv_mpos + $len) : $mdl_len, "+", $FH_HR);
+        }
+      }
+    }
     my $aa_len = $len / 3;
+    if(defined $del_mcoords) { 
+      $alt_mcoords = sprintf("mdl:%s;", $del_mcoords);
+    }
+    # otherwise determine model coordinates from the protein positions
     # see github issue #84: report VADRNULL mdl coords if subject deletion position exceeds reference CDS frame (over-length library protein)
-    if(vdr_CoordsProteinRelativeExceedsAbsolute($ftr_mcoords, vdr_CoordsSegmentCreate($aa_mpos+1, $aa_mpos+$aa_len, "+", $FH_HR), $FH_HR)) {
+    elsif(vdr_CoordsProteinRelativeExceedsAbsolute($ftr_mcoords, vdr_CoordsSegmentCreate($aa_mpos+1, $aa_mpos+$aa_len, "+", $FH_HR), $FH_HR)) {
       $alt_mcoords = "mdl:VADRNULL;";
     }
     else {
@@ -10179,6 +11499,462 @@ sub helper_protein_validation_check_overlap {
 }
 
 #################################################################
+# Subroutine:  add_protein_validation_mdl_coords()
+# Incept:      EPN, Tue Oct 20 2026 (w/Claude)
+#
+# Purpose:    For each CDS of each sequence, determine the model
+#             coordinates of the selected protein validation hit
+#             ("p_scoords", in sequence coordinates) by mapping it
+#             through the sequence's alignment to the model, and
+#             store them as "p_mcoords" (reported in the .fcd file).
+#             Each segment of the hit is mapped separately, and each
+#             endpoint is mapped the same way VADR maps sequence
+#             coordinates to model coordinates for alerts: an aligned
+#             position maps to its model position, and an inserted
+#             position maps to the model position the insertion 
+#             follows, or to 0 if it is before model position 1. So
+#             a segment entirely within one insertion maps to a 
+#             single model position. If there is no alignment for 
+#             the sequence, "p_mcoords" is undefined.
+#
+#             Must be called after add_protein_validation_alerts(),
+#             which determines the selected hit. The alignment map of 
+#             each sequence is no longer needed after this and is
+#             deleted from %{$seq_ua2rf_HAR}.
+#
+# Arguments:
+#  $seq_name_AR:      REF to array of sequence names
+#  $ftr_info_AHR:     REF to array of hashes with feature info
+#  $ftr_results_HAHR: REF to feature results HAH, ADDED TO HERE
+#  $seq_ua2rf_HAR:    REF to hash of compact sequence to model position maps,
+#                     from helper_ua2rf_runs_create(), key is sequence name,
+#                     REMOVED FROM HERE
+#  $FH_HR:            REF to hash of file handles
+#
+# Returns:    void
+#
+# Dies:       never
+#
+#################################################################
+sub add_protein_validation_mdl_coords { 
+  my $sub_name = "add_protein_validation_mdl_coords";
+  my $nargs_exp = 5;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($seq_name_AR, $ftr_info_AHR, $ftr_results_HAHR, $seq_ua2rf_HAR, $FH_HR) = @_;
+
+  my $nftr = scalar(@{$ftr_info_AHR});
+  foreach my $seq_name (@{$seq_name_AR}) { 
+    my $runs_AR = $seq_ua2rf_HAR->{$seq_name}; # undef if sequence was not aligned
+    if(defined $ftr_results_HAHR->{$seq_name}) { 
+      for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+        if(defined $ftr_results_HAHR->{$seq_name}[$ftr_idx]) { 
+          my $ftr_results_HR = $ftr_results_HAHR->{$seq_name}[$ftr_idx];
+          delete $ftr_results_HR->{"p_mcoords"};
+          if((defined $runs_AR) && (defined $ftr_results_HR->{"p_scoords"})) { 
+            my $mcoords = helper_ua2rf_runs_coords_to_mdl_coords($runs_AR, $ftr_results_HR->{"p_scoords"}, $FH_HR);
+            if(defined $mcoords) { 
+              $ftr_results_HR->{"p_mcoords"} = $mcoords;
+            }
+          }
+        }
+      }
+    }
+    delete $seq_ua2rf_HAR->{$seq_name};
+  }
+
+  return;
+}
+
+#################################################################
+# Subroutine:  helper_ua2rf_runs_create()
+# Incept:      EPN, Tue Oct 20 2026 (w/Claude)
+#
+# Purpose:    Create a compact copy of a map of unaligned sequence
+#             positions to model (RF) positions, as filled in 
+#             parse_stk_and_add_alignment_cds_and_mp_alerts(). The 
+#             map is stored as runs: maximal stretches of sequence
+#             positions that are either all aligned to consecutive 
+#             model positions, or all inserted after the same model
+#             position. Each run is an array: 
+#             [<first sequence position>, <map value of that position>],
+#             the map value is the model position for an aligned run,
+#             and <= 0 for an inserted run (see $ua2rf_AR below).
+#             Positions in a run are aligned if the map value is > 0.
+#             The number of runs is about twice the number of indels,
+#             so this is much smaller than the full map.
+#
+# Arguments:
+#  $ua2rf_AR:  REF to array that maps unaligned positions to model positions
+#              [1..$uapos..$ualen]: model position that unaligned position $uapos aligns to 
+#              if $ua2rf_A[$uapos] <  0, $uapos inserts *after* model posn (-1 * $ua2rf_A[$uapos])
+#              if $ua2rf_A[$uapos] == 0, $uapos inserts *before* model posn 1
+#              $ua2rf_A[0] is invalid
+#  $FH_HR:     REF to hash of file handles
+#
+# Returns:    REF to array of runs, in order of sequence position
+#
+# Dies:       if any element [1..$ualen] of @{$ua2rf_AR} is undefined
+#
+#################################################################
+sub helper_ua2rf_runs_create { 
+  my $sub_name = "helper_ua2rf_runs_create";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ua2rf_AR, $FH_HR) = @_;
+
+  my @runs_A = ();
+  my $ualen  = scalar(@{$ua2rf_AR}) - 1;
+  my $prv    = undef;
+  for(my $uapos = 1; $uapos <= $ualen; $uapos++) { 
+    my $cur = $ua2rf_AR->[$uapos];
+    if(! defined $cur) { 
+      ofile_FAIL("ERROR in $sub_name, map value undefined for sequence position $uapos", 1, $FH_HR);
+    }
+    if((! defined $prv) || 
+       (($cur >  0) && (($prv <= 0) || ($cur != ($prv + 1)))) || 
+       (($cur <= 0) && (($prv >  0) || ($cur != $prv)))) { 
+      push(@runs_A, [$uapos, $cur]); 
+    }
+    $prv = $cur;
+  }
+  push(@runs_A, [($ualen + 1), 0]); # sentinel: one position past the end of the sequence
+
+  return \@runs_A;
+}
+
+#################################################################
+# Subroutine:  helper_ua2rf_runs_lookup()
+# Incept:      EPN, Tue Oct 20 2026 (w/Claude)
+#
+# Purpose:    Given a compact sequence to model position map from
+#             helper_ua2rf_runs_create(), return the map value of 
+#             sequence position $pos, the same value as element
+#             $pos of the full map it was created from: the model
+#             position $pos aligns to if > 0, else -1 * the model 
+#             position $pos is inserted after (0 if before model
+#             position 1).
+#
+# Arguments:
+#  $runs_AR:   REF to array of runs from helper_ua2rf_runs_create()
+#  $pos:       sequence position
+#  $FH_HR:     REF to hash of file handles
+#
+# Returns:    map value of $pos
+#
+# Dies:       if $pos is not a valid sequence position
+#
+#################################################################
+sub helper_ua2rf_runs_lookup { 
+  my $sub_name = "helper_ua2rf_runs_lookup";
+  my $nargs_exp = 3;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($runs_AR, $pos, $FH_HR) = @_;
+
+  my $nruns = scalar(@{$runs_AR}) - 1; # final run is a sentinel
+  if(($pos < 1) || ($pos >= $runs_AR->[$nruns][0])) { 
+    ofile_FAIL("ERROR in $sub_name, position $pos is outside the sequence", 1, $FH_HR);
+  }
+  # binary search for the run that includes $pos
+  my ($lo, $hi) = (0, $nruns - 1);
+  while($lo < $hi) { 
+    my $mid = int(($lo + $hi + 1) / 2);
+    if($runs_AR->[$mid][0] <= $pos) { $lo = $mid; }
+    else                            { $hi = $mid - 1; }
+  }
+  my ($run_start, $run_val) = @{$runs_AR->[$lo]};
+
+  # aligned runs are consecutive model positions, all positions of an inserted run have the same value
+  return ($run_val > 0) ? ($run_val + ($pos - $run_start)) : $run_val;
+}
+
+#################################################################
+# Subroutine:  helper_ua2rf_runs_coords_to_mdl_coords()
+# Incept:      EPN, Wed Oct 21 2026 (w/Claude)
+#
+# Purpose:    Given a compact sequence to model position map from
+#             helper_ua2rf_runs_create() and a sequence coordinates
+#             string, return the corresponding model coordinates 
+#             string, by mapping each segment endpoint separately the
+#             same way VADR maps sequence coordinates to model 
+#             coordinates for alerts: an aligned position maps to its
+#             model position, and an inserted position maps to the 
+#             model position the insertion follows, or to 0 if it is
+#             before model position 1. Each segment keeps its strand.
+#
+# Arguments:
+#  $runs_AR:   REF to array of runs from helper_ua2rf_runs_create()
+#  $scoords:   sequence coordinates string
+#  $FH_HR:     REF to hash of file handles
+#
+# Returns:    model coordinates string, or undef if any endpoint 
+#             of $scoords is not a position of the sequence
+#
+# Dies:       never
+#
+#################################################################
+sub helper_ua2rf_runs_coords_to_mdl_coords { 
+  my $sub_name = "helper_ua2rf_runs_coords_to_mdl_coords";
+  my $nargs_exp = 3;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($runs_AR, $scoords, $FH_HR) = @_;
+
+  my $seq_len = $runs_AR->[(scalar(@{$runs_AR}) - 1)][0] - 1; # final run is a sentinel one position past the end of the sequence
+  my @start_A  = ();
+  my @stop_A   = ();
+  my @strand_A = ();
+  my $nsgm = vdr_FeatureStartStopStrandArrays($scoords, \@start_A, \@stop_A, \@strand_A, $FH_HR);
+  my $mcoords = "";
+  for(my $s = 0; $s < $nsgm; $s++) { 
+    if(($start_A[$s] < 1) || ($start_A[$s] > $seq_len) || 
+       ($stop_A[$s]  < 1) || ($stop_A[$s]  > $seq_len)) { 
+      return undef;
+    }
+    if($s > 0) { $mcoords .= ","; }
+    $mcoords .= vdr_CoordsSegmentCreate(abs(helper_ua2rf_runs_lookup($runs_AR, $start_A[$s], $FH_HR)), 
+                                        abs(helper_ua2rf_runs_lookup($runs_AR, $stop_A[$s],  $FH_HR)), 
+                                        $strand_A[$s], $FH_HR);
+  }
+
+  return $mcoords;
+}
+
+#################################################################
+# Subroutine:  helper_protein_validation_select_hit()
+# Incept:      EPN, Mon Oct 19 2026 (w/Claude)
+#
+# Purpose:    Choose which stored protein validation hit of a CDS 
+#             gives its protein-based prediction and alerts: the one
+#             that causes the fewest fatal alerts, then the fewest 
+#             alerts, preferring (in case of ties) "p_", then "pc_",
+#             then "pl_", then "pcl_" (see parse_blastx_results()).
+#
+# Arguments:
+#  $ftr_results_HR:  REF to feature results for this sequence and CDS
+#  $alt_str_HHR:     REF to alert strings, 1D key: stored hit prefix, 2D key: alert code
+#  $prefix_AR:       REF to array of stored hit prefixes that are candidates
+#  $ftr_info_AHR:    REF to array of hashes with feature info
+#  $alt_info_HHR:    REF to the alert info hash of arrays
+#  $ftr_idx:         feature index of the CDS
+#  $FH_HR:           REF to hash of file handles
+#
+# Returns:    prefix of the chosen hit; "p_" if there are no hits
+#
+# Dies:       never
+#
+#################################################################
+sub helper_protein_validation_select_hit { 
+  my $sub_name = "helper_protein_validation_select_hit";
+  my $nargs_exp = 7;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_results_HR, $alt_str_HHR, $prefix_AR, $ftr_info_AHR, $alt_info_HHR, $ftr_idx, $FH_HR) = @_;
+
+  my %is_candidate_H = map { $_ => 1 } @{$prefix_AR};
+  my $winner = undef;
+  my ($winner_nalt, $winner_nalt_fatal) = (undef, undef);
+  foreach my $prefix ("p_", "pc_", "pl_", "pcl_") { 
+    if((defined $is_candidate_H{$prefix}) && 
+       (defined $ftr_results_HR->{($prefix . "qstart")}) && (defined $ftr_results_HR->{($prefix . "qstop")})) { 
+      # count total and fatal alerts for this hit
+      my ($nalt, $nalt_fatal) = (0, 0);
+      if(defined $alt_str_HHR->{$prefix}) { 
+        foreach my $alt_code (keys %{$alt_str_HHR->{$prefix}}) { 
+          my @alt_str_A = split(":VADRSEP:", $alt_str_HHR->{$prefix}{$alt_code});
+          $nalt += scalar(@alt_str_A);
+          if(vdr_FeatureAlertCausesFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code)) { 
+            $nalt_fatal += scalar(@alt_str_A);
+          }
+        }
+      }
+      if((! defined $winner) || 
+         ($nalt_fatal < $winner_nalt_fatal) || 
+         (($nalt_fatal == $winner_nalt_fatal) && ($nalt < $winner_nalt))) { 
+        ($winner, $winner_nalt, $winner_nalt_fatal) = ($prefix, $nalt, $nalt_fatal);
+      }
+    }
+  }
+  return (defined $winner) ? $winner : "p_";
+}
+
+#################################################################
+# Subroutine:  helper_protein_validation_fullseq_hit_is_eligible()
+# Incept:      EPN, Mon Oct 19 2026 (w/Claude)
+#
+# Purpose:    Decide if a blastx
+#             hit of a full length sequence (not a predicted CDS) to a
+#             protein of CDS feature <t_ftr_idx> can be used as that
+#             CDS's protein-based prediction.
+#
+#             If the CDS has a nucleotide-based prediction, the hit
+#             must be on the same strand and overlap it by >= 1 nt.
+#             (A hit to the full sequence may extend past either end
+#             of the prediction, so INDEFINITE_ANNOTATION_START/END
+#             (indf5plg/indf3plg) can still be detected.)
+#
+#             If the CDS has no nucleotide-based prediction, the hit
+#             must:
+#             - be on the CDS's strand in the reference model;
+#             - have less than <xhsfract> of its length overlapping
+#               the nucleotide-based prediction of another CDS on the
+#               same strand;
+#             - lie where the CDS would be: not 5' of the start of the
+#               prediction of the closest CDS that is entirely 5' of
+#               this CDS in the model, and not 3' of the end of the
+#               prediction of the closest CDS entirely 3' of it
+#               (considering CDS with nucleotide-based predictions
+#               only).
+#             - if coverage-determination hits of the sequence to the
+#               model (<cov_HR>, stage "std.cdt.bs") overlap the hit,
+#               lie where the one that overlaps it most aligns to the
+#               CDS's model positions, give or take the CDS's length
+#               (positions are interpolated linearly within the
+#               coverage hit). (A short coverage hit can align a
+#               paralog to the CDS; the longest overlap is used.)
+#             A hit failing these is to a duplicated or paralogous
+#             gene elsewhere in the sequence (e.g. a gene copy in an
+#             inverted terminal repeat), not evidence for
+#             INDEFINITE_ANNOTATION (indfantp) of this CDS.
+#
+# Arguments:
+#  $ftr_results_AHR:  REF to feature results for one sequence, PRE-FILLED with
+#                     nucleotide-based predictions ("n_start", "n_stop", "n_strand")
+#  $t_ftr_idx:        feature index of the CDS the hit's protein belongs to
+#  $ftr_info_AHR:     REF to array of hashes with feature info
+#  $qstart:           start of hit in full sequence
+#  $qstop:            stop of hit in full sequence
+#  $strand:           strand of hit in full sequence
+#  $xhsfract:         max fraction of hit allowed to overlap another CDS (unpredicted CDS only)
+#  $cov_HR:           REF to coverage-determination hits of this sequence ("s_coords", "m_coords"), 
+#                     undef if none
+#  $FH_HR:            REF to hash of file handles
+#
+# Returns:    '1' if the hit can be used, '0' if not
+#
+# Dies:       never
+#
+#################################################################
+sub helper_protein_validation_fullseq_hit_is_eligible { 
+  my $sub_name = "helper_protein_validation_fullseq_hit_is_eligible";
+  my $nargs_exp = 9;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_results_AHR, $t_ftr_idx, $ftr_info_AHR, $qstart, $qstop, $strand, $xhsfract, $cov_HR, $FH_HR) = @_;
+
+  my $t_results_HR = $ftr_results_AHR->[$t_ftr_idx];
+  if((defined $t_results_HR) && (defined $t_results_HR->{"n_start"})) { 
+    if($t_results_HR->{"n_strand"} ne $strand) { 
+      return 0;
+    }
+    return (helper_protein_validation_check_overlap($t_results_HR, $qstart, $qstop, $strand, $FH_HR) > 0) ? 1 : 0;
+  }
+
+  # no nucleotide-based prediction
+  if(vdr_FeatureSummaryStrand($ftr_info_AHR->[$t_ftr_idx]{"coords"}, $FH_HR) ne $strand) { 
+    return 0;
+  }
+  my $hit_len = abs($qstop - $qstart) + 1;
+  my ($hit_min, $hit_max) = ($qstart < $qstop) ? ($qstart, $qstop) : ($qstop, $qstart);
+  my ($t_mdl_min, $t_mdl_max) = helper_protein_validation_coords_min_max($ftr_info_AHR->[$t_ftr_idx]{"coords"}, $FH_HR);
+  my $left_mdl_max  = undef; # model end of closest predicted CDS entirely 5' of the target CDS
+  my $left_seq_min  = undef; # start of that CDS's prediction (sequence position)
+  my $right_mdl_min = undef; # model start of closest predicted CDS entirely 3' of the target CDS
+  my $right_seq_max = undef; # end of that CDS's prediction (sequence position)
+  my $nftr = scalar(@{$ftr_info_AHR});
+  for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+    if(($ftr_idx != $t_ftr_idx) && 
+       (vdr_FeatureTypeIsCds($ftr_info_AHR, $ftr_idx)) && 
+       (defined $ftr_results_AHR->[$ftr_idx]) && 
+       (defined $ftr_results_AHR->[$ftr_idx]{"n_start"})) { 
+      my $results_HR = $ftr_results_AHR->[$ftr_idx];
+      if($results_HR->{"n_strand"} eq $strand) { 
+        my $noverlap = helper_protein_validation_check_overlap($results_HR, $qstart, $qstop, $strand, $FH_HR);
+        if($noverlap >= ($xhsfract * $hit_len)) { 
+          return 0;
+        }
+      }
+      my ($mdl_min, $mdl_max) = helper_protein_validation_coords_min_max($ftr_info_AHR->[$ftr_idx]{"coords"}, $FH_HR);
+      my ($seq_min, $seq_max) = ($results_HR->{"n_start"} < $results_HR->{"n_stop"}) ? 
+          ($results_HR->{"n_start"}, $results_HR->{"n_stop"}) : ($results_HR->{"n_stop"}, $results_HR->{"n_start"});
+      if(($mdl_max < $t_mdl_min) && ((! defined $left_mdl_max) || ($mdl_max > $left_mdl_max))) { 
+        ($left_mdl_max, $left_seq_min) = ($mdl_max, $seq_min);
+      }
+      if(($mdl_min > $t_mdl_max) && ((! defined $right_mdl_min) || ($mdl_min < $right_mdl_min))) { 
+        ($right_mdl_min, $right_seq_max) = ($mdl_min, $seq_max);
+      }
+    }
+  }
+  if((defined $left_seq_min)  && ($hit_min < $left_seq_min))  { return 0; }
+  if((defined $right_seq_max) && ($hit_max > $right_seq_max)) { return 0; }
+
+  # check where coverage-determination hits align the hit's positions in the model
+  if((defined $cov_HR) && (defined $cov_HR->{"s_coords"}) && (defined $cov_HR->{"m_coords"})) { 
+    my @s_sgm_A = split(",", $cov_HR->{"s_coords"});
+    my @m_sgm_A = split(",", $cov_HR->{"m_coords"});
+    if(scalar(@s_sgm_A) == scalar(@m_sgm_A)) { 
+      my $tol = $t_mdl_max - $t_mdl_min + 1;
+      my $best_olen       = 0; # length of largest overlap of a coverage hit with the hit
+      my $best_consistent = 1; # '1' if that coverage hit aligns the hit near the CDS's model positions
+      for(my $i = 0; $i < scalar(@s_sgm_A); $i++) { 
+        my ($s_from, $s_to, $s_strand) = vdr_CoordsSegmentParse($s_sgm_A[$i], $FH_HR);
+        my ($m_from, $m_to, $m_strand) = vdr_CoordsSegmentParse($m_sgm_A[$i], $FH_HR);
+        if(($s_strand ne "+") || ($m_strand ne "+") || ($s_from > $s_to)) { next; }
+        my $o_min = ($hit_min > $s_from) ? $hit_min : $s_from;
+        my $o_max = ($hit_max < $s_to)   ? $hit_max : $s_to;
+        my $olen = $o_max - $o_min + 1;
+        if($olen <= $best_olen) { next; } # no overlap, or not the largest one
+        my $slope = ($s_to > $s_from) ? (($m_to - $m_from) / ($s_to - $s_from)) : 0.;
+        my $mo_min = $m_from + ($o_min - $s_from) * $slope;
+        my $mo_max = $m_from + ($o_max - $s_from) * $slope;
+        $best_olen       = $olen;
+        $best_consistent = (($mo_max >= ($t_mdl_min - $tol)) && ($mo_min <= ($t_mdl_max + $tol))) ? 1 : 0;
+      }
+      if(! $best_consistent) { return 0; }
+    }
+  }
+
+  return 1;
+}
+
+#################################################################
+# Subroutine:  helper_protein_validation_coords_min_max()
+# Incept:      EPN, Mon Oct 19 2026 (w/Claude)
+#
+# Purpose:    Return the minimum and maximum position in a coords
+#             string, regardless of strand.
+#
+# Arguments:
+#  $coords:  coords string, e.g. "1..100:+,200..300:+"
+#  $FH_HR:   REF to hash of file handles
+#
+# Returns:    Two values: minimum and maximum position
+#
+# Dies:       if $coords can't be parsed
+#
+#################################################################
+sub helper_protein_validation_coords_min_max { 
+  my $sub_name = "helper_protein_validation_coords_min_max";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($coords, $FH_HR) = @_;
+
+  my $min = undef;
+  my $max = undef;
+  foreach my $sgm (split(",", $coords)) { 
+    my ($start, $stop, undef) = vdr_CoordsSegmentParse($sgm, $FH_HR);
+    foreach my $pos ($start, $stop) { 
+      if((! defined $min) || ($pos < $min)) { $min = $pos; }
+      if((! defined $max) || ($pos > $max)) { $max = $pos; }
+    }
+  }
+  return ($min, $max);
+}
+
+#################################################################
 #
 # Other subroutines related to alerts: 
 # alert_list_option
@@ -10248,7 +12024,7 @@ sub alert_list_option {
                       "never",
                       helper_tabular_replace_spaces($alt_info_HHR->{$code}{"sdesc"}), 
                       $alt_info_HHR->{$code}{"ldesc"},
-                      ((defined $alt_info_HHR->{$code}{"exc_key"})  ? $alt_info_HHR->{$code}{"exc_key"}  : "-"), 
+                      ((defined $alt_info_HHR->{$code}{"exc_key"})  ? ($alt_info_HHR->{$code}{"exc_key"} . ((defined $alt_info_HHR->{$code}{"exc_key2"}) ? ("/" . $alt_info_HHR->{$code}{"exc_key2"}) : "")) : "-"), 
                       ((defined $alt_info_HHR->{$code}{"exc_type"}) ? $alt_info_HHR->{$code}{"exc_type"} : "-")]);
     }
   }
@@ -10276,7 +12052,7 @@ sub alert_list_option {
                       $misc_not_fail_str,
                       helper_tabular_replace_spaces($alt_info_HHR->{$code}{"sdesc"}), 
                       $alt_info_HHR->{$code}{"ldesc"},
-                      ((defined $alt_info_HHR->{$code}{"exc_key"})  ? $alt_info_HHR->{$code}{"exc_key"}  : "-"), 
+                      ((defined $alt_info_HHR->{$code}{"exc_key"})  ? ($alt_info_HHR->{$code}{"exc_key"} . ((defined $alt_info_HHR->{$code}{"exc_key2"}) ? ("/" . $alt_info_HHR->{$code}{"exc_key2"}) : "")) : "-"), 
                       ((defined $alt_info_HHR->{$code}{"exc_type"}) ? $alt_info_HHR->{$code}{"exc_type"} : "-")]);
     }
   }
@@ -10304,7 +12080,7 @@ sub alert_list_option {
                       $misc_not_fail_str,
                       helper_tabular_replace_spaces($alt_info_HHR->{$code}{"sdesc"}), 
                       $alt_info_HHR->{$code}{"ldesc"},
-                      ((defined $alt_info_HHR->{$code}{"exc_key"})  ? $alt_info_HHR->{$code}{"exc_key"}  : "-"), 
+                      ((defined $alt_info_HHR->{$code}{"exc_key"})  ? ($alt_info_HHR->{$code}{"exc_key"} . ((defined $alt_info_HHR->{$code}{"exc_key2"}) ? ("/" . $alt_info_HHR->{$code}{"exc_key2"}) : "")) : "-"), 
                       ((defined $alt_info_HHR->{$code}{"exc_type"}) ? $alt_info_HHR->{$code}{"exc_type"} : "-")]); 
     }
   }
@@ -10663,6 +12439,7 @@ sub alert_sequence_instance_update_mdl_coords {
         }
         if($instance_ctr > 0) { $new_alt_instance .= ":VADRSEP:"; }
         $new_alt_instance .= "seq:" . $instance_scoords . ";" . $new_mcoords . $instance_detail;
+        $instance_ctr++;
       }
       # update the alert instance
       $alt_seq_instances_HHR->{$seq_name}{$alt_code} = $new_alt_instance;
@@ -11198,6 +12975,7 @@ sub output_tabular {
 
   # deal with --sidx offset
   my $sidx_offset = opt_Get("--sidx", $opt_HHR) - 1;
+  my $do_pv_skip  = opt_Get("--pv_skip", $opt_HHR) ? 1 : 0;
   my $do_headers  = ($sidx_offset == 0) ? 1 : 0; # if --sidx value is not 1 do not print comment header lines
 
   # validate input and determine maximum counts of things
@@ -11217,9 +12995,20 @@ sub output_tabular {
   my $nalt_seq_possible = scalar(@seq_alt_code_A);
   my %alt_ct_H     = (); # total number of alerts per alert code
   my %alt_seq_ct_H = (); # number of seqs with at least one instance of each alert code
+  my %alt_fatal_ct_H      = (); # number of fatal alerts per alert code ('yes' in .alt 'fail' column)
+  my %alt_nonfatal_ct_H   = (); # number of non-fatal alerts per alert code ('no' in .alt 'fail' column)
+  my %alt_nonfatal_why_HH = (); # key 1: alert code, key 2: reason from vdr_FeatureAlertNonFatalReason(), value: number of 
+                                # non-fatal alerts of an alert code that causes failure, for that reason
+  my %alt_seq_fail_ct_H   = (); # number of seqs with at least one fatal instance of each alert code
+  my %alt_seq_alone_ct_H  = (); # number of seqs whose only fatal alert code is each alert code
   foreach $alt_code (@alt_code_A) { 
     $alt_ct_H{$alt_code} = 0;
     $alt_seq_ct_H{$alt_code} = 0;
+    $alt_fatal_ct_H{$alt_code}    = 0;
+    $alt_nonfatal_ct_H{$alt_code} = 0;
+    %{$alt_nonfatal_why_HH{$alt_code}} = ();
+    $alt_seq_fail_ct_H{$alt_code}  = 0;
+    $alt_seq_alone_ct_H{$alt_code} = 0;
   }
 
   # make hash of model names to indices in mdl_info_AHR, we'll 
@@ -11251,11 +13040,15 @@ sub output_tabular {
   my @clj_ftr_A   = ();
   helper_tabular_fill_header_and_justification_arrays("ftr", \@head_ftr_AA, \@clj_ftr_A, $FH_HR);
 
+  my @head_fcd_AA = ();
+  my @data_fcd_AA = ();
+  my @clj_fcd_A   = ();
+  helper_tabular_fill_header_and_justification_arrays("fcd", \@head_fcd_AA, \@clj_fcd_A, $FH_HR);
+
   my @head_sgm_AA = ();
   my @data_sgm_AA = ();
   my @clj_sgm_A   = ();
   helper_tabular_fill_header_and_justification_arrays("sgm", \@head_sgm_AA, \@clj_sgm_A, $FH_HR);
-
   my @head_alt_AA = ();
   my @data_alt_AA = ();
   my @clj_alt_A   = ();
@@ -11404,11 +13197,13 @@ sub output_tabular {
     }
 
     my $ftr_nprinted   = 0; # number of total features printed for this sequence 
+    my $fcd_nprinted   = 0; # number of total CDS protein validation rows printed for this sequence
     my $sgm_nprinted   = 0; # number of total segments printed for this sequence
     my $alt_nprinted   = 0; # number of total alerts printed for this sequence
     my $alt_nftr       = 0; # number of features we've printed at least 1 alert for
     my $alt_nseqftr    = 0; # number of features we've printed for this sequence/feature combo
     my %alt_seqcode_H  = (); # key is alert code: '1' if we've printed >= 1 alerts for this sequence/code combo
+    my %alt_seqfatal_H = (); # key is alert code: '1' if we've printed >= 1 fatal alerts for this sequence/code combo
 
     # print per-sequence alerts, if any
     if(defined $alt_seq_instances_HHR->{$seq_name}) { 
@@ -11431,9 +13226,17 @@ sub output_tabular {
             my ($instance_scoords, $instance_mcoords, $instance_detail) = alert_instance_parse($instance_str);
             $alt_nseqftr++;
             $alt_ct_H{$alt_code}++;
+            my $alt_is_fatal = $alt_info_HHR->{$alt_code}{"causes_failure"} ? 1 : 0;
+            if($alt_is_fatal) { 
+              $alt_fatal_ct_H{$alt_code}++;
+              $alt_seqfatal_H{$alt_code} = 1;
+            }
+            else { 
+              $alt_nonfatal_ct_H{$alt_code}++;
+            }
             my $alt_idx2print = $seq_idx2print . "." . $alt_nftr . "." . $alt_nseqftr;
             push(@data_alt_AA, [$alt_idx2print, $seq_name, $seq_mdl1, "-", "-", "-", $alt_code, 
-                                $alt_info_HHR->{$alt_code}{"causes_failure"} ? "yes" : "no", 
+                                $alt_is_fatal ? "yes" : "no", 
                                 helper_tabular_replace_spaces($alt_info_HHR->{$alt_code}{"sdesc"}), 
                                 ($instance_scoords eq "VADRNULL") ? "-" : $instance_scoords, 
                                 ($instance_scoords eq "VADRNULL") ? "-" : vdr_CoordsLength($instance_scoords, $FH_HR),
@@ -11472,6 +13275,20 @@ sub output_tabular {
             if(($ftr_n_stop_c ne "-") && ($ftr_n_stop_c ne "?") && ($ftr_n_stop_c == $ftr_n_stop)) { $ftr_n_stop_c = "-"; }
             my $ftr_p_qstart  = (defined $ftr_results_HR->{"p_qstart"})  ? $ftr_results_HR->{"p_qstart"}   : "-";
             my $ftr_p_qstop   = (defined $ftr_results_HR->{"p_qstop"})   ? $ftr_results_HR->{"p_qstop"}    : "-";
+            # p_qstart/p_qstop are relative to the protein validation query, which is
+            # either the full sequence or the predicted CDS; p_scoords holds the hit in
+            # sequence (genome) coordinates, which is what we report here so that p_from
+            # and p_to are always in the same coordinate system as the 'seq coords' column
+            if(defined $ftr_results_HR->{"p_scoords"}) { 
+              my @p_start_A = ();
+              my @p_stop_A  = ();
+              my @p_strand_A = ();
+              my $p_nsgm = vdr_FeatureStartStopStrandArrays($ftr_results_HR->{"p_scoords"}, \@p_start_A, \@p_stop_A, \@p_strand_A, $FH_HR);
+              if($p_nsgm > 0) { 
+                $ftr_p_qstart = $p_start_A[0];
+                $ftr_p_qstop  = $p_stop_A[($p_nsgm-1)];
+              }
+            }
             my $ftr_p_qstop_c = (defined $ftr_results_HR->{"p_trcstop"}) ? $ftr_results_HR->{"p_trcstop"} : "-";
             if($ftr_p_qstop_c ne "-") { 
               $ftr_p_qstop_c =~ s/;.*$//; # keep only first early stop position
@@ -11561,6 +13378,36 @@ sub output_tabular {
                                 $s_coords_str, $m_coords_str, $ftr_alt_str]);
             $ftr_nprinted++;
 
+            # .fcd file: one row per annotated CDS, recording the protein validation
+            # hit that VADR selected for it (brief 26_0602-030)
+            if((! $do_pv_skip) && (vdr_FeatureTypeIsCds($ftr_info_AHR, $ftr_idx))) { 
+              my $fcd_query = "-";
+              if(defined $ftr_results_HR->{"p_q_ftr_idx"}) { 
+                $fcd_query = ($ftr_results_HR->{"p_q_ftr_idx"} == -1) ? "full" : "cds";
+              }
+              my $fcd_protein = "-";
+              my $fcd_p_ftr   = "-";
+              if(defined $ftr_results_HR->{"p_hacc"}) { 
+                $fcd_protein = $ftr_results_HR->{"p_hacc"};
+                if($fcd_protein =~ /^(\S+)\/([^\/]+)$/) { 
+                  ($fcd_protein, $fcd_p_ftr) = ($1, $2);
+                }
+              }
+              my $fcd_p_len   = (defined $ftr_results_HR->{"p_slen"})    ? $ftr_results_HR->{"p_slen"}    : "-";
+              my $fcd_rawsc   = (defined $ftr_results_HR->{"p_score"})   ? $ftr_results_HR->{"p_score"}   : "-";
+              my $fcd_ntie    = (defined $ftr_results_HR->{"p_tie"})     ? scalar(keys %{$ftr_results_HR->{"p_tie"}}) : "-";
+              my $fcd_pcoords = (defined $ftr_results_HR->{"p_pcoords"}) ? $ftr_results_HR->{"p_pcoords"} : "-";
+              my $fcd_scoords = (defined $ftr_results_HR->{"p_scoords"}) ? $ftr_results_HR->{"p_scoords"} : "-";
+              my $fcd_mcoords = (defined $ftr_results_HR->{"p_mcoords"}) ? $ftr_results_HR->{"p_mcoords"} : "-";
+              if(($fcd_nprinted == 0) && ((scalar(@data_fcd_AA) > 0) || (! $do_headers))) { 
+                push(@data_fcd_AA, []); # empty array -> blank line
+                # if (!$do_headers) for --split, we add blank line before first data line to mimic non-split output
+              }
+              push(@data_fcd_AA, [$ftr_idx2print, $seq_name, $ftr_name2print, ($ftr_idx+1), $fcd_query, $fcd_protein, $fcd_p_ftr, 
+                                  $fcd_p_len, $fcd_rawsc, $fcd_ntie, $fcd_pcoords, $fcd_scoords, $fcd_mcoords]);
+              $fcd_nprinted++;
+            }
+
             # print per-feature alerts, if any
             $alt_nseqftr = 0;
             if((defined $alt_ftr_instances_HHHR->{$seq_name}) && 
@@ -11584,9 +13431,21 @@ sub output_tabular {
                     my ($instance_scoords, $instance_mcoords, $instance_detail) = alert_instance_parse($instance_str);
                     $alt_nseqftr++;
                     $alt_ct_H{$alt_code}++;
+                    my $alt_is_fatal = vdr_FeatureAlertCausesFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code);
+                    if($alt_is_fatal) { 
+                      $alt_fatal_ct_H{$alt_code}++;
+                      $alt_seqfatal_H{$alt_code} = 1;
+                    }
+                    else { 
+                      $alt_nonfatal_ct_H{$alt_code}++;
+                      my $nonfatal_reason = vdr_FeatureAlertNonFatalReason($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code, $FH_HR);
+                      if($nonfatal_reason ne "") { 
+                        $alt_nonfatal_why_HH{$alt_code}{$nonfatal_reason}++;
+                      }
+                    }
                     my $alt_idx2print = $seq_idx2print . "." . $alt_nftr . "." . $alt_nseqftr;
                     push(@data_alt_AA, [$alt_idx2print, $seq_name, $seq_mdl1, $ftr_type2print, $ftr_name2print, ($ftr_idx+1), $alt_code, 
-                                        vdr_FeatureAlertCausesFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) ? "yes" : "no", 
+                                        $alt_is_fatal ? "yes" : "no", 
                                         helper_tabular_replace_spaces($alt_info_HHR->{$alt_code}{"sdesc"}), 
                                         ($instance_scoords eq "VADRNULL") ? "-" : $instance_scoords, 
                                         ($instance_scoords eq "VADRNULL") ? "-" : vdr_CoordsLength($instance_scoords, $FH_HR),
@@ -11601,6 +13460,16 @@ sub output_tabular {
           }
         }
       }
+    }
+
+    # update counts of sequences with >= 1 fatal alert of each code, and of
+    # sequences for which that code is the only code with a fatal alert
+    my @seqfatal_code_A = keys (%alt_seqfatal_H);
+    foreach $alt_code (@seqfatal_code_A) { 
+      $alt_seq_fail_ct_H{$alt_code}++;
+    }
+    if(scalar(@seqfatal_code_A) == 1) { 
+      $alt_seq_alone_ct_H{$seqfatal_code_A[0]}++;
     }
 
     my $seq_alt_str = helper_output_sequence_alert_strings($seq_name, 1, $alt_info_HHR, \@seq_alt_code_A, $alt_seq_instances_HHR, $FH_HR);
@@ -11704,30 +13573,20 @@ sub output_tabular {
         $alc_sep_flag = 0; 
       }
       $alt_idx++;
-      # determine if this alert has "misc_not_failure" for at least 1 feature in 1 model,
-      # if so, we'll add a '*' 
-      my $misc_not_failure_flag = 0;
-      my $cur_nmdl = scalar(@{$mdl_info_AHR});
-      for(my $cur_mdl_idx = 0; $cur_mdl_idx < $cur_nmdl; $cur_mdl_idx++) { 
-        my $cur_mdl_name = $mdl_info_AHR->[$cur_mdl_idx]{"name"};
-        my $cur_nftr = scalar(@{$ftr_info_HAHR->{$cur_mdl_name}});
-        for(my $cur_ftr_idx = 0; $cur_ftr_idx < $cur_nftr; $cur_ftr_idx++) { 
-          if(vdr_FeatureAlertIsMiscNotFailure($ftr_info_HAHR->{$cur_mdl_name}, $alt_info_HHR, $cur_ftr_idx, $alt_code)) { 
-            $misc_not_failure_flag = 1;
-            $cur_ftr_idx = $cur_nftr; # breaks ftr loop
-            $cur_mdl_idx = $cur_nmdl; # breaks mdl loop
-          }
-        }
+      if(($alt_fatal_ct_H{$alt_code} + $alt_nonfatal_ct_H{$alt_code}) != $alt_ct_H{$alt_code}) { 
+        ofile_FAIL("ERROR in $sub_name, fatal and non-fatal counts for alert $alt_code do not sum to total", 1, $FH_HR);
       }
-      my $causes_failure_str = $alt_info_HH{$alt_code}{"causes_failure"} ? "yes" : "no";
-      if(($causes_failure_str eq "yes") && ($misc_not_failure_flag)) { 
-        $causes_failure_str .= "*";
-      }
+      # 'non-fatal' column: "all" for alerts that do not cause failure, otherwise 
+      # the reasons for non-fatal instances, vdr_AlertNonFatalString() checks 
+      # the reasons sum to the non-fatal count
+      my $nonfatal_str = vdr_AlertNonFatalString($alt_info_HH{$alt_code}{"causes_failure"}, $alt_nonfatal_why_HH{$alt_code}, 
+                                                 $alt_fatal_ct_H{$alt_code}, $alt_nonfatal_ct_H{$alt_code}, $alt_code, $FH_HR);
       push(@data_alc_AA, [$alt_idx, $alt_code, 
-                          $causes_failure_str,
+                          $alt_info_HH{$alt_code}{"causes_failure"} ? "yes" : "no",
                           helper_tabular_replace_spaces($alt_info_HH{$alt_code}{"sdesc"}), 
                           $alt_info_HH{$alt_code}{"pertype"}, 
-                          $alt_ct_H{$alt_code}, $alt_seq_ct_H{$alt_code},
+                          $alt_ct_H{$alt_code}, $alt_seq_ct_H{$alt_code}, $nonfatal_str,
+                          $alt_seq_fail_ct_H{$alt_code}, $alt_seq_alone_ct_H{$alt_code},
                           $alt_info_HHR->{$alt_code}{"ldesc"}]);
       $sum_alt_ct     += $alt_ct_H{$alt_code};
       $sum_alt_seq_ct += $alt_seq_ct_H{$alt_code};
@@ -11757,9 +13616,19 @@ sub output_tabular {
 
       if(defined $mdl_nn_cls_ct_HHR->{$mdl_name}) {
 	# potentially > 1 group(s)/subgroup(s) for this model, determined by nearest-neighbor-based classification
-	my @grp_subgrp_tbl_order_A = (sort { $mdl_nn_cls_ct_HHR->{$mdl_name}{$b} <=> $mdl_nn_cls_ct_HHR->{$mdl_name}{$a} or 
+	my %grp_subgrp_ct_H = %{$mdl_nn_cls_ct_HHR->{$mdl_name}};
+	# sequences classified to this model but not classified by nearest neighbor
+	# (e.g. not aligned) have group and subgroup '-', count them in that row
+	my $nn_cls_ct = 0;
+	foreach my $grp_subgrp (keys %grp_subgrp_ct_H) { $nn_cls_ct += $grp_subgrp_ct_H{$grp_subgrp}; }
+	if($mdl_cls_ct_HR->{$mdl_name} > $nn_cls_ct) { 
+	  my $no_grp_subgrp = ":GROUP:-:SUBGROUP:-";
+	  if(! defined $grp_subgrp_ct_H{$no_grp_subgrp}) { $grp_subgrp_ct_H{$no_grp_subgrp} = 0; }
+	  $grp_subgrp_ct_H{$no_grp_subgrp} += $mdl_cls_ct_HR->{$mdl_name} - $nn_cls_ct;
+	}
+	my @grp_subgrp_tbl_order_A = (sort { $grp_subgrp_ct_H{$b} <=> $grp_subgrp_ct_H{$a} or 
 						 $a cmp $b 
-				      } keys (%{$mdl_nn_cls_ct_HHR->{$mdl_name}}));
+				      } keys (%grp_subgrp_ct_H));
 
 	foreach my $grp_subgrp (@grp_subgrp_tbl_order_A) { 
 	  if($grp_subgrp =~ /^:GROUP:(\S+):SUBGROUP:(\S+)$/) {
@@ -11768,7 +13637,7 @@ sub output_tabular {
 	    push(@data_mdl_AA, [$mdl_tbl_idx, $mdl_name, 
 				$mdl_group, 
 				$mdl_subgroup,
-				$mdl_nn_cls_ct_HHR->{$mdl_name}{$grp_subgrp},
+				$grp_subgrp_ct_H{$grp_subgrp},
 				(defined $mdl_pass_ct_H{$mdl_grp_subgrp}) ? $mdl_pass_ct_H{$mdl_grp_subgrp} : 0,
 				(defined $mdl_fail_ct_H{$mdl_grp_subgrp}) ? $mdl_fail_ct_H{$mdl_grp_subgrp} : 0]);
 	  }
@@ -11810,6 +13679,7 @@ sub output_tabular {
     if(! $do_clsonly) { 
       ofile_TableHumanOutput(\@data_ant_AA, \@head_ant_AA, \@clj_ant_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"ant"}, undef, $FH_HR);
       ofile_TableHumanOutput(\@data_ftr_AA, \@head_ftr_AA, \@clj_ftr_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"ftr"}, undef, $FH_HR);
+      ofile_TableHumanOutput(\@data_fcd_AA, \@head_fcd_AA, \@clj_fcd_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"fcd"}, undef, $FH_HR);
       ofile_TableHumanOutput(\@data_sgm_AA, \@head_sgm_AA, \@clj_sgm_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"sgm"}, undef, $FH_HR);
       ofile_TableHumanOutput(\@data_alt_AA, \@head_alt_AA, \@clj_alt_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"alt"}, undef, $FH_HR);
       ofile_TableHumanOutput(\@data_alc_AA, \@head_alc_AA, \@clj_alc_A, undef, undef, "  ", "-", "#", "#", "", 0, $FH_HR->{"alc"}, undef, $FH_HR);
@@ -11832,6 +13702,7 @@ sub output_tabular {
     if(! $do_clsonly) { 
       if(scalar(@data_ant_AA) > 0) { ofile_TableHumanOutput(\@data_ant_AA, undef, \@clj_ant_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"ant"}, undef, $FH_HR); }
       if(scalar(@data_ftr_AA) > 0) { ofile_TableHumanOutput(\@data_ftr_AA, undef, \@clj_ftr_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"ftr"}, undef, $FH_HR); }
+      if(scalar(@data_fcd_AA) > 0) { ofile_TableHumanOutput(\@data_fcd_AA, undef, \@clj_fcd_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"fcd"}, undef, $FH_HR); }
       if(scalar(@data_sgm_AA) > 0) { ofile_TableHumanOutput(\@data_sgm_AA, undef, \@clj_sgm_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"sgm"}, undef, $FH_HR); }
       if(scalar(@data_alt_AA) > 0) { ofile_TableHumanOutput(\@data_alt_AA, undef, \@clj_alt_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"alt"}, undef, $FH_HR); }
       if(scalar(@data_alc_AA) > 0) { ofile_TableHumanOutput(\@data_alc_AA, undef, \@clj_alc_A, undef, undef, "  ", "-", "#", "#", "", 0, $FH_HR->{"alc"}, undef, $FH_HR); }
@@ -11980,6 +13851,269 @@ sub helper_tabular_sgm_results_trunc_string {
 }
 
 #################################################################
+# Subroutine:  output_idl_file
+# Incept:      EPN, Fri Oct 30 2026 (w/Claude)
+#
+# Purpose:    Output the per-indel tabular file (.idl, --out_idl):
+#             one line per insertion or deletion longer than the
+#             default maximum (--xmaxins/--xmaxdel for insertnp/
+#             deletinp, --nmaxins/--nmaxdel for insertnn/deletinn),
+#             whether or not a position-specific exception exempts
+#             it. Protein-based lines are reported for every stored
+#             blastx hit of a CDS, not only the hit selected for
+#             output, and for every feature of an alternative_ftr_set,
+#             not only the picked one; two final fields say whether
+#             the feature was picked and the hit selected. Lines were
+#             stored by
+#             helper_idl_row_add() and moved to %{$idl_HHHAR} by
+#             helper_idl_rows_move() (brief 26_0602-055).
+#
+# Arguments:
+#  $mdl_info_AHR:       REF to array of hashes with model info
+#  $seq_name_AR:        REF to array of sequence names
+#  $ftr_info_HAHR:      REF to hash of arrays with information on the features
+#  $idl_HHHAR:          REF to .idl lines: model name, sequence name, feature index
+#  $opt_HHR:            REF to 2D hash of option values
+#  $ofile_info_HHR:     REF to the 2D hash of output file information
+#
+# Returns:    void
+#
+#################################################################
+sub output_idl_file { 
+  my $sub_name = "output_idl_file";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($mdl_info_AHR, $seq_name_AR, $ftr_info_HAHR, $idl_HHHAR, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = $ofile_info_HHR->{"FH"}; # for convenience
+  my $sidx_offset = opt_Get("--sidx", $opt_HHR) - 1;
+  my $do_headers  = ($sidx_offset == 0) ? 1 : 0; # if --sidx value is not 1 do not print comment header lines
+
+  my @head_idl_AA = ();
+  my @clj_idl_A   = ();
+  my @data_idl_AA = ();
+  helper_tabular_fill_header_and_justification_arrays("idl", \@head_idl_AA, \@clj_idl_A, $FH_HR);
+
+  my $nseq = scalar(@{$seq_name_AR});
+  my $nmdl = scalar(@{$mdl_info_AHR});
+  for(my $seq_idx = 0; $seq_idx < $nseq; $seq_idx++) { 
+    my $seq_name = $seq_name_AR->[$seq_idx];
+    my $seq_idx2print = $seq_idx + $sidx_offset + 1;
+    my $seq_nidl = 0;
+    for(my $mdl_idx = 0; $mdl_idx < $nmdl; $mdl_idx++) { 
+      my $mdl_name = $mdl_info_AHR->[$mdl_idx]{"name"};
+      if((exists $idl_HHHAR->{$mdl_name}) && (exists $idl_HHHAR->{$mdl_name}{$seq_name})) { 
+        my $ftr_info_AHR = \@{$ftr_info_HAHR->{$mdl_name}}; # for convenience
+        my $nftr = scalar(@{$ftr_info_AHR});
+        for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+          if(defined $idl_HHHAR->{$mdl_name}{$seq_name}{$ftr_idx}) { 
+            foreach my $idl_AR (@{$idl_HHHAR->{$mdl_name}{$seq_name}{$ftr_idx}}) { 
+              my ($alt_code, $pv_hit, $len, $apos, $epos, $max, $exc_key, $hit_sel, $ftr_picked) = @{$idl_AR};
+              $seq_nidl++;
+              push(@data_idl_AA, [$seq_idx2print . "." . $seq_nidl, $seq_name, $mdl_name, 
+                                  vdr_FeatureOutType($ftr_info_AHR, $ftr_idx), 
+                                  helper_tabular_replace_spaces($ftr_info_AHR->[$ftr_idx]{"outname"}), 
+                                  ($ftr_idx+1), $alt_code, $pv_hit, $len, $apos, $epos, $max, $exc_key, 
+                                  ($len > $max) ? "yes" : "no", $ftr_picked, $hit_sel]);
+            }
+          }
+        }
+      }
+    }
+  }
+  if($do_headers) { 
+    ofile_TableHumanOutput(\@data_idl_AA, \@head_idl_AA, \@clj_idl_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"idl"}, undef, $FH_HR);
+  }
+  elsif(scalar(@data_idl_AA) > 0) { 
+    ofile_TableHumanOutput(\@data_idl_AA, undef, \@clj_idl_A, undef, undef, "  ", "-", "#", "#", "", 1, $FH_HR->{"idl"}, undef, $FH_HR);
+  }
+
+  return;
+}
+
+#################################################################
+# Subroutine:  helper_idl_row_add
+# Incept:      EPN, Fri Oct 30 2026 (w/Claude)
+#
+# Purpose:    Store one line of the per-indel tabular file (.idl,
+#             --out_idl) for a sequence/feature, to be output by
+#             output_idl_file() (brief 26_0602-055).
+#
+# Arguments:
+#  $ftr_results_HAHR: REF to feature results HAH for the model, ADDED TO HERE
+#  $seq_name:         sequence name
+#  $ftr_idx:          feature index
+#  $alt_code:         alert code the indel is checked for: insertnp, deletinp, insertnn or deletinn
+#  $ftr_results_prefix: blastx hit prefix ("p_", "pl_", "pc_" or "pcl_") for insertnp/deletinp, "-" for insertnn/deletinn
+#  $len:              indel length (nt)
+#  $apos:             approximate (protein-position-derived) model position, "-" if none
+#  $epos:             exact (alignment-derived) model position, "-" if none
+#  $max:              maximum allowed length that applied (default or exception value)
+#  $exc_key:          exception key that set $max, "-" if the default applied
+#
+# Returns:    void
+#
+#################################################################
+sub helper_idl_row_add { 
+  my $sub_name = "helper_idl_row_add";
+  my $nargs_exp = 10;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_results_HAHR, $seq_name, $ftr_idx, $alt_code, $ftr_results_prefix, $len, $apos, $epos, $max, $exc_key) = @_;
+
+  my $pv_hit = $ftr_results_prefix;
+  $pv_hit =~ s/\_$//; # "p_" -> "p"
+  # final element: whether the line is from the selected blastx hit, set by
+  # helper_idl_rows_mark_selected_hit(), "-" for insertnn/deletinn
+  push(@{$ftr_results_HAHR->{$seq_name}[$ftr_idx]{"idl_AA"}}, [$alt_code, $pv_hit, $len, $apos, $epos, $max, $exc_key, ($pv_hit eq "-") ? "-" : "no"]);
+
+  return;
+}
+
+#################################################################
+# Subroutine:  helper_idl_rows_mark_picked
+# Incept:      EPN, Sun Nov  1 2026 (w/Claude)
+#
+# Purpose:    Set the final element of each .idl line (--out_idl) in
+#             %{$idl_HHHAR} to "yes" if its feature still has results
+#             (it was picked from its alternative_ftr_set, or is in
+#             none) and "no" if not. Must be called right after
+#             pick_features_from_all_alternatives() (brief 26_0602-055).
+#
+# Arguments:
+#  $ftr_results_HHAHR:  REF to feature results HHAH
+#  $idl_HHHAR:          REF to .idl lines: model name, sequence name, feature index, UPDATED HERE
+#
+# Returns:    void
+#
+#################################################################
+sub helper_idl_rows_mark_picked { 
+  my $sub_name = "helper_idl_rows_mark_picked";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_results_HHAHR, $idl_HHHAR) = @_;
+
+  foreach my $mdl_name (keys %{$idl_HHHAR}) { 
+    foreach my $seq_name (keys %{$idl_HHHAR->{$mdl_name}}) { 
+      foreach my $ftr_idx (keys %{$idl_HHHAR->{$mdl_name}{$seq_name}}) { 
+        my $picked = ((exists $ftr_results_HHAHR->{$mdl_name}) && (exists $ftr_results_HHAHR->{$mdl_name}{$seq_name}) && 
+                      (defined $ftr_results_HHAHR->{$mdl_name}{$seq_name}[$ftr_idx])) ? "yes" : "no";
+        foreach my $idl_AR (@{$idl_HHHAR->{$mdl_name}{$seq_name}{$ftr_idx}}) { $idl_AR->[8] = $picked; }
+      }
+    }
+  }
+
+  return;
+}
+
+#################################################################
+# Subroutine:  helper_idl_rows_mark_selected_hit
+# Incept:      EPN, Sun Nov  1 2026 (w/Claude)
+#
+# Purpose:    Mark the protein-based .idl lines (--out_idl) of one
+#             feature that are from the blastx hit selected by
+#             helper_protein_validation_select_hit() (brief 26_0602-055).
+#
+# Arguments:
+#  $idl_AAR:        REF to the feature's array of .idl lines, UPDATED HERE
+#  $winning_prefix: prefix of the selected hit ("p_", "pl_", "pc_" or "pcl_")
+#
+# Returns:    void
+#
+#################################################################
+sub helper_idl_rows_mark_selected_hit { 
+  my $sub_name = "helper_idl_rows_mark_selected_hit";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($idl_AAR, $winning_prefix) = @_;
+
+  my $winning_hit = $winning_prefix;
+  $winning_hit =~ s/\_$//; # "p_" -> "p"
+  foreach my $idl_AR (@{$idl_AAR}) { 
+    if($idl_AR->[1] ne "-") { $idl_AR->[7] = ($idl_AR->[1] eq $winning_hit) ? "yes" : "no"; }
+  }
+
+  return;
+}
+
+#################################################################
+# Subroutine:  helper_idl_rows_move
+# Incept:      EPN, Fri Oct 30 2026 (w/Claude)
+#
+# Purpose:    Move the .idl lines (--out_idl) stored by
+#             helper_idl_row_add() in the "idl_AA" key of each
+#             feature's results to %{$idl_HHHAR}, deleting the key.
+#             Called before features not picked from
+#             alternative_ftr_sets are removed (brief 26_0602-055).
+#
+# Arguments:
+#  $mdl_info_AHR:       REF to array of hashes with model info
+#  $ftr_results_HHAHR:  REF to feature results HHAH, "idl_AA" keys REMOVED HERE
+#  $idl_HHHAR:          REF to .idl lines: model name, sequence name, feature index, FILLED HERE
+#
+# Returns:    void
+#
+#################################################################
+sub helper_idl_rows_move { 
+  my $sub_name = "helper_idl_rows_move";
+  my $nargs_exp = 3;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($mdl_info_AHR, $ftr_results_HHAHR, $idl_HHHAR) = @_;
+
+  foreach my $mdl_info_HR (@{$mdl_info_AHR}) { 
+    my $mdl_name = $mdl_info_HR->{"name"};
+    if(! exists $ftr_results_HHAHR->{$mdl_name}) { next; }
+    foreach my $seq_name (keys %{$ftr_results_HHAHR->{$mdl_name}}) { 
+      my $nftr = scalar(@{$ftr_results_HHAHR->{$mdl_name}{$seq_name}});
+      for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+        my $ftr_results_HR = $ftr_results_HHAHR->{$mdl_name}{$seq_name}[$ftr_idx];
+        if((defined $ftr_results_HR) && (defined $ftr_results_HR->{"idl_AA"})) { 
+          $idl_HHHAR->{$mdl_name}{$seq_name}{$ftr_idx} = $ftr_results_HR->{"idl_AA"};
+          delete $ftr_results_HR->{"idl_AA"};
+        }
+      }
+    }
+  }
+
+  return;
+}
+
+#################################################################
+# Subroutine:  helper_idl_exc_key_name
+# Incept:      EPN, Fri Oct 30 2026 (w/Claude)
+#
+# Purpose:    Return the name of the position-specific exception key
+#             for an alert (exc_key or exc_key2 in %{$alt_info_HR})
+#             that a feature defines, for the .idl file (--out_idl).
+#             A feature never defines both (brief 26_0602-055).
+#
+# Arguments:
+#  $ftr_info_HR:  REF to hash of info for one feature
+#  $alt_info_HR:  REF to hash of info for one alert code
+#
+# Returns:    key name, or "-" if the feature defines neither
+#
+#################################################################
+sub helper_idl_exc_key_name { 
+  my $sub_name = "helper_idl_exc_key_name";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_HR, $alt_info_HR) = @_;
+
+  foreach my $key ("exc_key2", "exc_key") { 
+    if((defined $alt_info_HR->{$key}) && (defined $ftr_info_HR->{$alt_info_HR->{$key}})) { 
+      return $alt_info_HR->{$key};
+    }
+  }
+  return "-";
+}
+
+#################################################################
 # Subroutine:  helper_tabular_replace_spaces
 # Incept:      EPN, Fri Mar 29 13:57:35 2019
 #
@@ -12016,6 +14150,7 @@ sub helper_tabular_replace_spaces {
 # helper_ftable_add_qualifier_from_ftr_results
 # helper_ftable_class_model_for_sequence
 # helper_ftable_process_feature_alerts
+# helper_ftable_feature_is_dropped
 # helper_ftable_process_sequence_alerts
 #
 #################################################################
@@ -12194,6 +14329,7 @@ sub output_feature_table {
           my $is_cds_or_parent_is_cds = ($is_cds || $parent_is_cds) ? 1 : 0;
           my $min_coord               = undef; # minimum coord in this feature
           my $cds_codon_start         = undef; # codon start value, only set for CDS
+          my $protein_id_ftr_idx      = -1;    # feature index of CDS whose protein_id this feature gets, -1 for none
 
           my $defined_n_start   = (defined $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_start"}) ? 1: 0;
           my $defined_p_qstart   = (defined $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"p_qstart"}) ? 1: 0;
@@ -12229,7 +14365,11 @@ sub output_feature_table {
                  helper_ftable_coords_from_nt_prediction($seq_name, $ftr_idx, $ftr_start_non_ab, $ftr_stop_non_ab, 
                                                          $ftr_info_AHR, \%{$sgm_results_HHAHR->{$mdl_name}}, $FH_HR);
           }
-          if(($ftr_ftbl_coords_str ne "") && ((! vdr_FeatureOmitFromTbl($ftr_info_AHR, $ftr_idx)) || (opt_Get("--ignore_oft", $opt_HHR)))) { 
+          # should we drop this feature from the feature table? Only possible for non-coding 
+          # feature (ncf) types (see vadr.pm::vdr_NcfFeatureTypes()) with --ncf drop
+          # that have >= 1 alert that would be fatal for a feature of another type
+          my $do_drop = helper_ftable_feature_is_dropped($seq_name, $ftr_idx, $ftr_info_AHR, $alt_info_HHR, \@ftr_alt_code_A, $alt_ftr_instances_HHHR, $FH_HR);
+          if(($ftr_ftbl_coords_str ne "") && (! $do_drop) && ((! vdr_FeatureOmitFromTbl($ftr_info_AHR, $ftr_idx)) || (opt_Get("--ignore_oft", $opt_HHR)))) { 
             # if $ftr_ftbl_coords_str is "", we won't output the feature because it was entirely ambiguities
             # fill an array and strings with all alerts for this sequence/feature combo
             my $ftr_alt_str = helper_output_feature_alert_strings($seq_name, $ftr_idx, 0, $alt_info_HHR, \@ftr_alt_code_A, $alt_ftr_instances_HHHR, $FH_HR);
@@ -12244,7 +14384,9 @@ sub output_feature_table {
                 if(vdr_FeatureTypeCanBecomeMiscFeature($ftr_info_AHR, $ftr_idx)) { 
                   $is_misc_feature = 1;
                   $feature_type = "misc_feature";
-                  if((! $have_fatal_alt) && ($have_misc_alt)) { 
+                  # ncf type features with misc_not_failure:"1" in the model info file do not 
+                  # count with --ncf misc, as with --ncf fail (see vadr.pm::vdr_FeatureNcfMiscModelMnf())
+                  if((! $have_fatal_alt) && ($have_misc_alt) && (! vdr_FeatureNcfMiscModelMnf($ftr_info_AHR, $ftr_idx))) { 
                     $cur_nmiscftr++; 
                   }
                 }
@@ -12256,12 +14398,12 @@ sub output_feature_table {
                 $cds_codon_start = 1; # protein only prediction, codon start must be 1
               }
               else { 
-                # n_start is defined, we have a nt prediction, we should have n_codon_start_expected
+                # n_start is defined, we have a nt prediction, we should have n_codon_start_annotated
                 # sanity check
-                if(! defined $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_expected"}) { 
+                if(! defined $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_annotated"}) { 
                   ofile_FAIL("ERROR in $sub_name, sequence $seq_name CDS feature (ftr_idx: $ftr_idx) has no codon_start info", 1, $FH_HR);
                 }
-                $cds_codon_start = $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_expected"};
+                $cds_codon_start = $ftr_results_HAHR->{$seq_name}[$ftr_idx]{"n_codon_start_annotated"};
                 # if we trimmed the CDS start due to ambiguities update frame for that
 
                 if(($ftr_is_trimmable) &&
@@ -12327,54 +14469,15 @@ sub output_feature_table {
               }
 
               if((! $do_noprotid) && ($is_cds_or_parent_is_cds)) { 
-                # add protein_id if we are a cds or parent is a cds
-                # determine index for th protein_id qualifier
-                my $protein_id_ftr_idx = ($is_cds) ? $ftr_idx : $parent_ftr_idx; # if !$is_cds, parent must be cds
-                my $protein_id_idx = undef;
-                # determine index for this protein
-                if(defined $ftr_idx2protein_id_idx_H{$protein_id_ftr_idx}) { 
-                  # the CDS itself or at least one mat_peptide with this
-                  # CDS as its parent was already output, so use the same
-                  # index that feature used
-                  $protein_id_idx = $ftr_idx2protein_id_idx_H{$protein_id_ftr_idx};
-                }
-                else { 
-                  # no index for this CDS yet exists, create it
-                  $nprotein_id++;
-                  $protein_id_idx = $nprotein_id;
-                  $ftr_idx2protein_id_idx_H{$protein_id_ftr_idx} = $protein_id_idx;
-                }
-                
-                # determine the protein_id value
-                # - this cannot exceed $max_protein_id_length (50) characters as per GenBank rules (see github issue #12)
-                #   so we shorten it to 50 characters if necessary UNLESS --forceprotid OR --noseqnamemax are used in which 
-                #   case we assume user doesn't care about GenBank maximum
-                # - first we try <seqname>_<index_of_protein_id_for_this_seq>, if this is <= $max_protein_id_length then we use that,
-                #   if not, then we add a new suffix "_seq<seqidx>_<index_of_protein_id_for_this_seq>" at prepend the 
-                #   first $max_protein_id_length - length(suffix) characters of the sequence name to it
-                my $protein_id_value = sprintf("%s" . "_" . "%d", (($do_forceprotid) ? $seq_name : get_accession_from_ncbi_seq_name($seq_name)), $protein_id_idx);
-                if((! $do_forceprotid) && (! $do_noseqnamemax)) { # neither --forceprotid and --noseqnamemax used
-                  # make sure length of protein_id_value doesn't exceed the maximum, if so, shorten it.
-                  if((length($protein_id_value)) > $max_protein_id_length) { 
-                    my $new_sfx = sprintf("...seq%d_%d", $seq_idx2print, $protein_id_idx);
-                    my $len_new_sfx = length($new_sfx);
-                    if($len_new_sfx > $max_protein_id_length) { 
-                      ofile_FAIL("ERROR in $sub_name, suffix being used to prevent protein id from exceeding $max_protein_id_length characters is itself more than $max_protein_id_length characters:\n$new_sfx\n", 1, $FH_HR);
-                    }
-                    my $alt_seq_name = get_accession_from_ncbi_seq_name($seq_name);
-                    if((length($alt_seq_name) + $len_new_sfx) <= $max_protein_id_length) { 
-                      $protein_id_value = $alt_seq_name . $new_sfx;
-                    }
-                    else { 
-                      $protein_id_value = substr($alt_seq_name, 0, ($max_protein_id_length - $len_new_sfx)) . $new_sfx;
-                    }
-                  }
-                }
-                $ftr_out_str .= helper_ftable_add_qualifier_specified($ftr_idx, "protein_id", $protein_id_value, $FH_HR);
+                # we will add protein_id if we are a cds or parent is a cds,
+                # but not until after the pruning step below, so that the 
+                # children of a CDS that becomes a misc_feature (which are
+                # removed) do not use up a protein_id index
+                $protein_id_ftr_idx = ($is_cds) ? $ftr_idx : $parent_ftr_idx; # if !$is_cds, parent must be cds
               }
             }
             else { # we are a misc_feature, add the 'similar to X' note
-              $ftr_out_str .= sprintf("\t\t\t%s\t%s\n", "note", "similar to " . $ftr_info_AHR->[$ftr_idx]{"outname"});
+              $ftr_out_str .= sprintf("\t\t\t%s\t%s\n", "note", "similar to " . vdr_FeatureMiscFeatureSimilarToName($ftr_info_AHR, $ftr_idx));
             }
             
             # push to the output hash
@@ -12387,6 +14490,8 @@ sub output_feature_table {
             $ftout_AH[$ftidx]{"output"}           = $ftr_out_str;
             $ftout_AH[$ftidx]{"codon_start"}      = (defined $cds_codon_start) ? $cds_codon_start : -1;
             $ftout_AH[$ftidx]{"ftbl_len"}         = $ftr_ftbl_coords_len;
+            $ftout_AH[$ftidx]{"is_misc_feature"}  = $is_misc_feature;
+            $ftout_AH[$ftidx]{"protein_id_ftr_idx"} = $protein_id_ftr_idx;
             $ftr_idx2ftout_idx_H{$ftr_idx} = $ftidx;
             $ftidx++;
           } # end of 'if($ftr_ftbl_coords_str ne "")'
@@ -12401,6 +14506,9 @@ sub output_feature_table {
       # 2. mat_peptides that are too short to encode a single AA
       # 3. any feature that has a parent that does not have its own
       #    feature output
+      # 4. any feature that has a parent that is output as a 
+      #    misc_feature (e.g. mat_peptides of a CDS that became 
+      #    a misc_feature)
       # 
       # This is mainly necessary because feature table feature lengths
       # can differ from actual feature lengths due to ambiguities at
@@ -12461,18 +14569,49 @@ sub output_feature_table {
       }
 
       # go back through and remove output for any feature which has a parent that does not have output itself
+      # or has a parent that is output as a misc_feature
       for($ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
         if(defined $ftr_idx2ftout_idx_H{$ftr_idx}) { 
           $ftidx = $ftr_idx2ftout_idx_H{$ftr_idx};
           if(! $remove_me_A[$ftidx]) { # we're not removing this output yet
             my $parent_ftr_idx = vdr_FeatureParentIndex($ftr_info_AHR, $ftr_idx); # will be -1 if no parent
             if($parent_ftr_idx != -1) { # we have a parent
-              if((! defined $ftr_idx2ftout_idx_H{$parent_ftr_idx}) ||     # parent has no output
-                 ($remove_me_A[$ftr_idx2ftout_idx_H{$parent_ftr_idx}])) { # parent has output but we are removing it
+              if((! defined $ftr_idx2ftout_idx_H{$parent_ftr_idx}) ||                         # parent has no output
+                 ($remove_me_A[$ftr_idx2ftout_idx_H{$parent_ftr_idx}]) ||                     # parent has output but we are removing it
+                 ($ftout_AH[$ftr_idx2ftout_idx_H{$parent_ftr_idx}]{"is_misc_feature"})) {     # parent is output as a misc_feature
                 $remove_me_A[$ftidx] = 1;
               }
             }
           }
+        }
+      }
+
+      # add protein_id qualifiers, we do this after determining which features
+      # to remove so we can skip children of misc_feature CDS, they get removed
+      # and should not use up a protein_id index; otherwise the index for a CDS
+      # is set by the first feature (the CDS or one of its children) with output
+      # (even if that output is removed above because it is too short)
+      for($ftidx = 0; $ftidx < $pre_remove_noutftr; $ftidx++) { 
+        my $protein_id_ftr_idx = $ftout_AH[$ftidx]{"protein_id_ftr_idx"};
+        if(($protein_id_ftr_idx != -1) && 
+           (! ((defined $ftr_idx2ftout_idx_H{$protein_id_ftr_idx}) && 
+               ($ftout_AH[$ftr_idx2ftout_idx_H{$protein_id_ftr_idx}]{"is_misc_feature"})))) { 
+          # determine index for this protein
+          my $protein_id_idx = undef;
+          if(defined $ftr_idx2protein_id_idx_H{$protein_id_ftr_idx}) { 
+            # the CDS itself or at least one mat_peptide with this
+            # CDS as its parent was already output, so use the same
+            # index that feature used
+            $protein_id_idx = $ftr_idx2protein_id_idx_H{$protein_id_ftr_idx};
+          }
+          else { 
+            # no index for this CDS yet exists, create it
+            $nprotein_id++;
+            $protein_id_idx = $nprotein_id;
+            $ftr_idx2protein_id_idx_H{$protein_id_ftr_idx} = $protein_id_idx;
+          }
+          my $protein_id_value = helper_ftable_protein_id_value($seq_name, $seq_idx2print, $protein_id_idx, $do_forceprotid, $do_noseqnamemax, $max_protein_id_length, $FH_HR);
+          $ftout_AH[$ftidx]{"output"} .= helper_ftable_add_qualifier_specified($protein_id_ftr_idx, "protein_id", $protein_id_value, $FH_HR);
         }
       }
       
@@ -13031,6 +15170,68 @@ sub helper_ftable_add_qualifier_specified {
 }
 
 #################################################################
+# Subroutine:  helper_ftable_protein_id_value()
+# Incept:      EPN, Fri Oct  9 2026 (w/Claude)
+#
+# Purpose:    Determine the value of a protein_id qualifier for 
+#             a feature table, given the sequence name and the
+#             protein_id index for that sequence.
+#
+#             The value cannot exceed $max_protein_id_length (50)
+#             characters as per GenBank rules (see github issue #12)
+#             so we shorten it if necessary UNLESS --forceprotid OR
+#             --noseqnamemax are used in which case we assume user
+#             doesn't care about GenBank maximum. First we try
+#             <seqname>_<protein_id_idx>, if this is <=
+#             $max_protein_id_length then we use that, if not, then
+#             we add a new suffix "...seq<seqidx>_<protein_id_idx>"
+#             and prepend the first $max_protein_id_length -
+#             length(suffix) characters of the sequence name to it.
+#
+# Arguments: 
+#  $seq_name:              name of sequence
+#  $seq_idx2print:         sequence index to use in shortened suffix
+#  $protein_id_idx:        index of protein_id for this sequence
+#  $do_forceprotid:        '1' if --forceprotid used
+#  $do_noseqnamemax:       '1' if --noseqnamemax used
+#  $max_protein_id_length: maximum allowed length
+#  $FH_HR:                 REF to hash of file handles
+#
+# Returns:    protein_id value
+#
+# Dies: if suffix itself exceeds $max_protein_id_length
+#
+################################################################# 
+sub helper_ftable_protein_id_value {
+  my $sub_name = "helper_ftable_protein_id_value";
+  my $nargs_exp = 7;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($seq_name, $seq_idx2print, $protein_id_idx, $do_forceprotid, $do_noseqnamemax, $max_protein_id_length, $FH_HR) = @_;
+
+  my $protein_id_value = sprintf("%s" . "_" . "%d", (($do_forceprotid) ? $seq_name : get_accession_from_ncbi_seq_name($seq_name)), $protein_id_idx);
+  if((! $do_forceprotid) && (! $do_noseqnamemax)) { # neither --forceprotid and --noseqnamemax used
+    # make sure length of protein_id_value doesn't exceed the maximum, if so, shorten it.
+    if((length($protein_id_value)) > $max_protein_id_length) { 
+      my $new_sfx = sprintf("...seq%d_%d", $seq_idx2print, $protein_id_idx);
+      my $len_new_sfx = length($new_sfx);
+      if($len_new_sfx > $max_protein_id_length) { 
+        ofile_FAIL("ERROR in $sub_name, suffix being used to prevent protein id from exceeding $max_protein_id_length characters is itself more than $max_protein_id_length characters:\n$new_sfx\n", 1, $FH_HR);
+      }
+      my $alt_seq_name = get_accession_from_ncbi_seq_name($seq_name);
+      if((length($alt_seq_name) + $len_new_sfx) <= $max_protein_id_length) { 
+        $protein_id_value = $alt_seq_name . $new_sfx;
+      }
+      else { 
+        $protein_id_value = substr($alt_seq_name, 0, ($max_protein_id_length - $len_new_sfx)) . $new_sfx;
+      }
+    }
+  }
+
+  return $protein_id_value;
+}
+
+#################################################################
 # Subroutine:  helper_ftable_class_model_for_sequence()
 # Incept:      EPN, Tue Mar 26 14:47:53 2019
 #
@@ -13149,6 +15350,52 @@ sub helper_ftable_process_sequence_alerts {
   }
 
   return $ret_prevents_annot_flag;
+}
+
+#################################################################
+# Subroutine: helper_ftable_feature_is_dropped()
+# Incept:     EPN, Wed Oct 21 2026 (w/Claude)
+#
+# Purpose:    Determine if a feature should be dropped from 
+#             the feature table because it has at least one alert
+#             that causes it to be dropped (see 
+#             vadr.pm::vdr_FeatureAlertCausesDrop()), which depends 
+#             on the non-coding feature (ncf) policy (--ncf).
+#             Such alerts do not cause the sequence to fail.
+#
+# Arguments:
+#   $seq_name:               name of sequence
+#   $ftr_idx:                feature index
+#   $ftr_info_AHR:           REF to array of hashes with information on the features, PRE-FILLED
+#   $alt_info_HHR:           REF to hash of hashes with information on the errors, PRE-FILLED
+#   $ftr_alt_code_AR:        REF to array of per-feature alert codes
+#   $alt_ftr_instances_HHHR: REF to hash of array of hashes with per-feature errors, PRE-FILLED
+#   $FH_HR:                  REF to hash of file handles, including "log" and "cmd"
+# 
+# Returns: '1' if feature should be dropped, '0' if not
+#
+# Dies: Never
+#################################################################
+sub helper_ftable_feature_is_dropped { 
+  my $sub_name = "helper_ftable_feature_is_dropped";
+  my $nargs_expected = 7;
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+ 
+  my ($seq_name, $ftr_idx, $ftr_info_AHR, $alt_info_HHR, $ftr_alt_code_AR, $alt_ftr_instances_HHHR, $FH_HR) = (@_);
+
+  if(! vdr_FeatureTypeIsNcf($ftr_info_AHR, $ftr_idx)) { # only ncf type features can be dropped
+    return 0;
+  }
+  my $alt_code_str = helper_output_feature_alert_strings($seq_name, $ftr_idx, 0, $alt_info_HHR, $ftr_alt_code_AR, $alt_ftr_instances_HHHR, $FH_HR);
+  if($alt_code_str ne "") { 
+    foreach my $alt_code (split(",", $alt_code_str)) { 
+      if(vdr_FeatureAlertCausesDrop($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code)) { 
+        return 1;
+      }
+    }
+  }
+
+  return 0;
 }
 
 #################################################################
@@ -14258,6 +16505,7 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
     if(! defined $mdlsq_sqstring_H{$mdlsq_name}) { 
       $mdlsq_sqstring_H{$mdlsq_name} = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($mdlsq_name);
       $mdlsq_sqstring_H{$mdlsq_name} =~ tr/a-z/A-Z/; # upper-caseize
+      $mdlsq_sqstring_H{$mdlsq_name} =~ tr/U/T/;     # DNA-ize, model seqs can be RNA (CM consensus) (brief 26_1117-010)
       $mdlsq_len_H{$mdlsq_name} = length($mdlsq_sqstring_H{$mdlsq_name});
       @{$mdlsq_sqstring_HA{$mdlsq_name}} = ();
     }
@@ -14909,6 +17157,66 @@ sub check_if_sequence_passes {
 }
 
 #################################################################
+# Subroutine: check_blastn_db_model_lengths()
+# Incept:     EPN, Fri Nov 27 2026 (w/Claude)
+# Purpose:    Check that each model's sequence in the blastn db fasta
+#             file has the same length as the model ("length" in the
+#             model info file). Seed (-s), replacement (-r), glsearch
+#             and minimap2 model coordinates are positions in that
+#             sequence, and are used as model positions, so they are
+#             wrong if the lengths differ. Models with no sequence in
+#             the file are not checked (e.g. with --mlist the file only
+#             has the listed models).
+#
+#             Uses esl-seqstat so no SSI index is created for the file.
+#
+# Arguments:
+#  $execs_HR:        REF to hash with paths to executables, including "esl-seqstat"
+#  $blastn_db_file:  the blastn db fasta file
+#  $mdl_info_AHR:    REF to array of hashes with model info
+#  $out_root:        root name for output file names
+#  $to_remove_AR:    REF to array of files to remove before exiting (unless --keep), ADDED TO HERE
+#  $opt_HHR:         REF to 2D hash of option values
+#  $ofile_info_HHR:  REF to 2D hash of output file information, ADDED TO HERE
+#
+# Returns:    void
+#
+# Dies:       if any model's sequence length differs from the model length
+#
+#################################################################
+sub check_blastn_db_model_lengths {
+  my $sub_name = "check_blastn_db_model_lengths";
+  my $nargs_exp = 7;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($execs_HR, $blastn_db_file, $mdl_info_AHR, $out_root, $to_remove_AR, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  my $seqstat_file = $out_root . ".blastn.db.seqstat";
+  utl_RunCommand($execs_HR->{"esl-seqstat"} . " --dna -a $blastn_db_file > $seqstat_file", opt_Get("-v", $opt_HHR), 0, $FH_HR);
+  ofile_AddClosedFileToOutputInfo($ofile_info_HHR, "blastn.db.seqstat", $seqstat_file, 0, opt_Get("--keep", $opt_HHR), "esl-seqstat -a output for blastn db fasta file");
+  if(! opt_Get("--keep", $opt_HHR)) { push(@{$to_remove_AR}, $seqstat_file); }
+
+  my @db_seq_name_A = ();
+  my %db_seq_len_H  = ();
+  sqf_EslSeqstatOptAParse($seqstat_file, \@db_seq_name_A, \%db_seq_len_H, $FH_HR);
+
+  my $err_msg = "";
+  foreach my $mdl_info_HR (@{$mdl_info_AHR}) {
+    my $mdl_name = $mdl_info_HR->{"name"};
+    if((defined $db_seq_len_H{$mdl_name}) && ($db_seq_len_H{$mdl_name} != $mdl_info_HR->{"length"})) {
+      $err_msg .= sprintf("  %s: sequence length %d, model length %d\n", $mdl_name, $db_seq_len_H{$mdl_name}, $mdl_info_HR->{"length"});
+    }
+  }
+  if($err_msg ne "") {
+    ofile_FAIL("ERROR, the sequence for each model in $blastn_db_file must have the same length as the model, but these do not:\n" . $err_msg, 1, $FH_HR);
+  }
+
+  return;
+}
+
+#################################################################
 # Subroutine: check_if_sequence_was_annotated()
 # Incept:     EPN, Wed Apr  3 14:41:58 2019
 # Purpose:    Check if a sequence was annotated or not.
@@ -14986,8 +17294,10 @@ sub helper_sort_hit_array {
       ofile_FAIL("ERROR in $sub_name, not all regions are on same strand, region 1: $tosort_AR->[0] $bstrand, region " . $i+1 . ": $tosort_AR->[$i] $strand", 1, $FH_HR);
     }
   }
-  # the <=> comparison function means sort numerically ascending
-  @{$order_AR} = (sort {$hash{$a} <=> $hash{$b}} (keys %hash));
+  # the <=> comparison function means sort numerically ascending,
+  # break ties by original index so order is deterministic (otherwise
+  # tied values are output in perl's per-process hash key order)
+  @{$order_AR} = (sort {($hash{$a} <=> $hash{$b}) || ($a <=> $b)} (keys %hash));
 
   # now that we have the sorted order, we can easily check for dups
   if(! $allow_dups) { 
@@ -15223,6 +17533,9 @@ sub validate_and_parse_sub_file {
 #
 # Arguments:
 #  $nchunk:             number of fasta files we have created from original
+#  $did_split:          '1' if $in_fa_file was split into $nchunk files named
+#                       $in_fa_file.<i>, '0' if not, in which case $nchunk is 1 and
+#                       $in_fa_file itself is the only chunk
 #  $ncpu:               number of scripts to write
 #  $in_fa_file:         main fasta file that was split up
 #  $out_root_no_vadr:   string for naming output files, without 'vadr' suffix
@@ -15242,10 +17555,10 @@ sub validate_and_parse_sub_file {
 #################################################################
 sub write_v_annotate_scripts_for_split_mode { 
   my $sub_name = "write_v_annotate_scripts_for_split_mode";
-  my $nargs_exp = 10;
+  my $nargs_exp = 11;
   if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
 
-  my ($nchunk, $ncpu, $in_fa_file, $out_root_no_vadr, $nseqs_per_chunk_AR, $chunk_outdir_AR, $cpu_out_file_AHR, $to_remove_AR, $opt_HHR, $ofile_info_HHR) = (@_);
+  my ($nchunk, $did_split, $ncpu, $in_fa_file, $out_root_no_vadr, $nseqs_per_chunk_AR, $chunk_outdir_AR, $cpu_out_file_AHR, $to_remove_AR, $opt_HHR, $ofile_info_HHR) = (@_);
 
   my $FH_HR = $ofile_info_HHR->{"FH"};
 
@@ -15265,6 +17578,12 @@ sub write_v_annotate_scripts_for_split_mode {
   # remove --maxnjob option (may or may not exist)
   if($v_annotate_plus_opts =~ /\s+\-\-maxnjobs\s+\d+\s*/) { 
     $v_annotate_plus_opts =~ s/\s+\-\-maxnjobs\s+\d+\s*/ /;
+  }
+  # remove --wait option (may or may not exist) unless -p is also used:
+  # without -p, --wait only applies to this --split parent, and the child
+  # v-annotate.pl commands would die because --wait requires -p or --split
+  if((! opt_IsUsed("-p", $opt_HHR)) && ($v_annotate_plus_opts =~ /\s+\-\-wait\s+\d+\s*/)) { 
+    $v_annotate_plus_opts =~ s/\s+\-\-wait\s+\d+\s*/ /;
   }
   $v_annotate_plus_opts =~ s/\s+$//; # remove trailing whitespace if we created it
 
@@ -15286,7 +17605,7 @@ sub write_v_annotate_scripts_for_split_mode {
   my $sidx_opt = "";
   @{$cpu_out_file_AHR} = (); # tricky: need to fill "out" in i loop over chunks and "err" in fidx loop over cpus
   for(my $i = 1; $i <= $nchunk; $i++) { 
-    my $fasta_file = ($nchunk == 1) ? $in_fa_file : $in_fa_file . "." . $i;
+    my $fasta_file = ($did_split) ? $in_fa_file . "." . $i : $in_fa_file;
     my $out_dir    = $out_root_no_vadr . "." . $i;
     my $out_file   = $out_root_no_vadr . "." . $i . ".out";
     $fidx = ($i-1) % $ncpu;
@@ -15299,11 +17618,19 @@ sub write_v_annotate_scripts_for_split_mode {
     }
     $cpu_out_file_AHR->[$fidx]{"out"} = $out_file; # may overwrite previous one
     my $FH = $out_FH_A[$fidx];
-    print $FH "$v_annotate_plus_opts $sidx_opt $fasta_file $out_dir > $out_file\n";
+    # if this command fails, report which chunk failed and exit, so the
+    # script does not go on to its next chunk and the parent detects the failure
+    print $FH "$v_annotate_plus_opts $sidx_opt $fasta_file $out_dir > $out_file || { echo \"ERROR: v-annotate.pl failed on $fasta_file (output directory $out_dir)\" 1>&2; exit 1; }\n";
     push(@{$chunk_outdir_AR}, $out_dir); # save chunk directory
     $sidx += $nseqs_per_chunk_AR->[($i-1)]; # update number of sequences for next command
 
-    push(@{$to_remove_AR}, $fasta_file);
+    # only remove chunk files we created (and the .ssi index the chunk's
+    # v-annotate.pl creates for it): if we did not split, $fasta_file is
+    # $in_fa_file, which with --origfa is the caller's own input file
+    if($did_split) { 
+      push(@{$to_remove_AR}, $fasta_file);
+      push(@{$to_remove_AR}, $fasta_file . ".ssi");
+    }
     push(@{$to_remove_AR}, $out_file);
   }
 
@@ -15313,11 +17640,15 @@ sub write_v_annotate_scripts_for_split_mode {
   # smallest sequence subset
 
   my $err_file = undef;
-  for($fidx = 1; $fidx < $ncpu; $fidx++) { 
-    if($out_ncmd_A[$fidx] > 0) { 
+  my $pid_file = undef;
+  for($fidx = 1; $fidx < $ncpu; $fidx++) {
+    if($out_ncmd_A[$fidx] > 0) {
       $err_file = $out_scriptname_A[$fidx] . ".err";
+      $pid_file = $out_scriptname_A[$fidx] . ".pid";
       $cpu_out_file_AHR->[$fidx]{"err"} = $err_file;
-      $script_cmd .= "sh " . $out_scriptname_A[$fidx] . " > /dev/null 2> $err_file &\n"; 
+      $cpu_out_file_AHR->[$fidx]{"pid"} = $pid_file; # pid file for OOM-kill detection
+      $script_cmd .= "sh " . $out_scriptname_A[$fidx] . " > /dev/null 2> $err_file & echo \$! > $pid_file\n";
+      push(@{$to_remove_AR}, $pid_file);
     }
     push(@{$to_remove_AR}, $out_scriptname_A[$fidx]);
     push(@{$to_remove_AR}, $err_file);
@@ -15555,6 +17886,56 @@ sub msa_create_rfpos_to_apos_map {
 }
 
 #################################################################
+# Subroutine: doctoring_closest_residue_is_insert
+# Incept:     EPN, Sat Oct 10 2026 (w/Claude)
+# Purpose:    For a possible 'delete' type doctoring of the gap at
+#             reference position $rfpos, determine if the residue
+#             that would be swapped into the gap, the closest residue
+#             before (if $before) or after (if !$before) the gap in
+#             the alignment, is in an insert column. If so, we won't
+#             doctor. That residue can be separated from the gap by
+#             other gapped reference positions.
+#
+# Arguments:
+#  $rfpos:       reference position of the gap
+#  $before:      '1' to look before (5' of) $rfpos, '0' to look after (3' of) it
+#  $rflen:       number of reference positions
+#  $rf2a_AR:     ref to map of reference positions to alignment positions [1..$rflen]
+#  $rf2ilen_AR:  ref to array of insert lengths after each reference position [0..$rflen], -1 for none
+#  $sq_AR:       ref to array of aligned sequence characters [0..$alen-1]
+#
+# Returns:  '1' if the closest residue is in an insert column, '0' if it
+#           is in a reference position or there is no such residue
+#
+# Dies:     never
+#
+#################################################################
+sub doctoring_closest_residue_is_insert {
+  my $sub_name = "doctoring_closest_residue_is_insert";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($rfpos, $before, $rflen, $rf2a_AR, $rf2ilen_AR, $sq_AR) = (@_);
+
+  # the columns between reference positions r and r+1 are the inserts after r
+  if($before) { 
+    for(my $r = $rfpos-1; $r >= 0; $r--) { 
+      if($rf2ilen_AR->[$r] != -1)                    { return 1; } # insert after $r, before $r+1
+      if($r == 0)                                    { return 0; } # no residue before $rfpos
+      if($sq_AR->[($rf2a_AR->[$r]-1)] =~ m/[a-zA-Z]/) { return 0; } # residue at reference position $r
+    }
+  }
+  else { 
+    for(my $r = $rfpos; $r <= $rflen; $r++) { 
+      if($rf2ilen_AR->[$r] != -1)                        { return 1; } # insert after $r, before $r+1
+      if($r == $rflen)                                   { return 0; } # no residue after $rfpos
+      if($sq_AR->[($rf2a_AR->[($r+1)]-1)] =~ m/[a-zA-Z]/) { return 0; } # residue at reference position $r+1
+    }
+  }
+  return 0; # not reached
+}
+
+#################################################################
 # Subroutine: doctoring_check_new_codon_validity
 # Incept:     EPN, Wed Mar 17 16:07:26 2021
 # Purpose:    Update output information in %{$dcr_output_HAHR} for
@@ -15584,6 +17965,8 @@ sub msa_create_rfpos_to_apos_map {
 #           doctoring limit hasn't been reached (we can only doctor a 
 #           sequence twice). If '1' $seq_dcr_info_HAR will have been added to
 #           and caller will actually do the doctoring of the alignment.
+#           The "did_swap" value of the added %{$dcr_output_HAHR} entry is
+#           "no", the caller changes it to "yes" if it performs the swap.
 #
 # Alignment doctoring examples: 
 #
@@ -15751,7 +18134,7 @@ sub doctoring_check_new_codon_validity {
   $dcr_output_HAHR->{$seq_name}[$ndcr]{"orig_seq_uapos"} = $uapos;
   $dcr_output_HAHR->{$seq_name}[$ndcr]{"codon_type"}     = $start_or_stop;
   $dcr_output_HAHR->{$seq_name}[$ndcr]{"dcr_iter"}       = $seq_doctor_ctr+1;
-  $dcr_output_HAHR->{$seq_name}[$ndcr]{"did_swap"}       = "no"; # possibly changed to "yes" below
+  $dcr_output_HAHR->{$seq_name}[$ndcr]{"did_swap"}       = "no"; # changed to "yes" by caller if swap is performed
 
   my $new_codon_is_valid = 0; # possibly set to '1' below
   my $orig_codon = undef; # needed so we can reverse complement if nec
@@ -15876,7 +18259,7 @@ sub doctoring_check_new_codon_validity {
   ###################################################
 
   if(($new_codon_is_valid) && ($seq_doctor_ctr <= 1)) { 
-    $dcr_output_HAHR->{$seq_name}[$ndcr]{"did_swap"}  = "yes";
+    # caller will attempt the swap, and set "did_swap" to "yes" if it succeeds
     return $ndcr;
   }
 
@@ -16004,6 +18387,11 @@ sub helper_tabular_fill_header_and_justification_arrays {
     @{$head_AAR->[1]} = ("idx", "name", "len", "p/f", "model", "type", "name", "len", "idx", "idx", "str", "n_from", "n_to", "n_instp", "trc", "5'N",  "3'N",  "p_from", "p_to", "p_instp", "p_sc", "nsa", "nsn", "coords", "coords", "alerts");
     @{$clj_AR}        = (1,     1,      0,     1,     1,       1,      1,      0,     0,     0,     0,     0,        0,      0,         1,     0,      0,      0,        0,      0,         0,      0,     0,     0,        0,        1);
   }
+  elsif($ofile_key eq "fcd") {
+    @{$head_AAR->[0]} = ("",    "seq",  "ftr",  "ftr", "",      "",        "",      "",      "",      "",      "protein", "seq",    "mdl");
+    @{$head_AAR->[1]} = ("idx", "name", "name", "idx", "query", "protein", "p_ftr", "p_len", "rawsc", "n_tie", "coords",  "coords", "coords");
+    @{$clj_AR}        = (1,     1,      1,      0,     1,       1,         1,       0,       0,       0,       0,         0,        0);
+  }
   elsif($ofile_key eq "sgm") {
     @{$head_AAR->[0]} = ("",    "seq",  "seq", "",    "",      "ftr",  "ftr",  "ftr", "num", "sgm", "seq",  "seq", "mdl",  "mdl", "sgm", "",    "",    "5'", "3'", "5'",  "3'");
     @{$head_AAR->[1]} = ("idx", "name", "len", "p/f", "model", "type", "name", "idx", "sgm", "idx", "from", "to",  "from", "to",  "len", "str", "trc", "pp", "pp", "gap", "gap");
@@ -16014,10 +18402,15 @@ sub helper_tabular_fill_header_and_justification_arrays {
     @{$head_AAR->[1]} = ("idx", "name", "model", "type", "name", "idx", "code",  "fail", "description", "coords", "len", "coords", "len", "detail");
     @{$clj_AR  }      = (1,     1,      1,       1,      1,      0,     1,       1,      1,          0,        0,     0,        0,     1);
   }
+  elsif($ofile_key eq "idl") {
+    @{$head_AAR->[0]} = ("",    "seq",  "",      "ftr",  "ftr",  "ftr", "alert", "pv",  "indel", "approx", "exact",  "max", "exc", "alert",  "ftr",    "pv");
+    @{$head_AAR->[1]} = ("idx", "name", "model", "type", "name", "idx", "code",  "hit", "len",   "mdlpos", "mdlpos", "len", "key", "if_rep", "picked", "sel");
+    @{$clj_AR}        = (1,     1,      1,       1,      1,      0,     1,       1,     0,       0,        0,        0,     1,     1,        1,        1);
+  }
   elsif($ofile_key eq "alc") {
-    @{$head_AAR->[0]} = ("",    "alert",  "causes",  "short",       "per",  "num",   "num",  "long");
-    @{$head_AAR->[1]} = ("idx", "code",   "failure", "description", "type", "cases", "seqs", "description");
-    @{$clj_AR}        = (1,     1,        1,          1,            0,      0,      0,        1);
+    @{$head_AAR->[0]} = ("",    "alert",  "causes",  "short",       "per",  "num",   "num",  "non-",  "seqs", "seqs",  "long");
+    @{$head_AAR->[1]} = ("idx", "code",   "failure", "description", "type", "cases", "seqs", "fatal", "fail", "alone", "description");
+    @{$clj_AR}        = (1,     1,        1,          1,            0,      0,       0,      1,       0,      0,       1);
   }
   elsif($ofile_key eq "mdl") {
     @{$head_AAR->[0]} = ("",    "",      "",      "",         "num",  "num",  "num");
@@ -16575,6 +18968,8 @@ sub determine_intron_index {
 #           
 # Dies:     if alignment does not have RF annotation
 #           if alignment nongap RF length is not equal to $mdl_length
+#           if group (subgroup) is read from the alignment and any
+#           sequence in it has no #=GS GP (SG) annotation
 #
 #################################################################
 sub validate_and_copy_classification_alignment_file { 
@@ -16612,7 +19007,11 @@ sub validate_and_copy_classification_alignment_file {
   my $dir_tail = $out_root;
   $dir_tail =~ s/^.+\///;
   $dir_tail =~ s/\.vadr//;
-  my $output_aln_file = $out_root . ".model.stk";
+  # namespaced by $mdl_name: $out_root is the same for every model in one
+  # run, so an unnamespaced path would have each model's copy overwrite
+  # the previous one in a multi-model (e.g. combined-library) run
+  # (brief 26_1117-004, fix B).
+  my $output_aln_file = $out_root . "." . $mdl_name . ".model.stk";
 
   # modify the sequence names so that we know we won't ever have an input sequence
   # that is identical to a sequence in this alignment (which would cause a problem when
@@ -16636,6 +19035,29 @@ sub validate_and_copy_classification_alignment_file {
       }
       if((defined $sg_idx) && ($msa->hasGS_given_tagidx_sqidx($sg_idx, $i))) { 
         $mdl_alninfo_HHR->{$seqname}{"subgroup"} = $msa->getGS_given_tagidx_sqidx($sg_idx, $i);
+      }
+    }
+  }
+
+  # if group (subgroup) is read from this alignment, every sequence
+  # must have GP (SG) annotation, otherwise a sequence whose nearest
+  # neighbor is one without it gets no group (subgroup)
+  # (brief 26_1117-007)
+  foreach my $grp_tag_AR (["group", "GP"], ["subgroup", "SG"]) {
+    my ($grp_key, $gs_tag) = @{$grp_tag_AR};
+    if((defined $mdl_info_HR->{$grp_key}) && (defined vdr_ModelInfoCheckForFileKey($mdl_info_HR->{$grp_key}))) {
+      my @missing_A = ();
+      for($i = 0; $i < $msa->nseq; $i++) {
+        my $seqname = $msa->get_sqname($i);
+        if(! defined $mdl_alninfo_HHR->{$seqname}{$grp_key}) {
+          $seqname =~ s/^\Q$dir_tail\E\///; # remove the prefix added above
+          push(@missing_A, $seqname);
+        }
+      }
+      my $nmissing = scalar(@missing_A);
+      if($nmissing > 0) {
+        ofile_FAIL(sprintf("ERROR, for model $mdl_name, the model info file reads $grp_key from alignment file $orig_aln_file, but %d of %d sequences in it have no #=GS $gs_tag annotation: %s%s\nAdd a line '#=GS <seqname> $gs_tag <$grp_key>' for each of them.",
+                           $nmissing, $msa->nseq, join(", ", @missing_A[0..(($nmissing < 10) ? ($nmissing-1) : 9)]), ($nmissing > 10) ? ", ..." : ""), 1, $FH_HR);
       }
     }
   }
@@ -16810,6 +19232,60 @@ sub helper_nucleotide_ambiguity_distribution {
 }
 
 #################################################################
+# Subroutine:  get_replaced_positions()
+# Incept:      EPN, Fri Oct 30 2026 (w/Claude)
+#
+# Purpose:     For each sequence in which Ns were replaced (-r), 
+#              determine the positions that were N in the original
+#              sequence and are not N in the replaced sequence. 
+#              Used with -r to exclude those positions from 
+#              nearest-neighbor classification (brief 26_0602-054).
+#
+# Arguments: 
+#  $in_sqfile_R:     REF to Bio::Easel::SqFile object for original sequences
+#  $rpn_sqfile_R:    REF to Bio::Easel::SqFile object for sequences with Ns replaced
+#  $seq_replaced_HR: REF to hash, key is name of a sequence with >= 1 N replaced
+#  $rpn_pos_HHR:     REF to 2D hash, FILLED HERE, key1: sequence name, 
+#                    key2: position (1..seqlen) of a replaced N, value: 1
+#  $FH_HR:           REF to hash of file handles
+#
+# Returns:  void
+#
+# Dies:     if an original and replaced sequence differ in length,
+#           or at a position that was not an N in the original
+#################################################################
+sub get_replaced_positions {
+  my $sub_name = "get_replaced_positions";
+  my $nargs_exp = 5;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($in_sqfile_R, $rpn_sqfile_R, $seq_replaced_HR, $rpn_pos_HHR, $FH_HR) = (@_);
+
+  foreach my $seq_name (sort keys %{$seq_replaced_HR}) { 
+    my $orig_sqstring = $$in_sqfile_R->fetch_seq_to_sqstring($seq_name);
+    my $rpn_sqstring  = $$rpn_sqfile_R->fetch_seq_to_sqstring($seq_name);
+    $orig_sqstring =~ tr/a-z/A-Z/;
+    $rpn_sqstring  =~ tr/a-z/A-Z/;
+    my $seq_len = length($orig_sqstring);
+    if($seq_len != length($rpn_sqstring)) { 
+      ofile_FAIL("ERROR in $sub_name, original and N-replaced sequence $seq_name differ in length", 1, $FH_HR);
+    }
+    %{$rpn_pos_HHR->{$seq_name}} = ();
+    for(my $i = 0; $i < $seq_len; $i++) { 
+      my $orig_char = substr($orig_sqstring, $i, 1);
+      my $rpn_char  = substr($rpn_sqstring,  $i, 1);
+      if($orig_char ne $rpn_char) { 
+        if($orig_char ne "N") { 
+          ofile_FAIL(sprintf("ERROR in $sub_name, original and N-replaced sequence $seq_name differ at non-N position %d", ($i+1)), 1, $FH_HR);
+        }
+        $rpn_pos_HHR->{$seq_name}{($i+1)} = 1;
+      }
+    }
+  }
+  return;
+}
+
+#################################################################
 # Subroutine:  classify_based_on_alignment()
 # Incept:      EPN, Wed Mar 25 09:15:07 2020
 #
@@ -16827,6 +19303,9 @@ sub helper_nucleotide_ambiguity_distribution {
 #  $mdl_nn_cls_ct_HHR:      REF to 2D hash of counts of seqs assigned to each model/group/subgroup trio
 #  $alt_seq_instances_HHR:  REF to 2D hash with per-sequence alerts, added to here
 #  $alt_info_HHR:           REF to the alert info hash of arrays, PRE-FILLED
+#  $rpn_pos_HHR:            REF to 2D hash of positions in which Ns were replaced (key1: seq name,
+#                           key2: position), these are excluded from the classification;
+#                           undef unless -r
 #  $to_remove_AR:           REF to array of alignment files to remove
 #  $opt_HHR:                ref to hash of file handles
 #  $FH_HR:                  ref to hash of file handles
@@ -16836,17 +19315,18 @@ sub helper_nucleotide_ambiguity_distribution {
 #################################################################
 sub classify_based_on_alignment {
   my $sub_name = "classify_based_on_alignment";
-  my $nargs_exp = 11;
+  my $nargs_exp = 12;
   if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
 
   my ($mdl_info_HR, $mdl_msa, $in_stk_file, $mdl_alninfo_HHR, $cls_output_HHR, $mdl_nn_cls_ct_HHR, 
-      $alt_seq_instances_HHR, $alt_info_HHR, $to_remove_AR, $opt_HHR, $FH_HR) = (@_);
+      $alt_seq_instances_HHR, $alt_info_HHR, $rpn_pos_HHR, $to_remove_AR, $opt_HHR, $FH_HR) = (@_);
 
   # related to nearest-neighbor classification
   my $small_value    = 0.00000001; # for handling precision issues
   my $nn_indefclass_thr = opt_Get("--nn_indefclass", $opt_HHR) - $small_value;
   my $nn_lowidclass_thr = opt_Get("--nn_lowidclass", $opt_HHR) - $small_value;
   my $nn_partclass_thr  = opt_Get("--nn_partclass",  $opt_HHR) - $small_value;
+  my $do_nn_altnosub    = opt_Get("--nn_altnosub",   $opt_HHR);
   # related to recombination detection
   my $rc_thresh = opt_Get("--rc_thresh", $opt_HHR) - $small_value; # minimum per-base bit score difference to report recombination
   my $rc_minlen = opt_Get("--rc_minlen", $opt_HHR);  # minimum number of non-gap positions in each segment
@@ -16983,19 +19463,35 @@ sub classify_based_on_alignment {
     }
   }
   
-  # determine minimum allowed length for nn region, use --nnregion_len but if region is specified 
-  # and specified region length is below that minimum, use that
+  # determine minimum number of observed nucleotides required in nn region: use --nn_regionlen,
+  # but if half the specified region length (rounded up) is below that, use that, so that 
+  # in a short region a few Ns or gaps do not force use of the full sequence (brief 26_0602-062)
   my $specified_defined_nn_region = (($rf_start_pos == 1) && ($rf_stop_pos == $alen)) ? 0 : 1; # is there a specified nn region?
   my $specified_defined_nn_region_coords = vdr_CoordsSegmentCreate( $rf_start_pos, $rf_stop_pos, "+", $FH_HR );
   my $min_nnregion_length = opt_Get("--nn_regionlen", $opt_HHR);
-  if(vdr_CoordsLength($specified_defined_nn_region_coords, $FH_HR) < $min_nnregion_length) { 
-    $min_nnregion_length = vdr_CoordsLength($specified_defined_nn_region_coords, $FH_HR);
+  my $half_nnregion_length = int((vdr_CoordsLength($specified_defined_nn_region_coords, $FH_HR) + 1) / 2);
+  if($half_nnregion_length < $min_nnregion_length) { 
+    $min_nnregion_length = $half_nnregion_length;
   }
 
   for(my $sidx = 0; $sidx < $seq_nseq; $sidx++) {
     my $seqname = $seq_msa->get_sqname($sidx);
     my $seq_sqstring = $seq_msa->get_sqstring_aligned($sidx);
     $seq_sqstring =~ tr/a-z/A-Z/; # shouldn't be necessary, but just to be safe
+
+    # with -r, replace each position in which an N was replaced with '*'
+    # so it is not counted as a residue below (and so does not contribute to 
+    # the identity with any model sequence), but is still part of the sequence 
+    # span (it is not a gap)
+    my $do_mask = ((defined $rpn_pos_HHR) && (defined $rpn_pos_HHR->{$seqname})) ? 1 : 0;
+    if($do_mask) { 
+      for(my $rfpos = 0; $rfpos < length($seq_sqstring); $rfpos++) { 
+        my $uapos = $rf_to_uapos_AA[$sidx][$rfpos];
+        if((defined $uapos) && ($uapos > 0) && (defined $rpn_pos_HHR->{$seqname}{$uapos})) { 
+          substr($seq_sqstring, $rfpos, 1, "*");
+        }
+      }
+    }
     
     # find first and final rf positions with a nongap, if none, these will stay 1
     my $seq_rf_start = 1;
@@ -17023,16 +19519,23 @@ sub classify_based_on_alignment {
       $apos_stop  = ($seq_rf_stop  < $rf_stop_pos)  ? $seq_rf_stop  : $rf_stop_pos;
     }
     my $possibly_subseq_sqstring = substr($seq_sqstring, ($apos_start - 1), ($apos_stop - $apos_start + 1));
-    my $possibly_subseq_sqstring_nongap = $possibly_subseq_sqstring;
-    $possibly_subseq_sqstring_nongap =~ s/\.\-\~//g;
-    my $nongap_len = length($possibly_subseq_sqstring_nongap);
-    if($nongap_len < $min_nnregion_length) {
-      # region defined by rf_start_pos..rf_stop_pos has less than $min_nnregion_length nongap chars
-      # revert to full sequence (seq_rf_start..seq_rf_stop includes all nongap chars, and excludes terminal gaps)
-      $apos_start = $seq_rf_start;
-      $apos_stop  = $seq_rf_stop;
-      $possibly_subseq_sqstring = substr($seq_sqstring, ($apos_start - 1), ($apos_stop - $apos_start + 1));
-      $using_defined_nn_region = 0; # if we were trying to, not enough sequence was within the region
+    my $nnregion_nres = undef; # number of observed residues in the specified region, used for nnptrgcl below
+    if($using_defined_nn_region) { 
+      # if the region has less than $min_nnregion_length observed residues, 
+      # revert to full sequence (seq_rf_start..seq_rf_stop includes all nongap
+      # chars, and excludes terminal gaps). Gaps, Ns and, with -r, positions
+      # in which Ns were replaced ('*') are not observed residues, so a region
+      # that is all N or mostly gap is not classified on what little remains.
+      # (Before brief 26_0602-062 this check counted alignment columns, and
+      # with -r a second check counted residues as here, brief 26_0602-060.)
+      my $nres = ($possibly_subseq_sqstring =~ tr/A-MO-Z//);
+      $nnregion_nres = $nres;
+      if($nres < $min_nnregion_length) { 
+        $apos_start = $seq_rf_start;
+        $apos_stop  = $seq_rf_stop;
+        $possibly_subseq_sqstring = substr($seq_sqstring, ($apos_start - 1), ($apos_stop - $apos_start + 1));
+        $using_defined_nn_region = 0; # if we were trying to, not enough sequence was within the region
+      }
     }
     my @seq_sqstring_A = split("", $possibly_subseq_sqstring);
     my $alen_p = ($apos_stop) - ($apos_start) + 1;
@@ -17483,8 +19986,13 @@ sub classify_based_on_alignment {
         for($apos_p = 0; $apos_p < $alen_p; $apos_p++) {
           $seq_char = $nn_seq_sqstring_A[$apos_p];
           $mdl_char = $nn_mdl_sqstring_A[$apos_p];
-          $seq_is_res = ($seq_char =~ m/[A-Z]/) ? 1 : 0;
-          $mdl_is_res = ($mdl_char =~ m/[A-Z]/) ? 1 : 0;
+          # exclude N (and other non-ACGT letters, same convention as the
+          # tr/A-MO-Z// test above used to decide the NN region, brief
+          # 26_1117-004): an N can never match, so counting it as an
+          # observed/informative position would make an all-N stretch
+          # look like a real mismatch instead of no data.
+          $seq_is_res = ($seq_char =~ m/[A-MO-Z]/) ? 1 : 0;
+          $mdl_is_res = ($mdl_char =~ m/[A-MO-Z]/) ? 1 : 0;
 
           $fwd_logscore_AA[$midx][$apos_p] = ($apos_p > 0) ? $fwd_logscore_AA[$midx][($apos_p-1)] : 0;
           $fwd_npos_AA[$midx][$apos_p]     = ($apos_p > 0) ? $fwd_npos_AA[$midx][($apos_p-1)]     : 0;
@@ -17540,7 +20048,7 @@ sub classify_based_on_alignment {
       for($apos_p = 0; $apos_p < $alen_p; $apos_p++) {
         $seq_char = $seq_sqstring_A[$apos_p];
         $mdl_char = $mdl_sqstring_A[$apos_p];
-        next if($seq_char !~ m/[A-Z]/ || $mdl_char !~ m/[A-Z]/);
+        next if($seq_char !~ m/[A-MO-Z]/ || $mdl_char !~ m/[A-MO-Z]/); # exclude N, see comment above
         
         if($seq_char eq $mdl_char) {
           $nmatch++;
@@ -17558,129 +20066,167 @@ sub classify_based_on_alignment {
         $max_nnregion_len = $npos_A[$midx];
       } 
     }
-    # we divide max_nnregion_len by 2 so we don't automatically choose the one model with the max (if only one model has the max)
-    # this should be rare, min_nnregion_length may be 40, max_nnregion may be 20 before this (meaning most aligned positions any model 
-    # has with this seq is 20), and it will be 10 afterwards. This means we'll consider any model that has at least 10 matching positions
-    # with this seq as its possible nearest neighbor
-    $max_nnregion_len /= 2; 
-    $max_nnregion_len = int($max_nnregion_len);
-    my $eff_min_nnregion_length = ($min_nnregion_length < $max_nnregion_len) ? $min_nnregion_length : $max_nnregion_len;
-    $midx = 0;
-    while($npos_A[$midx] < $eff_min_nnregion_length) { 
-      $midx++;
-      if($midx >= $mdl_nseq) { 
-        ofile_FAIL("ERROR, in $sub_name, unexpectedly unable to find sequence with min number of matches on second pass", 1, $FH_HR);
-      }
-    }
-    my $max1        = $pid_A[$midx];    # max fractional id across all seqs
-    my $argmax1     = $midx;            # mdl idx of current max1
-    my $max1_sqname = $mdl_msa->get_sqname($argmax1);
-    my $max1_grp =
-      ( defined $mdl_alninfo_HHR->{$max1_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"group"} : "-";
-    my $max1_subgrp =
-      ( defined $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} : "-";
+    # if no model sequence has even one informative (non-ambiguous) aligned
+    # position with this sequence's NN region (e.g. the region is entirely
+    # Ns), there is no real nearest-neighbor comparison to make: report no
+    # NN call at all (model1/model2/group/subgroup left undefined, printed
+    # as "-" downstream) rather than falling through to an arbitrary,
+    # identity-0 tied "winner" (brief 26_1117-004).
+    my $no_nn_call = ($max_nnregion_len == 0) ? 1 : 0;
 
-    my $max2        = undef;   # second best fractional id across all seqs in different subgroup from $max1 (if subgroup undef it is different from all subgroups)
-    my $argmax2     = undef;   # mdl idx of current max2
-    my $max2_sqname = undef;
-    my $max2_grp    = undef;
-    my $max2_subgrp = undef;
-    $midx++; # move on to next model
-    for ( ; $midx < $mdl_nseq ; $midx++ ) {
-      if ( $npos_A[$midx] >= $eff_min_nnregion_length ) {
-        my $cur_pid = $pid_A[$midx];
-        my $cur_sqname = $mdl_msa->get_sqname($midx);
-        my $cur_grp    = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"group"} : "-";
-        my $cur_subgrp = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} : "-";
-        my $cur_matches_max1_subgrp =
-            ( ( $max1_grp ne "-" ) && ( $max1_subgrp ne "-" ) && ( $max1_grp eq $cur_grp ) && ( $max1_subgrp eq $cur_subgrp ) ) ? 1 : 0;
-        if ( $cur_pid > $max1 ) {
-          # new max1, first update max2 if necessary
-          if ( ( ( !defined $max2 ) || ( $cur_pid > $max2 ) ) && ( !$cur_matches_max1_subgrp ) ) {
-             # update max2 to be equal to old max1
-            ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp );
-          }
-
-          # update max1
-          ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
-        }
-        else { # not a new max, but maybe a new max2
-          if ( (! defined $max2 ) || ( $cur_pid > $max2 ) && ( !$cur_matches_max1_subgrp ) ) { 
-             # update max2 to be equal to current model sequence
-             ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
-          }
+    if (! $no_nn_call) {
+      # we divide max_nnregion_len by 2 so we don't automatically choose the one model with the max (if only one model has the max)
+      # this should be rare, min_nnregion_length may be 40, max_nnregion may be 20 before this (meaning most aligned positions any model 
+      # has with this seq is 20), and it will be 10 afterwards. This means we'll consider any model that has at least 10 matching positions
+      # with this seq as its possible nearest neighbor
+      $max_nnregion_len /= 2; 
+      $max_nnregion_len = int($max_nnregion_len);
+      my $eff_min_nnregion_length = ($min_nnregion_length < $max_nnregion_len) ? $min_nnregion_length : $max_nnregion_len;
+      $midx = 0;
+      while($npos_A[$midx] < $eff_min_nnregion_length) { 
+        $midx++;
+        if($midx >= $mdl_nseq) { 
+          ofile_FAIL("ERROR, in $sub_name, unexpectedly unable to find sequence with min number of matches on second pass", 1, $FH_HR);
         }
       }
-      #printf("\t\tfwd_nmatch_AA[$midx][%d]: %.3f (%s)\n", ($alen_p-1), $fwd_nmatch_AA[$midx][($alen_p-1)], $mdl_msa->get_sqname($midx));
-    }
-    $cls_output_HHR->{$seqname}{"model1_pid"} = $max1;
-  
-    my $max1_sqname2print = $max1_sqname;
-    $max1_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
-    $cls_output_HHR->{$seqname}{"model1_seq"} = $max1_sqname2print;
-    $cls_output_HHR->{$seqname}{"group1"}     = ( defined $max1_grp ) ? $max1_grp : "-";
-    $cls_output_HHR->{$seqname}{"subgroup1"}  = ( defined $max1_subgrp ) ? $max1_subgrp : "-";
+      my $max1        = $pid_A[$midx];    # max fractional id across all seqs
+      my $argmax1     = $midx;            # mdl idx of current max1
+      my $max1_sqname = $mdl_msa->get_sqname($argmax1);
+      my $max1_grp =
+        ( defined $mdl_alninfo_HHR->{$max1_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"group"} : "-";
+      my $max1_subgrp =
+        ( defined $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$max1_sqname}{"subgroup"} : "-";
 
-    #printf("\twinner for $seqname is $max1_sqname ($max)\n");
+      my $max2        = undef;   # second best fractional id across all seqs in different subgroup from $max1 (if subgroup undef it is different from all subgroups)
+      my $argmax2     = undef;   # mdl idx of current max2
+      my $max2_sqname = undef;
+      my $max2_grp    = undef;
+      my $max2_subgrp = undef;
+      $midx++; # move on to next model
+      for ( ; $midx < $mdl_nseq ; $midx++ ) {
+        if ( $npos_A[$midx] >= $eff_min_nnregion_length ) {
+          my $cur_pid = $pid_A[$midx];
+          my $cur_sqname = $mdl_msa->get_sqname($midx);
+          my $cur_grp    = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"group"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"group"} : "-";
+          my $cur_subgrp = ( defined $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} ) ? $mdl_alninfo_HHR->{$cur_sqname}{"subgroup"} : "-";
+          my $cur_matches_max1_subgrp =
+              ( ( $max1_grp ne "-" ) && ( $max1_subgrp ne "-" ) && ( $max1_grp eq $cur_grp ) && ( $max1_subgrp eq $cur_subgrp ) ) ? 1 : 0;
+          if ( $cur_pid > $max1 ) {
+            # new max1, first update max2 if necessary
+            if ( ( ( !defined $max2 ) || ( $cur_pid > $max2 ) ) && ( !$cur_matches_max1_subgrp ) ) {
+               # update max2 to be equal to old max1
+              ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp );
+            }
 
-    if ( defined $max2 ) {
-      $cls_output_HHR->{$seqname}{"model2_pid"} = $max2;
-      my $max2_sqname2print = $max2_sqname;
-      $max2_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
-      $cls_output_HHR->{$seqname}{"model2_seq"} = $max2_sqname2print;
-      $cls_output_HHR->{$seqname}{"group2"}     = ( defined $max2_grp ) ? $max2_grp : "-";
-      $cls_output_HHR->{$seqname}{"subgroup2"}  = ( defined $max2_subgrp ) ? $max2_subgrp : "-";
+            # update max1
+            ( $max1, $argmax1, $max1_sqname, $max1_grp, $max1_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
+          }
+          else { # not a new max, but maybe a new max2
+            if ( ( (! defined $max2 ) || ( $cur_pid > $max2 ) ) && ( !$cur_matches_max1_subgrp ) ) {
+               # update max2 to be equal to current model sequence
+               ( $max2, $argmax2, $max2_sqname, $max2_grp, $max2_subgrp ) = ( $cur_pid, $midx, $cur_sqname, $cur_grp, $cur_subgrp );
+            }
+          }
+        }
+        #printf("\t\tfwd_nmatch_AA[$midx][%d]: %.3f (%s)\n", ($alen_p-1), $fwd_nmatch_AA[$midx][($alen_p-1)], $mdl_msa->get_sqname($midx));
+      }
+      $cls_output_HHR->{$seqname}{"model1_pid"} = $max1;
+
+      my $max1_sqname2print = $max1_sqname;
+      $max1_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
+      $cls_output_HHR->{$seqname}{"model1_seq"} = $max1_sqname2print;
+      $cls_output_HHR->{$seqname}{"group1"}     = ( defined $max1_grp ) ? $max1_grp : "-";
+      $cls_output_HHR->{$seqname}{"subgroup1"}  = ( defined $max1_subgrp ) ? $max1_subgrp : "-";
 
       #printf("\twinner for $seqname is $max1_sqname ($max)\n");
-    }
-    else {  
-      # $max2 is undef
-      $cls_output_HHR->{$seqname}{"model2_pid"} = "-";
-      $cls_output_HHR->{$seqname}{"model2_seq"} = "-";
-      $cls_output_HHR->{$seqname}{"group2"}     = "-";
-      $cls_output_HHR->{$seqname}{"subgroup2"}  = "-";
-    }
 
-    my $mdl_nn_cls_key = ":GROUP:" . $max1_grp . ":SUBGROUP:" . $max1_subgrp;
-    if ( !defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} ) {
-      $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} = 0;
-    }
-    $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key}++;
+      if ( defined $max2 ) {
+        $cls_output_HHR->{$seqname}{"model2_pid"} = $max2;
+        my $max2_sqname2print = $max2_sqname;
+        $max2_sqname2print =~ s/^.+\///;    # remove dir added by validate_and_copy_classification_alignment_file()
+        $cls_output_HHR->{$seqname}{"model2_seq"} = $max2_sqname2print;
+        $cls_output_HHR->{$seqname}{"group2"}     = ( defined $max2_grp ) ? $max2_grp : "-";
+        $cls_output_HHR->{$seqname}{"subgroup2"}  = ( defined $max2_subgrp ) ? $max2_subgrp : "-";
+
+        #printf("\twinner for $seqname is $max1_sqname ($max)\n");
+      }
+      else {  
+        # $max2 is undef
+        $cls_output_HHR->{$seqname}{"model2_pid"} = "-";
+        $cls_output_HHR->{$seqname}{"model2_seq"} = "-";
+        $cls_output_HHR->{$seqname}{"group2"}     = "-";
+        $cls_output_HHR->{$seqname}{"subgroup2"}  = "-";
+      }
+
+      my $mdl_nn_cls_key = ":GROUP:" . $max1_grp . ":SUBGROUP:" . $max1_subgrp;
+      if ( !defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} ) {
+        $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key} = 0;
+      }
+      $mdl_nn_cls_ct_HHR->{$mdl_name}{$mdl_nn_cls_key}++;
+    } # end of 'if (! $no_nn_call)'
+
     $cls_output_HHR->{$seqname}{"nnregion_mdl"} = ($using_defined_nn_region) ?
       vdr_CoordsSegmentCreate( $rf_start_pos, $rf_stop_pos, "+", $FH_HR ) :
       vdr_CoordsSegmentCreate( 1,             $alen,        "+", $FH_HR );
     $cls_output_HHR->{$seqname}{"nnregion_seq"} = vdr_CoordsSegmentCreate( $apos_start, $apos_stop, "+", $FH_HR );
 
-    # report any alerts
-    if(defined $cls_output_HHR->{$seqname}{"model2_pid"}) { 
-      my $id_diff = abs($cls_output_HHR->{$seqname}{"model1_pid"} - $cls_output_HHR->{$seqname}{"model2_pid"});
-      if($id_diff < $nn_indefclass_thr) { 
-        my $errmsg = sprintf("(%.3f-%.3f)=%.3f<%.3f", 
-          $cls_output_HHR->{$seqname}{"model1_pid"}, 
-          $cls_output_HHR->{$seqname}{"model2_pid"},
-          $id_diff, $nn_indefclass_thr);
-        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnindfcl", $seqname, $errmsg, $FH_HR);
+    # report any alerts that depend on an actual NN call having been made
+    my $nnindfcl_reported = 0; # set to 1 if nnindfcl is reported, used for --nn_altnosub below
+    if (! $no_nn_call) {
+      if(defined $cls_output_HHR->{$seqname}{"model2_pid"}) { 
+        my $id_diff = abs($cls_output_HHR->{$seqname}{"model1_pid"} - $cls_output_HHR->{$seqname}{"model2_pid"});
+        if($id_diff < $nn_indefclass_thr) { 
+          $nnindfcl_reported = 1;
+          my $errmsg = sprintf("(%.3f-%.3f)=%.3f<%.3f", 
+            $cls_output_HHR->{$seqname}{"model1_pid"}, 
+            $cls_output_HHR->{$seqname}{"model2_pid"},
+            $id_diff, $nn_indefclass_thr);
+          alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnindfcl", $seqname, $errmsg, $FH_HR);
+        }
       }
-    }
-    if($cls_output_HHR->{$seqname}{"model1_pid"} < $nn_lowidclass_thr) { 
-      my $errmsg = sprintf("%.3f<%.3f", 
-          $cls_output_HHR->{$seqname}{"model1_pid"}, 
-          $nn_lowidclass_thr);
-      alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnloidcl", $seqname, $errmsg, $FH_HR);
+      if($cls_output_HHR->{$seqname}{"model1_pid"} < $nn_lowidclass_thr) { 
+        my $errmsg = sprintf("%.3f<%.3f", 
+            $cls_output_HHR->{$seqname}{"model1_pid"}, 
+            $nn_lowidclass_thr);
+        alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnloidcl", $seqname, $errmsg, $FH_HR);
+      }
     }
     if ($specified_defined_nn_region) {
       if (! $using_defined_nn_region) {
         my $errmsg = sprintf("region used %s != %s", $cls_output_HHR->{$seqname}{"nnregion_seq"}, $specified_defined_nn_region_coords);
+        # with --nn_altnosub, if the alternative region call is also a
+        # near-tie (nnindfcl), do not report the subgroup: in such calls the
+        # top subgroup is often wrong (brief 26_1117-008). The group is still
+        # reported.
+        if(($do_nn_altnosub) && ($nnindfcl_reported) && (! $no_nn_call) && 
+           ($cls_output_HHR->{$seqname}{"subgroup1"} ne "-")) { 
+          my $grp1 = $cls_output_HHR->{$seqname}{"group1"};
+          my $old_key = ":GROUP:" . $grp1 . ":SUBGROUP:" . $cls_output_HHR->{$seqname}{"subgroup1"};
+          my $new_key = ":GROUP:" . $grp1 . ":SUBGROUP:-";
+          $mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key}--;
+          if($mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key} == 0) { delete $mdl_nn_cls_ct_HHR->{$mdl_name}{$old_key}; }
+          if(! defined $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key}) { $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key} = 0; }
+          $mdl_nn_cls_ct_HHR->{$mdl_name}{$new_key}++;
+          $cls_output_HHR->{$seqname}{"subgroup1"} = "-";
+          $errmsg .= "; subgroup not reported";
+        }
         alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnalrgcl", $seqname, $errmsg, $FH_HR);
       }
       else {
-        my $fract_used = (vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_seq"}, $FH_HR) / 
-                          vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR));
+        # fraction of the specified region's positions at which the sequence
+        # has an observed residue (not a gap, not an N, and with -r not a
+        # replaced N), the same definition used above to decide whether to
+        # use the region. Before brief 26_1117-008 this was the fraction of
+        # the region spanned by the sequence, so a sequence that spanned the
+        # region but was mostly N or gap in it was not flagged.
+        my $nnregion_len = vdr_CoordsLength($cls_output_HHR->{$seqname}{"nnregion_mdl"}, $FH_HR);
+        my $fract_used = $nnregion_nres / $nnregion_len;
         if($fract_used < $nn_partclass_thr) {
-          my $errmsg = sprintf("%s overlaps %s only %.3f<%.3f",
-            $cls_output_HHR->{$seqname}{"nnregion_seq"}, 
+          my $errmsg = sprintf("%d of %d positions in region %s are nucleotides (%.3f<%.3f); sequence spans %s",
+            $nnregion_nres, $nnregion_len, 
             $cls_output_HHR->{$seqname}{"nnregion_mdl"}, 
-            $fract_used, $nn_partclass_thr);
+            $fract_used, $nn_partclass_thr,
+            $cls_output_HHR->{$seqname}{"nnregion_seq"});
           alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "nnptrgcl", $seqname, $errmsg, $FH_HR);
         }
       }

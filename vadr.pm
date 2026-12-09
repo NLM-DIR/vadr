@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 # 
-# version: 1.7.3 [Sep 2026]
+# version: 1.8 [Dec 2026]
 #
 # vadr.pm
 # Eric Nawrocki
@@ -90,6 +90,8 @@ require "sqp_utils.pm";
 # 
 # vdr_FeatureTypeAndTypeIndexString()
 # vdr_FeatureTypeIndex()
+# vdr_FeatureTypeAndTypeIndexFileString()
+# vdr_SafeFileNameString()
 # vdr_FeatureTypeIsCds()
 # vdr_FeatureTypeIsCdsOrIdStartAndStop()
 # vdr_FeatureTypeIsMatPeptide()
@@ -100,6 +102,9 @@ require "sqp_utils.pm";
 # vdr_FeatureTypeIsCdsOrMatPeptideOrIdStartAndStop()
 # vdr_FeatureTypeIsCdsOrMatPeptideOrGene()
 # vdr_FeatureTypeCanBecomeMiscFeature()
+# vdr_FeatureMiscFeatureSimilarToName()
+# vdr_NcfFeatureTypes()
+# vdr_FeatureTypeIsNcf()
 # vdr_FeatureOutType()
 # vdr_FeatureNumSegments()
 # vdr_FeatureRelativeSegmentIndex()
@@ -129,6 +134,20 @@ require "sqp_utils.pm";
 # Subroutines related to feature-specific alerts (misc_not_failure support):
 # vdr_FeatureAlertCausesFailure()
 # vdr_FeatureAlertIsMiscNotFailure()
+# vdr_FeatureAlertCausesDrop()
+# vdr_FeatureAlertNonFatalReason()
+# vdr_AlertNonFatalReasons()
+# vdr_AlertNonFatalString()
+# vdr_AlertNonFatalReasonsString()
+# vdr_AlertNonFatalReasonsStringParse()
+#
+# Subroutines related to the non-coding feature (ncf) policy (--ncf):
+# vdr_NcfPolicies()
+# vdr_NcfPolicyIsValid()
+# vdr_FeatureAlertNcfAction()
+# vdr_FeatureNcfMnfLegacy()
+# vdr_FeatureNcfMiscModelMnf()
+# vdr_FeatureAbsorbsLowSimilarity()
 # 
 # Subroutines related to alert exceptions:
 # vdr_ExceptionCoordsAndValuesToSegmentsAndValues()
@@ -140,6 +159,8 @@ require "sqp_utils.pm";
 # vdr_ParseQsubFile()
 # vdr_SubmitJob()
 # vdr_WaitForFarmJobsToFinish()
+# vdr_ErrFileTailString()
+# vdr_KillProcessTreesInPidFiles()
 #
 # Subroutines related to sequence and model coordinates: 
 # vdr_CoordsToSegments()
@@ -150,6 +171,7 @@ require "sqp_utils.pm";
 # vdr_CoordsSinglePositionSegmentCreate()
 # vdr_CoordsAppendSegment()
 # vdr_CoordsLength()
+# vdr_CoordsLengthNoOverlap()
 # vdr_CoordsFromLocation()
 # vdr_CoordsReverseComplement()
 # vdr_CoordsSegmentReverseComplement()
@@ -196,6 +218,7 @@ require "sqp_utils.pm";
 # 
 # Other subroutines related to running infernal programs
 # vdr_CmemitConsensus()
+# vdr_CmemitRF()
 # 
 # Subroutines related to merging output (--split):
 # vdr_MergeOutputConcatenateOnly()
@@ -224,6 +247,7 @@ require "sqp_utils.pm";
 # vdr_CigarToInsertsHash()
 # vdr_CigarToPositionMap()
 # vdr_UpdateInsertTokenInInsertString()
+# vdr_ShrinkInsertTokenInInsertString()
 #
 #################################################################
 # Subroutine: vdr_FeatureInfoImputeCoords
@@ -609,6 +633,51 @@ sub vdr_FeatureInfoInitializeIsDeletable {
 }
 
 #################################################################
+# Subroutine: vdr_FeatureInfoInitializeNcfPolicy
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+# 
+# Purpose:    Set "ncf_always_fail" value to 0 for any feature 
+#             in which it is not already defined in @{$ftr_info_AHR},
+#             and store the run's non-coding feature (ncf) policy 
+#             (--ncf) and --mnf_legacy value for every feature as
+#             "ncf_run_policy" and "ncf_mnf_legacy". 
+#             See vdr_FeatureAlertNcfAction() for how these are used.
+# 
+# Arguments:
+#   $ftr_info_AHR:  REF to feature information, added to here
+#   $ncf_policy:    the ncf policy for the run, one of vdr_NcfPolicies()
+#   $mnf_legacy:    '1' if --mnf_legacy was used, else '0'
+#   $FH_HR:         REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:    void
+# 
+# Dies:       if $ncf_policy is not one of vdr_NcfPolicies()
+#
+#################################################################
+sub vdr_FeatureInfoInitializeNcfPolicy {
+  my $sub_name = "vdr_FeatureInfoInitializeNcfPolicy";
+  my $nargs_expected = 4;
+  if(scalar(@_) != $nargs_expected) { die "ERROR $sub_name entered with wrong number of input args" }
+ 
+  my ($ftr_info_AHR, $ncf_policy, $mnf_legacy, $FH_HR) = @_;
+
+  if(! vdr_NcfPolicyIsValid($ncf_policy)) { 
+    ofile_FAIL("ERROR in $sub_name, ncf policy $ncf_policy is not one of: " . join(", ", vdr_NcfPolicies()), 1, $FH_HR);
+  }
+
+  my $nftr = scalar(@{$ftr_info_AHR});
+  for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+    if(! defined $ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"}) { 
+      $ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"} = 0;
+    }
+    $ftr_info_AHR->[$ftr_idx]{"ncf_run_policy"} = $ncf_policy;
+    $ftr_info_AHR->[$ftr_idx]{"ncf_mnf_legacy"} = ($mnf_legacy) ? 1 : 0;
+  }
+
+  return;
+}
+
+#################################################################
 # Subroutine: vdr_FeatureInfoInitializeAlternativeFeatureSet
 # Incept:     EPN, Tue Oct 12 19:43:46 2021
 # 
@@ -814,6 +883,77 @@ sub vdr_FeatureInfoValidateIsDeletable {
 }
 
 #################################################################
+# Subroutine: vdr_FeatureInfoValidateNcfPolicy
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+# 
+# Purpose:    Validate the "ncf_always_fail" and "misc_not_failure"
+#             values that relate to the non-coding feature (ncf) policy:
+#             - "ncf_always_fail" is either 0 or 1;
+#             - a value of 1 is only used for a feature whose type 
+#               is one of the ncf types (see vdr_NcfFeatureTypes());
+#             - a value of 1 is not combined with a "misc_not_failure" 
+#               value of 1 for the same feature;
+#             - with --ncf drop, a "misc_not_failure" value of 1 is
+#               only used for an ncf type feature if --mnf_legacy
+#               was also used (with --ncf misc it is allowed, see
+#               vdr_FeatureNcfMiscModelMnf()).
+#             Should be called after vdr_FeatureInfoInitializeNcfPolicy()
+#             and vdr_FeatureInfoInitializeMiscNotFailure().
+#
+# Arguments:
+#   $ftr_info_AHR:  REF to feature information
+#   $mdl_name:      name of the model these features are for
+#   $FH_HR:         REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:    void
+# 
+# Dies:       if any of the above is not true for any feature
+#
+#################################################################
+sub vdr_FeatureInfoValidateNcfPolicy {
+  my $sub_name = "vdr_FeatureInfoValidateNcfPolicy";
+  my $nargs_expected = 3;
+  if(scalar(@_) != $nargs_expected) { die "ERROR $sub_name entered with wrong number of input args" }
+  
+  my ($ftr_info_AHR, $mdl_name, $FH_HR) = @_;
+  
+  my $nftr = scalar(@{$ftr_info_AHR});
+  my $fail_str = ""; # added to if any elements are out of range
+  for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
+    my $ftr_desc = sprintf("model: %s, ftr_idx: %d (%s%s, coords: %s)", $mdl_name, $ftr_idx, $ftr_info_AHR->[$ftr_idx]{"type"}, 
+                           ((defined $ftr_info_AHR->[$ftr_idx]{"outname"}) ? " " . $ftr_info_AHR->[$ftr_idx]{"outname"} : ""), 
+                           $ftr_info_AHR->[$ftr_idx]{"coords"});
+    my $is_mnf = ((defined $ftr_info_AHR->[$ftr_idx]{"misc_not_failure"}) && ($ftr_info_AHR->[$ftr_idx]{"misc_not_failure"} eq "1")) ? 1 : 0;
+    if(! defined $ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"}) { 
+      $fail_str .= "$ftr_desc, ncf_always_fail undefined\n"; 
+    }
+    elsif(($ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"} ne "1") && ($ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"} ne "0")) { 
+      $fail_str .= "$ftr_desc, ncf_always_fail value " . $ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"} . " != 0 and != 1\n"; 
+    }
+    elsif($ftr_info_AHR->[$ftr_idx]{"ncf_always_fail"} eq "1") { 
+      if(! vdr_FeatureTypeIsNcf($ftr_info_AHR, $ftr_idx)) { 
+        $fail_str .= "$ftr_desc, ncf_always_fail is 1 but type is not an ncf type; ncf_always_fail can only be used for these types: " . join(", ", vdr_NcfFeatureTypes()) . "\n";
+      }
+      if($is_mnf) { 
+        $fail_str .= "$ftr_desc, ncf_always_fail and misc_not_failure cannot both be 1 for the same feature\n";
+      }
+    }
+    if(($is_mnf) && 
+       (vdr_FeatureTypeIsNcf($ftr_info_AHR, $ftr_idx)) && 
+       (vdr_FeatureAlertNcfAction($ftr_info_AHR, undef, $ftr_idx, undef) eq "drop") && 
+       (! $ftr_info_AHR->[$ftr_idx]{"ncf_mnf_legacy"})) { 
+      $fail_str .= "$ftr_desc, misc_not_failure is 1 for an ncf type feature, which is not allowed with --ncf " . $ftr_info_AHR->[$ftr_idx]{"ncf_run_policy"} . " unless --mnf_legacy is also used (or use --ignore_mnf)\n";
+    }
+  }
+  
+  if($fail_str ne "") { 
+    ofile_FAIL("ERROR in $sub_name, some ncf_always_fail or misc_not_failure values are invalid or don't make sense:\n$fail_str\n", 1, $FH_HR);
+  }
+
+  return;
+}
+
+#################################################################
 # Subroutine: vdr_FeatureInfoValidateAlternativeFeatureSet
 # Incept:     EPN, Tue Sep 28 21:09:10 2021
 # 
@@ -910,8 +1050,6 @@ sub vdr_FeatureInfoValidateAlternativeFeatureSet {
 # Subroutine: vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution
 # Incept:     EPN, Fri Oct 15 10:07:54 2021
 # 
-
-
 # Purpose:    Validate "alternative_ftr_set_subn" values are either "",
 #             "<s>.<d1>" or "<d2>" where <s> is a valid
 #             "alternative_ftr_set" for a set other than the set of
@@ -919,12 +1057,15 @@ sub vdr_FeatureInfoValidateAlternativeFeatureSet {
 #             is the size of the set "<s>".  Alternatively, for
 #             backwards compatibility, "<d2>" can be a feature index
 #             <0..nftr-1> as long as it isn't self idx.
+#             Any other value, including one that contains whitespace
+#             (e.g. "attachment(cds). 1"), is invalid.
 #
 #             Should probably be called after
 #             vdr_FeatureInfoInitializeAlternativeFeatureSetSubstitution() 
 #
 # Arguments:
 #   $ftr_info_AHR:  REF to feature information, added to here
+#   $mdl_name:      name of the model these features are for, for error messages
 #   $FH_HR:         REF to hash of file handles, including "log" and "cmd"
 #
 # Returns:    void
@@ -935,10 +1076,10 @@ sub vdr_FeatureInfoValidateAlternativeFeatureSet {
 #################################################################
 sub vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution {
   my $sub_name = "vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution";
-  my $nargs_expected = 2;
+  my $nargs_expected = 3;
   if(scalar(@_) != $nargs_expected) { die "ERROR $sub_name entered with wrong number of input args" }
   
-  my ($ftr_info_AHR, $FH_HR) = @_;
+  my ($ftr_info_AHR, $mdl_name, $FH_HR) = @_;
   
   my $nftr     = scalar(@{$ftr_info_AHR});
   my $fail_str = ""; # added to if any elements are out of range
@@ -987,7 +1128,16 @@ sub vdr_FeatureInfoValidateAndConvertAlternativeFeatureSetSubstitution {
           $fail_str .= "ftr_idx: $ftr_idx, is its own substitute, this is not allowed\n";
         }
       }
-      # else valid feature index
+      else { 
+        # value matches neither valid form; before this check (GitHub issue #88)
+        # such values, e.g. ones with whitespace, were silently used as
+        # (nonexistent) feature indices and their feature always won its
+        # alternative_ftr_set (brief 26_0602-075)
+        my $ftr_desc = sprintf("model: %s, ftr_idx: %d (%s%s, coords: %s)", $mdl_name, $ftr_idx, $ftr_info_AHR->[$ftr_idx]{"type"}, 
+                               ((defined $ftr_info_AHR->[$ftr_idx]{"outname"}) ? " " . $ftr_info_AHR->[$ftr_idx]{"outname"} : ""), 
+                               $ftr_info_AHR->[$ftr_idx]{"coords"});
+        $fail_str .= "$ftr_desc, invalid value \"$subn_val\"; must be <set>.<n> where <set> is an alternative_ftr_set value and <n> is a positive integer (e.g. \"attachment(cds).1\"), with no whitespace\n";
+      }
     }
   }
 
@@ -1068,11 +1218,20 @@ sub vdr_FeatureInfoValidateExceptionKeys {
   
   my ($ftr_info_AHR, $alt_info_HHR, $FH_HR) = @_;
   
-  # small optimization, make temporary hash of all $alt_code_HH{<code>}{"exc_key"}
-  my %tmp_key_H = ();
+  # small optimization, make temporary hash of all $alt_code_HH{<code>}{"exc_key"} and {"exc_key2"}
+  # (exc_key2 is the recommended, exact-model-position alternative to a legacy exc_key that
+  # matches on an approximate position, e.g. insertn_mdl_exc alongside insertn_exc; brief 26_0602-046)
+  my %tmp_key_H  = ();
+  my %tmp_pair_H = (); # key: a code's exc_key, value: that same code's exc_key2, if both are defined
   foreach my $code (sort keys %{$alt_info_HHR}) { 
     if(defined $alt_info_HHR->{$code}{"exc_key"}) { 
       $tmp_key_H{$alt_info_HHR->{$code}{"exc_key"}} = $alt_info_HHR->{$code}{"exc_type"};
+    }
+    if(defined $alt_info_HHR->{$code}{"exc_key2"}) { 
+      $tmp_key_H{$alt_info_HHR->{$code}{"exc_key2"}} = $alt_info_HHR->{$code}{"exc_type2"};
+    }
+    if((defined $alt_info_HHR->{$code}{"exc_key"}) && (defined $alt_info_HHR->{$code}{"exc_key2"})) { 
+      $tmp_pair_H{$alt_info_HHR->{$code}{"exc_key"}} = $alt_info_HHR->{$code}{"exc_key2"};
     }
   }
   
@@ -1095,6 +1254,15 @@ sub vdr_FeatureInfoValidateExceptionKeys {
           my $errmsg = sprintf("ERROR, in $sub_name, invalid format for exception key: $exc_key, type 'coords-value', read %s.\nBut expected coords-value string, with span separated by commas, e.g. \"11..15:+:23\" or \"11..15:+:23,18..18:+:36\".", $ftr_info_AHR->[$ftr_idx]{$exc_key});
           vdr_ExceptionCoordsAndValuesToSegmentsAndValues($ftr_info_AHR->[$ftr_idx]{$exc_key}, $errmsg, \%sgm_value_H, $FH_HR);
         }
+      }
+    }
+    # a feature must not define both the legacy and recommended exception key for the same
+    # alert family (e.g. insertn_exc and insertn_mdl_exc): the two use different coordinate
+    # systems for protein-validation alerts, so having both is ambiguous (brief 26_0602-046)
+    foreach my $exc_key1 (sort keys %tmp_pair_H) { 
+      my $exc_key2 = $tmp_pair_H{$exc_key1};
+      if((defined $ftr_info_AHR->[$ftr_idx]{$exc_key1}) && (defined $ftr_info_AHR->[$ftr_idx]{$exc_key2})) { 
+        ofile_FAIL("ERROR, in $sub_name, feature defines both exception keys $exc_key1 and $exc_key2, these mix two different coordinate systems for the same alert(s), use only one", 1, $FH_HR);
       }
     }
   }
@@ -1237,7 +1405,8 @@ sub vdr_FeatureInfoValidateCoords {
 # 
 # Purpose:    Validate "parent_idx_str" values are either "GBNULL"
 #             or a valid feature index [0..$nftr-1]. Also make sure that
-#             all parents are not themselves children of another feature.
+#             all parents are not themselves children of another feature,
+#             and that the parent of every mat_peptide is a CDS.
 #             This subroutine should probably be called after 
 #             vdr_FeatureInfoInitializeParentIndexStrings().
 #             
@@ -1250,6 +1419,7 @@ sub vdr_FeatureInfoValidateCoords {
 # Dies:       if $ftr_info_AHR is invalid upon entry
 #             if any feature that is a parent is also a child of a different feature
 #             if any feature is a child of itself
+#             if any mat_peptide has a parent that is not a CDS
 #################################################################
 sub vdr_FeatureInfoValidateParentIndexStrings {
   my $sub_name = "vdr_FeatureInfoValidateParentIndexStrings";
@@ -1279,6 +1449,11 @@ sub vdr_FeatureInfoValidateParentIndexStrings {
       }
       elsif($parent_idx_str == $ftr_idx) { 
         $fail_str .= "ftr_idx: $ftr_idx, is its own parent, this is not allowed\n";
+      }
+      elsif(($ftr_info_AHR->[$ftr_idx]{"type"} eq "mat_peptide") && 
+            ($ftr_info_AHR->[$parent_idx_str]{"type"} ne "CDS")) { 
+        # a mat_peptide's coordinates and translation are interpreted relative to its parent CDS
+        $fail_str .= "ftr_idx: $ftr_idx, is a mat_peptide whose parent (ftr_idx: $parent_idx_str) is a " . $ftr_info_AHR->[$parent_idx_str]{"type"} . ", not a CDS, this is not allowed\n";
       }
       else { # valid feature index
         # printf("in $sub_name, adding $parent_idx_str to parent_idx_A\n");
@@ -1796,6 +1971,76 @@ sub vdr_FeatureTypeIndex {
 }
 
 #################################################################
+# Subroutine:  vdr_FeatureTypeAndTypeIndexFileString()
+# Incept:      EPN, Wed Dec  9 2026 (w/Claude)
+#
+# Purpose:     Return a string giving feature type and type index
+#              separated by '.' (e.g. "CDS.2") for feature $ftr_idx,
+#              safe for use in a file name: characters outside
+#              [A-Za-z0-9._-] are removed from the type
+#              (e.g. "5'UTR.1" becomes "5UTR.1").
+#
+#              The type index counts features whose file-safe
+#              types are identical, so two different types that
+#              become the same string after removal (e.g. "5'UTR"
+#              and "5UTR") get different indices and never share
+#              a file name. If no feature type in the model has
+#              characters removed, the return value is identical
+#              to vdr_FeatureTypeAndTypeIndexString($ftr_info_AHR,
+#              $ftr_idx, ".").
+#
+#              Use this only for file names; feature types in file
+#              contents use vdr_FeatureTypeAndTypeIndexString().
+# 
+# Arguments: 
+#   $ftr_info_AHR:   REF to hash of arrays with information on the features, PRE-FILLED
+#   $ftr_idx:        index we are interested in
+# 
+# Returns:     String
+#
+################################################################# 
+sub vdr_FeatureTypeAndTypeIndexFileString { 
+  my $nargs_expected = 2;
+  my $sub_name = "vdr_FeatureTypeAndTypeIndexFileString";
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+  my ($ftr_info_AHR, $ftr_idx) = @_;
+
+  my $safe_type = vdr_SafeFileNameString($ftr_info_AHR->[$ftr_idx]{"type"});
+  my $type_idx = 1;
+  for(my $ftr_idx2 = 0; $ftr_idx2 < $ftr_idx; $ftr_idx2++) { 
+    if(vdr_SafeFileNameString($ftr_info_AHR->[$ftr_idx2]{"type"}) eq $safe_type) { $type_idx++; }
+  }
+  
+  return $safe_type . "." . $type_idx;
+}
+
+#################################################################
+# Subroutine:  vdr_SafeFileNameString()
+# Incept:      EPN, Wed Dec  9 2026 (w/Claude)
+#
+# Purpose:     Return $str with all characters outside [A-Za-z0-9._-]
+#              removed, so it can be used in a file name, including
+#              one passed unquoted to a shell command
+#              (e.g. "5'UTR" becomes "5UTR").
+# 
+# Arguments: 
+#   $str:     string to make safe for a file name
+# 
+# Returns:     $str with unsafe characters removed
+#
+################################################################# 
+sub vdr_SafeFileNameString { 
+  my $nargs_expected = 1;
+  my $sub_name = "vdr_SafeFileNameString";
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+  my ($str) = @_;
+
+  $str =~ s/[^A-Za-z0-9\.\_\-]//g;
+
+  return $str;
+}
+
+#################################################################
 # Subroutine: vdr_FeatureTypeIsCds()
 # Incept:     EPN, Mon Mar 25 11:07:05 2019
 #
@@ -1818,6 +2063,67 @@ sub vdr_FeatureTypeIsCds {
   my ($ftr_info_AHR, $ftr_idx) = @_;
 
   return ($ftr_info_AHR->[$ftr_idx]{"type"} eq "CDS") ? 1 : 0;
+}
+
+#################################################################
+# Subroutine: vdr_NcfFeatureTypes()
+# Incept:     EPN, Wed Oct 21 2026 (w/Claude)
+#
+# Purpose:    Return the hard-coded list of non-coding feature (ncf)
+#             types. How a feature of one of these types is treated
+#             when it has an alert that would otherwise be fatal 
+#             depends on the run's ncf policy (--ncf, see 
+#             vdr_NcfPolicies() and vdr_FeatureAlertNcfAction()).
+#             gene, CDS, mat_peptide, 5'UTR, 3'UTR and operon are 
+#             NOT ncf types.
+#
+#             GenBank uses misc_feature only for CDS with errors
+#             (see vdr_FeatureTypeCanBecomeMiscFeature()), and drops
+#             features of these types when they have errors rather
+#             than converting them or adding notes (--ncf drop).
+#
+# Arguments:  none
+#
+# Returns:    array of feature types
+#
+# Dies:       never
+#
+################################################################# 
+sub vdr_NcfFeatureTypes { 
+  return ("stem_loop", "ncRNA", "regulatory", "primer_bind", "misc_feature", "repeat_region", "misc_structure");
+}
+
+#################################################################
+# Subroutine: vdr_FeatureTypeIsNcf()
+# Incept:     EPN, Wed Oct 21 2026 (w/Claude)
+#
+# Purpose:    Is feature $ftr_idx's type one of the non-coding 
+#             feature (ncf) types (see vdr_NcfFeatureTypes())?
+#             Does not consider the run's ncf policy or the 
+#             ncf_always_fail key, see vdr_FeatureAlertNcfAction() 
+#             for that.
+#
+# Arguments: 
+#  $ftr_info_AHR:   ref to the feature info array of hashes 
+#  $ftr_idx:        feature index
+#
+# Returns:    1 or 0
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureTypeIsNcf { 
+  my $sub_name = "vdr_FeatureTypeIsNcf";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $ftr_idx) = @_;
+
+  my $type = $ftr_info_AHR->[$ftr_idx]{"type"};
+  foreach my $ncf_type (vdr_NcfFeatureTypes()) { 
+    if($type eq $ncf_type) { return 1; }
+  }
+  return 0;
 }
 
 #################################################################
@@ -2083,7 +2389,10 @@ sub vdr_FeatureTypeIsCdsOrMatPeptideOrGene {
 # Purpose:    Can feature $ftr_idx become a misc_feature?
 #             Currently the definition of which feature types
 #             cannot become misc_features is hard-coded in this
-#             subroutine (currently ONLY CDS can become misc_features).
+#             subroutine (currently ONLY CDS can become misc_features,
+#             and, with --ncf misc, non-coding feature (ncf) type 
+#             features that are not already misc_features, see
+#             vdr_FeatureAlertNcfAction()).
 #
 # Arguments: 
 #  $ftr_info_AHR:   ref to the feature info array of hashes 
@@ -2103,8 +2412,52 @@ sub vdr_FeatureTypeCanBecomeMiscFeature {
 
   # prior to version 1.7.1, this subroutine returned '1' if feature type was
   # not any of: "gene", "5'UTR", "3'UTR", and "operon".
-  # now it only returns '1' if type is "CDS"
-  return ($ftr_info_AHR->[$ftr_idx]{"type"} eq "CDS") ? 1 : 0;
+  # now it only returns '1' if type is "CDS", or if the feature's
+  # ncf policy action is 'misc' (--ncf misc) and type is not "misc_feature"
+  if($ftr_info_AHR->[$ftr_idx]{"type"} eq "CDS") { return 1; }
+  if(($ftr_info_AHR->[$ftr_idx]{"type"} ne "misc_feature") && 
+     (vdr_FeatureAlertNcfAction($ftr_info_AHR, undef, $ftr_idx, undef) eq "misc")) { 
+    return 1;
+  }
+  return 0;
+}
+
+#################################################################
+# Subroutine: vdr_FeatureMiscFeatureSimilarToName()
+# Incept:     EPN, Fri Nov 13 2026 (w/Claude)
+#
+# Purpose:    Return the name X used in the 'similar to X' note
+#             of feature $ftr_idx when it becomes a misc_feature
+#             (see vdr_FeatureTypeCanBecomeMiscFeature()). This is
+#             the feature's "outname" (its product, else its gene,
+#             else its type and type index, e.g. 'stem_loop.1'),
+#             except for non-coding feature (ncf) type features
+#             (see vdr_NcfFeatureTypes()) without a product or gene, 
+#             for which it is the type alone (e.g. 'stem_loop').
+#
+# Arguments: 
+#  $ftr_info_AHR:   ref to the feature info array of hashes 
+#  $ftr_idx:        feature index
+#
+# Returns:    name
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureMiscFeatureSimilarToName { 
+  my $sub_name = "vdr_FeatureMiscFeatureSimilarToName";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $ftr_idx) = @_;
+
+  my $ftr_HR = $ftr_info_AHR->[$ftr_idx]; # for convenience
+  if((vdr_FeatureTypeIsNcf($ftr_info_AHR, $ftr_idx)) && 
+     (! defined $ftr_HR->{"product"}) && 
+     (! defined $ftr_HR->{"gene"})) { 
+    return $ftr_HR->{"type"};
+  }
+  return $ftr_HR->{"outname"};
 }
 
 #################################################################
@@ -2901,6 +3254,13 @@ sub vdr_AlertInfoInitialize {
                    "significant similarity detected on both strands", # long description
                    0, 1, 0, 0, "indfstr_exc", "coords-only", # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR);
+  # indfstr_mdl_exc: recommended key, values are exact (alignment-derived) model positions, as
+  # displayed in an indfstrp alert's 'mdl coords'. indfstr_exc (above) is retained for models
+  # built before VADR 1.8 and, for indfstrp, matches on the pre-1.8 approximate (protein-derived)
+  # position instead; indfstrn always matches on the exact position under either key.
+  # (brief 26_0602-046)
+  $alt_info_HHR->{"indfstrn"}{"exc_key2"}  = "indfstr_mdl_exc";
+  $alt_info_HHR->{"indfstrn"}{"exc_type2"} = "coords-only";
 
   vdr_AlertInfoAdd($alt_info_HHR, "lowsim5s", "sequence",
                    "LOW_SIMILARITY_START", # short description
@@ -3153,30 +3513,48 @@ sub vdr_AlertInfoInitialize {
                    "strand mismatch between protein-based and nucleotide-based predictions", # long description
                    0, 1, 0, 0, "indfstr_exc", "coords-only", # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR);
+  # indfstr_mdl_exc: see comment above the indfstrn vdr_AlertInfoAdd() call (brief 26_0602-046).
+  # For indfstrp specifically: indfstr_exc matches on the pre-1.8 approximate protein-derived
+  # position; indfstr_mdl_exc matches on the exact position shown in the alert's 'mdl coords'.
+  $alt_info_HHR->{"indfstrp"}{"exc_key2"}  = "indfstr_mdl_exc";
+  $alt_info_HHR->{"indfstrp"}{"exc_type2"} = "coords-only";
 
   vdr_AlertInfoAdd($alt_info_HHR, "insertnp", "feature",
                    "INSERTION_OF_NT", # short description
                    "too large of an insertion in protein-based alignment", # long description
                    0, 1, 0, 0, "insertn_exc", "coords-value", # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR);
+  # insertn_mdl_exc: recommended key, values are exact (alignment-derived) model positions.
+  # insertn_exc (above) is retained for models built before VADR 1.8 and, for insertnp,
+  # matches on the pre-1.8 approximate (protein-derived) position instead; insertnn always
+  # matches on the exact position under either key. (brief 26_0602-046)
+  $alt_info_HHR->{"insertnp"}{"exc_key2"}  = "insertn_mdl_exc";
+  $alt_info_HHR->{"insertnp"}{"exc_type2"} = "coords-value";
 
   vdr_AlertInfoAdd($alt_info_HHR, "insertnn", "feature",
                    "INSERTION_OF_NT", # short description
                    "too large of an insertion in nucleotide-based alignment of CDS feature", # long description
                    0, 0, 0, 0, "insertn_exc", "coords-value", # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR);
+  $alt_info_HHR->{"insertnn"}{"exc_key2"}  = "insertn_mdl_exc";
+  $alt_info_HHR->{"insertnn"}{"exc_type2"} = "coords-value";
 
   vdr_AlertInfoAdd($alt_info_HHR, "deletinp", "feature",
                    "DELETION_OF_NT", # short description
                    "too large of a deletion in protein-based alignment", # long description
                    0, 1, 0, 1, "deletin_exc", "coords-value", # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR);
+  # deletin_mdl_exc: see comment above the insertnp vdr_AlertInfoAdd() call (brief 26_0602-046).
+  $alt_info_HHR->{"deletinp"}{"exc_key2"}  = "deletin_mdl_exc";
+  $alt_info_HHR->{"deletinp"}{"exc_type2"} = "coords-value";
 
   vdr_AlertInfoAdd($alt_info_HHR, "deletinn", "feature",
                    "DELETION_OF_NT", # short description
                    "too large of a deletion in nucleotide-based alignment of CDS feature", # long description
                    0, 0, 0, 1, "deletin_exc", "coords-value", # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR);
+  $alt_info_HHR->{"deletinn"}{"exc_key2"}  = "deletin_mdl_exc";
+  $alt_info_HHR->{"deletinn"}{"exc_type2"} = "coords-value";
 
   vdr_AlertInfoAdd($alt_info_HHR, "deletinf", "feature",
                    "DELETION_OF_FEATURE_SECTION", # short description
@@ -3285,12 +3663,12 @@ sub vdr_AlertInfoInitialize {
                    $FH_HR); 
   vdr_AlertInfoAdd($alt_info_HHR, "nnalrgcl", "sequence",
                    "ALT_REGION_CLASSIFICATION_NN", # short description
-                   "alternative alignment region used to find nearest neighbor b/c sequence does not include specified region", # long description
+                   "alternative alignment region used to find nearest neighbor b/c sequence has too few nucleotides (not gaps or Ns) in specified region", # long description
                    0, 0, 0, 0, undef, undef, # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR); 
   vdr_AlertInfoAdd($alt_info_HHR, "nnptrgcl", "sequence",
                    "PARTIAL_REGION_CLASSIFICATION_NN", # short description
-                   "only part of the specified alignment region used to find nearest neighbor b/c sequence doesn't span full region", # long description
+                   "only part of the specified alignment region used to find nearest neighbor b/c sequence has nucleotides (not gaps or Ns) at too few positions in region", # long description
                    0, 0, 0, 0, undef, undef, # always_fails, causes_failure, prevents_annot, misc_not_failure, exc_key, exc_type
                    $FH_HR); 
   # 'recombin' alert: non-fatal (causes_failure=0) because the feature is
@@ -3646,6 +4024,11 @@ sub vdr_AlertInfoDump {
 # Purpose:    Does $alt_code for feature $ftr_idx cause failure?
 #             Considers both "causes_failure" and "misc_not_failure"
 #             fields.
+#             Never true if the non-coding feature (ncf) policy action
+#             for the feature and alert is 'drop' (see 
+#             vdr_FeatureAlertNcfAction()), in which case the 
+#             feature is dropped from the feature table instead
+#             (see vdr_FeatureAlertCausesDrop()).
 #
 # Arguments: 
 #  $ftr_info_AHR:   ref to the feature info array of hashes 
@@ -3665,6 +4048,8 @@ sub vdr_FeatureAlertCausesFailure {
 
   my ($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) = @_;
 
+  if(vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) eq "drop") { return 0; }
+
   return (($alt_info_HHR->{$alt_code}{"causes_failure"}) && 
           (! vdr_FeatureAlertIsMiscNotFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code))) 
       ? 1 : 0;
@@ -3676,6 +4061,12 @@ sub vdr_FeatureAlertCausesFailure {
 #
 # Purpose:    Does $alt_code for feature $ftr_idx have the 
 #             "misc_not_failure" attribute?
+#             Never true if the non-coding feature (ncf) policy action
+#             for the feature and alert is 'drop' (see 
+#             vdr_FeatureAlertNcfAction()). If the action is 'misc' 
+#             the feature is treated as if it has misc_not_failure:"1"
+#             (even if its misc_not_failure value is 0, e.g. with 
+#             --ignore_mnf).
 #
 # Arguments: 
 #  $ftr_info_AHR:  ref to the feature info array of hashes 
@@ -3695,9 +4086,499 @@ sub vdr_FeatureAlertIsMiscNotFailure {
 
   my ($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) = @_;
 
+  my $ncf_action = vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code);
+  if($ncf_action eq "drop") { return 0; }
+  if($ncf_action eq "misc") { return ($alt_info_HHR->{$alt_code}{"misc_not_failure"}) ? 1 : 0; }
+
   return (($ftr_info_AHR->[$ftr_idx]{"misc_not_failure"}) && 
           ($alt_info_HHR->{$alt_code}{"misc_not_failure"})) 
       ? 1 : 0; 
+}
+
+#################################################################
+# Subroutine: vdr_FeatureAlertCausesDrop()
+# Incept:     EPN, Wed Oct 21 2026 (w/Claude)
+#
+# Purpose:    Does $alt_code for feature $ftr_idx cause the feature
+#             to be dropped from the feature table? True if the
+#             non-coding feature (ncf) policy action for the feature 
+#             and alert is 'drop' (see vdr_FeatureAlertNcfAction())
+#             and the alert's "causes_failure" value is 1 (i.e. 
+#             the alert would be fatal for a feature of another 
+#             type).
+#
+# Arguments: 
+#  $ftr_info_AHR:  ref to the feature info array of hashes 
+#  $alt_info_HHR:  REF to the alert info hash of arrays, PRE-FILLED
+#  $ftr_idx:       feature index
+#  $alt_code:      alert code
+#
+# Returns:    1 or 0
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureAlertCausesDrop { 
+  my $sub_name = "vdr_FeatureAlertCausesDrop";
+  my $nargs_exp = 4;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) = @_;
+
+  return ((vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) eq "drop") && 
+          ($alt_info_HHR->{$alt_code}{"causes_failure"})) 
+      ? 1 : 0;
+}
+
+#################################################################
+# Subroutine: vdr_FeatureAlertNonFatalReason()
+# Incept:     EPN, Wed Oct 28 2026 (w/Claude)
+#
+# Purpose:    For an instance of alert $alt_code for feature $ftr_idx,
+#             return the reason the instance is non-fatal when the
+#             alert's "causes_failure" value is 1, one of the
+#             reasons from vdr_AlertNonFatalReasons():
+#             'drop': the feature is dropped from the feature table
+#                     instead (see vdr_FeatureAlertCausesDrop())
+#             'mnf':  the feature and alert have the misc_not_failure
+#                     attribute (see vdr_FeatureAlertIsMiscNotFailure())
+#             Returns "" if the instance is fatal or if the alert's 
+#             "causes_failure" value is 0.
+#
+# Arguments: 
+#  $ftr_info_AHR:  ref to the feature info array of hashes 
+#  $alt_info_HHR:  REF to the alert info hash of arrays, PRE-FILLED
+#  $ftr_idx:       feature index
+#  $alt_code:      alert code
+#  $FH_HR:         REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:    'drop', 'mnf' or ""
+#
+# Dies:       if the alert causes failure, the instance is not fatal
+#             and neither reason applies (should be impossible).
+#
+################################################################# 
+sub vdr_FeatureAlertNonFatalReason { 
+  my $sub_name = "vdr_FeatureAlertNonFatalReason";
+  my $nargs_exp = 5;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code, $FH_HR) = @_;
+
+  if(! $alt_info_HHR->{$alt_code}{"causes_failure"}) { return ""; }
+  if(vdr_FeatureAlertCausesFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code)) { return ""; }
+  if(vdr_FeatureAlertCausesDrop($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code)) { return "drop"; }
+  if(vdr_FeatureAlertIsMiscNotFailure($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code)) { return "mnf"; }
+
+  ofile_FAIL("ERROR in $sub_name, alert $alt_code causes failure but is not fatal for feature $ftr_idx for an unknown reason", 1, $FH_HR);
+  return ""; # never reached
+}
+
+#################################################################
+# Subroutine: vdr_AlertNonFatalReasons()
+# Incept:     EPN, Wed Oct 28 2026 (w/Claude)
+#
+# Purpose:    Return the list of reasons an instance of an alert
+#             that causes failure can be non-fatal, in the order
+#             they are listed in the 'non-fatal' column of the
+#             .alc file. See vdr_FeatureAlertNonFatalReason().
+#
+# Arguments:  none
+#
+# Returns:    array of reasons
+#
+# Dies:       never
+#
+################################################################# 
+sub vdr_AlertNonFatalReasons { 
+  return ("drop", "mnf");
+}
+
+#################################################################
+# Subroutine: vdr_AlertNonFatalString()
+# Incept:     EPN, Wed Oct 28 2026 (w/Claude)
+#
+# Purpose:    Return the value for the 'non-fatal' column of the
+#             .alc file for one alert code: "all" if the alert does
+#             not cause failure (every instance is non-fatal), 
+#             otherwise the string from vdr_AlertNonFatalReasonsString(): 
+#             the reasons for the non-fatal instances, or "-" if 
+#             every instance is fatal.
+#
+# Arguments: 
+#  $causes_failure: '1' if the alert causes failure, '0' if not
+#  $reason_ct_HR:   ref to hash, key: reason, value: count, can be undef
+#  $fatal_ct:       number of fatal instances
+#  $nonfatal_ct:    number of non-fatal instances
+#  $alt_code:       alert code, for error messages
+#  $FH_HR:          REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:    the string
+#
+# Dies:       if $causes_failure is 0 and $fatal_ct is not 0, or 
+#             if vdr_AlertNonFatalReasonsString() dies
+#
+################################################################# 
+sub vdr_AlertNonFatalString { 
+  my $sub_name = "vdr_AlertNonFatalString";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($causes_failure, $reason_ct_HR, $fatal_ct, $nonfatal_ct, $alt_code, $FH_HR) = @_;
+
+  if(! $causes_failure) { 
+    if($fatal_ct != 0) { 
+      ofile_FAIL("ERROR in $sub_name, alert $alt_code does not cause failure but has $fatal_ct fatal instances", 1, $FH_HR);
+    }
+    return "all";
+  }
+  return vdr_AlertNonFatalReasonsString($reason_ct_HR, $nonfatal_ct, $alt_code, $FH_HR);
+}
+
+#################################################################
+# Subroutine: vdr_AlertNonFatalReasonsString()
+# Incept:     EPN, Wed Oct 28 2026 (w/Claude)
+#
+# Purpose:    Return the string for the 'non-fatal' column of 
+#             the .alc file for one alert code that causes failure
+#             (see vdr_AlertNonFatalString()): comma-separated
+#             <reason>:<count> for each reason with a count > 0, 
+#             in the order of vdr_AlertNonFatalReasons(), or "-" 
+#             if there are none. Checks that the counts sum to
+#             $nonfatal_ct.
+#
+# Arguments: 
+#  $reason_ct_HR:  ref to hash, key: reason, value: count, can be undef
+#  $nonfatal_ct:   number of non-fatal instances the counts must sum to
+#  $alt_code:      alert code, for the error message
+#  $FH_HR:         REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:    the string
+#
+# Dies:       if $reason_ct_HR has a key that is not a reason, or
+#             if the counts do not sum to $nonfatal_ct
+#
+################################################################# 
+sub vdr_AlertNonFatalReasonsString { 
+  my $sub_name = "vdr_AlertNonFatalReasonsString";
+  my $nargs_exp = 4;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($reason_ct_HR, $nonfatal_ct, $alt_code, $FH_HR) = @_;
+
+  my @reason_A = vdr_AlertNonFatalReasons();
+  my %reason_H = map { $_ => 1 } @reason_A;
+  my $sum = 0;
+  if(defined $reason_ct_HR) { 
+    foreach my $reason (sort keys (%{$reason_ct_HR})) { 
+      if(! defined $reason_H{$reason}) { 
+        ofile_FAIL("ERROR in $sub_name, unexpected reason $reason for alert $alt_code", 1, $FH_HR);
+      }
+      $sum += $reason_ct_HR->{$reason};
+    }
+  }
+  if($sum != $nonfatal_ct) { 
+    ofile_FAIL("ERROR in $sub_name, for alert $alt_code, non-fatal reason counts sum to $sum, expected $nonfatal_ct", 1, $FH_HR);
+  }
+
+  my @str_A = ();
+  foreach my $reason (@reason_A) { 
+    if((defined $reason_ct_HR) && (defined $reason_ct_HR->{$reason}) && ($reason_ct_HR->{$reason} > 0)) { 
+      push(@str_A, $reason . ":" . $reason_ct_HR->{$reason});
+    }
+  }
+  return (scalar(@str_A) > 0) ? join(",", @str_A) : "-";
+}
+
+#################################################################
+# Subroutine: vdr_AlertNonFatalReasonsStringParse()
+# Incept:     EPN, Wed Oct 28 2026 (w/Claude)
+#
+# Purpose:    Parse a string created by vdr_AlertNonFatalReasonsString()
+#             and add its counts to %{$reason_ct_HR}.
+#
+# Arguments: 
+#  $str:           the string, "-" or <reason>:<count>[,<reason>:<count>]
+#  $reason_ct_HR:  ref to hash, key: reason, value: count, ADDED TO HERE
+#  $FH_HR:         REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:    void
+#
+# Dies:       if $str can not be parsed or has an unknown reason
+#
+################################################################# 
+sub vdr_AlertNonFatalReasonsStringParse { 
+  my $sub_name = "vdr_AlertNonFatalReasonsStringParse";
+  my $nargs_exp = 3;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($str, $reason_ct_HR, $FH_HR) = @_;
+
+  if($str eq "-") { return; }
+  my %reason_H = map { $_ => 1 } vdr_AlertNonFatalReasons();
+  foreach my $tok (split(",", $str)) { 
+    if(($tok =~ /^([^:]+)\:(\d+)$/) && (defined $reason_H{$1})) { 
+      $reason_ct_HR->{$1} = ((defined $reason_ct_HR->{$1}) ? $reason_ct_HR->{$1} : 0) + $2;
+    }
+    else { 
+      ofile_FAIL("ERROR in $sub_name, unable to parse token $tok in non-fatal reasons string $str", 1, $FH_HR);
+    }
+  }
+  return;
+}
+
+#################################################################
+# Subroutine: vdr_NcfPolicies()
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+#
+# Purpose:    Return the list of valid non-coding feature (ncf) 
+#             policies, the possible values for v-annotate.pl's
+#             --ncf option. The first one is the default.
+#             'fail': an ncf type feature (see vdr_NcfFeatureTypes())
+#                     is treated like any other feature: alerts 
+#                     that cause failure cause the sequence to fail.
+#             'drop': alerts for an ncf type feature never cause 
+#                     failure; an alert that would otherwise cause 
+#                     failure causes the feature to be dropped from 
+#                     the feature table instead, and the feature does
+#                     not absorb overlapping low similarity regions.
+#             'misc': an ncf type feature is treated as if it had
+#                     misc_not_failure:"1": alerts with the
+#                     misc_not_failure attribute do not cause failure,
+#                     they make the feature a misc_feature instead
+#                     (see vdr_FeatureTypeCanBecomeMiscFeature()). As
+#                     with 'drop', the feature does not absorb 
+#                     overlapping low similarity regions (unless it has
+#                     misc_not_failure:"1" in the model info file, see
+#                     vdr_FeatureNcfMiscModelMnf()), and its complete
+#                     deletion is not fatal.
+#             To add a policy, add it here and add its action to
+#             vdr_FeatureAlertNcfAction().
+#
+# Arguments:  none
+#
+# Returns:    array of policy names
+#
+# Dies:       never
+#
+################################################################# 
+sub vdr_NcfPolicies { 
+  return ("fail", "drop", "misc");
+}
+
+#################################################################
+# Subroutine: vdr_NcfPolicyIsValid()
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+#
+# Purpose:    Is $ncf_policy one of vdr_NcfPolicies()?
+#
+# Arguments: 
+#  $ncf_policy:  the policy name
+#
+# Returns:    1 or 0
+#
+# Dies:       never
+#
+################################################################# 
+sub vdr_NcfPolicyIsValid { 
+  my $sub_name = "vdr_NcfPolicyIsValid";
+  my $nargs_exp = 1;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ncf_policy) = @_;
+
+  if(! defined $ncf_policy) { return 0; }
+  foreach my $policy (vdr_NcfPolicies()) { 
+    if($ncf_policy eq $policy) { return 1; }
+  }
+  return 0;
+}
+
+#################################################################
+# Subroutine: vdr_FeatureAlertNcfAction()
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+#
+# Purpose:    Return the action taken when alert $alt_code is 
+#             reported for feature $ftr_idx and would otherwise 
+#             cause failure. This is the one place where the
+#             run's non-coding feature (ncf) policy (--ncf) and the
+#             feature's ncf_always_fail key are combined:
+#             'fail': the usual behavior, the alert causes failure 
+#                     (unless the feature has misc_not_failure:"1" 
+#                     and the alert has the misc_not_failure attribute,
+#                     see vdr_FeatureAlertIsMiscNotFailure()).
+#                     Always the action for features that are not of
+#                     an ncf type (see vdr_NcfFeatureTypes()), for 
+#                     features with ncf_always_fail:"1", and with 
+#                     --ncf fail (the default).
+#             'drop': the alert does not cause failure, the feature 
+#                     is dropped from the feature table instead 
+#                     (see vdr_FeatureAlertCausesDrop()).
+#             'misc': the alert does not cause failure if it has the 
+#                     misc_not_failure attribute, as if the feature had
+#                     misc_not_failure:"1" (see 
+#                     vdr_FeatureAlertIsMiscNotFailure()).
+#             The run's policy is read from the "ncf_run_policy"
+#             value set by vdr_FeatureInfoInitializeNcfPolicy(); if
+#             it is not set, the policy is 'fail'. The action does not
+#             currently depend on the alert, $alt_info_HHR and
+#             $alt_code may be undef to get the action for any alert.
+#
+# Arguments: 
+#  $ftr_info_AHR:  ref to the feature info array of hashes 
+#  $alt_info_HHR:  REF to the alert info hash of arrays, PRE-FILLED, can be undef
+#  $ftr_idx:       feature index
+#  $alt_code:      alert code, can be undef
+#
+# Returns:    'fail', 'drop' or 'misc'
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureAlertNcfAction { 
+  my $sub_name = "vdr_FeatureAlertNcfAction";
+  my $nargs_exp = 4;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) = @_;
+
+  my $ftr_HR = $ftr_info_AHR->[$ftr_idx]; # for convenience
+  if((! defined $ftr_HR->{"ncf_run_policy"}) || 
+     ($ftr_HR->{"ncf_run_policy"} eq "fail") || 
+     (! vdr_FeatureTypeIsNcf($ftr_info_AHR, $ftr_idx)) || 
+     ((defined $ftr_HR->{"ncf_always_fail"}) && ($ftr_HR->{"ncf_always_fail"} eq "1"))) { 
+    return "fail";
+  }
+  return $ftr_HR->{"ncf_run_policy"}; # "drop" or "misc"
+}
+
+#################################################################
+# Subroutine: vdr_FeatureNcfMnfLegacy()
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+#
+# Purpose:    Does the legacy misc_not_failure behavior for 
+#             non-coding feature (ncf) type features (--mnf_legacy)
+#             apply to feature $ftr_idx? True if the feature's ncf 
+#             policy action is 'drop' (see 
+#             vdr_FeatureAlertNcfAction()), --mnf_legacy was used,
+#             and the feature has misc_not_failure:"1" (which is 
+#             set to 0 for all features with --ignore_mnf).
+#             See vdr_FeatureAbsorbsLowSimilarity() for its effect.
+#
+# Arguments: 
+#  $ftr_info_AHR:  ref to the feature info array of hashes 
+#  $ftr_idx:       feature index
+#
+# Returns:    1 or 0
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureNcfMnfLegacy { 
+  my $sub_name = "vdr_FeatureNcfMnfLegacy";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $ftr_idx) = @_;
+
+  my $ftr_HR = $ftr_info_AHR->[$ftr_idx]; # for convenience
+  return ((vdr_FeatureAlertNcfAction($ftr_info_AHR, undef, $ftr_idx, undef) eq "drop") && 
+          ($ftr_HR->{"ncf_mnf_legacy"}) && 
+          ((defined $ftr_HR->{"misc_not_failure"}) && ($ftr_HR->{"misc_not_failure"} eq "1")))
+      ? 1 : 0;
+}
+
+#################################################################
+# Subroutine: vdr_FeatureNcfMiscModelMnf()
+# Incept:     EPN, Fri Nov 13 2026 (w/Claude)
+#
+# Purpose:    Is feature $ftr_idx a non-coding feature (ncf) type
+#             feature whose ncf policy action is 'misc' (--ncf misc,
+#             see vdr_FeatureAlertNcfAction()) and that has 
+#             misc_not_failure:"1" in the model info file (which is
+#             set to 0 for all features with --ignore_mnf)? Such a 
+#             feature is treated as with --ncf fail in the two ways
+#             --ncf misc otherwise differs from misc_not_failure: it
+#             absorbs overlapping low similarity regions (see 
+#             vdr_FeatureAbsorbsLowSimilarity()), and when it becomes
+#             a misc_feature it does not count towards the nmiscftr
+#             threshold, so that --ncf misc never fails a sequence
+#             because of a feature the model makes non-essential.
+#
+# Arguments: 
+#  $ftr_info_AHR:  ref to the feature info array of hashes 
+#  $ftr_idx:       feature index
+#
+# Returns:    1 or 0
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureNcfMiscModelMnf { 
+  my $sub_name = "vdr_FeatureNcfMiscModelMnf";
+  my $nargs_exp = 2;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $ftr_idx) = @_;
+
+  my $ftr_HR = $ftr_info_AHR->[$ftr_idx]; # for convenience
+  return ((vdr_FeatureAlertNcfAction($ftr_info_AHR, undef, $ftr_idx, undef) eq "misc") && 
+          ((defined $ftr_HR->{"misc_not_failure"}) && ($ftr_HR->{"misc_not_failure"} eq "1")))
+      ? 1 : 0;
+}
+
+#################################################################
+# Subroutine: vdr_FeatureAbsorbsLowSimilarity()
+# Incept:     EPN, Fri Oct 23 2026 (w/Claude)
+#
+# Purpose:    Does feature $ftr_idx absorb a low similarity region
+#             of length $length that overlaps it and gets alert 
+#             $alt_code for the feature? If so, the region is reported
+#             only as a feature alert; if no overlapping feature 
+#             absorbs it, it may be reported as a sequence alert 
+#             (lowsim5s, lowsim3s, lowsimis).
+#             True if the non-coding feature (ncf) policy action for
+#             the feature and alert is 'fail' (see 
+#             vdr_FeatureAlertNcfAction()), or if the action is 'misc'
+#             and the feature has misc_not_failure:"1" in the model
+#             info file (see vdr_FeatureNcfMiscModelMnf()). Otherwise
+#             (e.g. with --ncf drop or --ncf misc) false, unless the
+#             legacy misc_not_failure
+#             behavior applies (see vdr_FeatureNcfMnfLegacy()) and 
+#             $length is less than $long_min_length, the minimum 
+#             length for a long low similarity alert (--lowsim5lftr, 
+#             --lowsim3lftr or --lowsimilftr).
+#
+# Arguments: 
+#  $ftr_info_AHR:    ref to the feature info array of hashes 
+#  $alt_info_HHR:    REF to the alert info hash of arrays, PRE-FILLED
+#  $ftr_idx:         feature index
+#  $alt_code:        alert code for the region for this feature
+#  $length:          length of the low similarity region
+#  $long_min_length: minimum length for a long low similarity alert
+#
+# Returns:    1 or 0
+#
+# Dies:       never; does not validate anything.
+#
+################################################################# 
+sub vdr_FeatureAbsorbsLowSimilarity { 
+  my $sub_name = "vdr_FeatureAbsorbsLowSimilarity";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code, $length, $long_min_length) = @_;
+
+  if(vdr_FeatureAlertNcfAction($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $alt_code) eq "fail") { 
+    return 1;
+  }
+  if(vdr_FeatureNcfMiscModelMnf($ftr_info_AHR, $ftr_idx)) { 
+    return 1;
+  }
+  if((vdr_FeatureNcfMnfLegacy($ftr_info_AHR, $ftr_idx)) && ($length < $long_min_length)) { 
+    return 1;
+  }
+  return 0;
 }
 
 #################################################################
@@ -4146,7 +5027,7 @@ sub vdr_WaitForFarmJobsToFinish {
         ($keep_going)) { 
     # check to see if jobs are finished, every $cur_sleep seconds
     sleep($cur_sleep_secs);
-    $secs_waited += $chunk_secs;
+    $secs_waited += $cur_sleep_secs; # track actual elapsed sleep time (was $chunk_secs, causing ~200h timeout instead of --wait minutes)
     if($secs_waited >= $doubling_secs) { 
       $cur_sleep_secs *= 2;
     }
@@ -4182,15 +5063,39 @@ sub vdr_WaitForFarmJobsToFinish {
           }
         }
         if(($do_errcheck) && (-s $errfile_A[$i])) { # errfile exists and is non-empty, this is a failure, even if we saw $finished_str above
-          if(! $is_finished_A[$i]) { 
+          if(! $is_finished_A[$i]) {
             $nfinished++;
           }
           $is_finished_A[$i] = 1;
           $is_failed_A[$i] = 1;
           $nfail++;
         }
+        # check if background process PID is gone (OOM-killed) without writing $finished_str
+        if((! $is_finished_A[$i]) && (exists $out_file_AHR->[$i]{"pid"})) {
+          my $this_pid_file = $out_file_AHR->[$i]{"pid"};
+          if(-s $this_pid_file) { # pid file exists and is non-empty
+            my $this_pid = `cat $this_pid_file`; chomp $this_pid;
+            if(($this_pid =~ /^\d+$/) && (! kill(0, $this_pid))) { # process no longer exists
+              # double-check out file for finished_str in case of narrow race
+              my $final_line = (-s $outfile_A[$i]) ? `tail -n 1 $outfile_A[$i]` : "";
+              chomp $final_line;
+              if($final_line =~ m/\Q$finished_str\E/) { # process finished just before we checked
+                if(defined $success_AR) { $success_AR->[$i] = 1; }
+                $is_finished_A[$i] = 1;
+                $nfinished++;
+              }
+              else { # process died without completing (e.g. OOM-killed)
+                $is_finished_A[$i] = 1;
+                $is_failed_A[$i] = 1;
+                $nfinished++;
+                $nfail++;
+              }
+            }
+          }
+        }
       }
     }
+    if($nfail > 0) { $keep_going = 0; } # fail fast once any job is detected dead
 
     # output update
     ofile_OutputString($log_FH, 1, sprintf("#\t%4d of %4d jobs finished (%.1f minutes spent waiting)\n", $nfinished, $njobs, $secs_waited / 60.));
@@ -4201,13 +5106,28 @@ sub vdr_WaitForFarmJobsToFinish {
     }
   }
 
-  if($nfail > 0) { 
+  # if any job failed or we timed out, kill any still-running jobs we
+  # have pid files for (only local background jobs, e.g. with --split)
+  if(($nfail > 0) || ($nfinished < $njobs)) { 
+    my @pid_file_A = ();
+    for(my $i = 0; $i < $njobs; $i++) {
+      if((! $is_finished_A[$i]) && (exists $out_file_AHR->[$i]{"pid"})) { 
+        push(@pid_file_A, $out_file_AHR->[$i]{"pid"});
+      }
+    }
+    vdr_KillProcessTreesInPidFiles(\@pid_file_A);
+  }
+
+  if($nfail > 0) {
     # construct error message
-    my $errmsg = "ERROR in $sub_name, $nfail of $njobs finished in error (output to their respective error files).\n";
+    my $errmsg = "ERROR in $sub_name, $nfail of $njobs jobs failed (check output/error files for each).\n";
     $errmsg .= "Specifically the jobs that were supposed to create the following output and err files:\n";
-    for(my $i = 0; $i < $njobs; $i++) { 
-      if($is_failed_A[$i]) { 
+    for(my $i = 0; $i < $njobs; $i++) {
+      if($is_failed_A[$i]) {
         $errmsg .= "\t$outfile_A[$i]\t$errfile_A[$i]\n";
+        # include the final few non-blank lines of the err file, if any, 
+        # which usually contain the failed job's error message
+        $errmsg .= vdr_ErrFileTailString($errfile_A[$i], 5);
       }
     }
     ofile_FAIL($errmsg, 1, $FH_HR);
@@ -4215,6 +5135,124 @@ sub vdr_WaitForFarmJobsToFinish {
 
   # if we get here we have no failures
   return $nfinished;
+}
+
+#################################################################
+# Subroutine:  vdr_ErrFileTailString()
+# Incept:      EPN, Thu Oct  8 2026 (w/Claude)
+#
+# Purpose: Return a string for an error message that lists the 
+#          final <$nlines> non-blank lines of an err file, or ""
+#          if the file does not exist, is empty or can't be read.
+#
+# Arguments:
+#   $errfile:  the err file
+#   $nlines:   maximum number of lines to include
+#
+# Returns:  string, possibly ""
+#
+# Dies:     never
+#
+#################################################################
+sub vdr_ErrFileTailString { 
+  my $sub_name = "vdr_ErrFileTailString()";
+  my $nargs_expected = 2;
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+
+  my ($errfile, $nlines) = @_;
+
+  my @err_line_A = ();
+  if((-s $errfile) && (open(my $err_FH, "<", $errfile))) { 
+    while(my $line = <$err_FH>) { 
+      if($line =~ m/\S/) { push(@err_line_A, $line); }
+      if(scalar(@err_line_A) > $nlines) { shift(@err_line_A); }
+    }
+    close($err_FH);
+  }
+  my $ret_str = "";
+  if(scalar(@err_line_A) > 0) { 
+    $ret_str .= "\tfinal lines of $errfile:\n";
+    foreach my $line (@err_line_A) { $ret_str .= "\t\t$line"; }
+    if($err_line_A[-1] !~ m/\n$/) { $ret_str .= "\n"; }
+  }
+  return $ret_str;
+}
+
+#################################################################
+# Subroutine:  vdr_KillProcessTreesInPidFiles()
+# Incept:      EPN, Thu Oct  8 2026 (w/Claude)
+#
+# Purpose: Kill each process whose pid is in one of a list of pid
+#          files, along with all of its descendants (e.g. a --split
+#          worker script, the v-annotate.pl it is running, and that
+#          v-annotate.pl's cmalign/blastx processes). Used so that
+#          background jobs do not keep running after we fail.
+#          Sends TERM to all of them, waits briefly, then sends 
+#          KILL to any that are still alive. Descendants are found
+#          with 'ps -A -o pid= -o ppid='; if that fails, only the
+#          processes in the pid files are killed.
+#
+# Arguments:
+#   $pid_file_AR:  REF to array of pid file names, missing or
+#                  empty files are skipped
+#
+# Returns:  void
+#
+# Dies:     never
+#
+#################################################################
+sub vdr_KillProcessTreesInPidFiles { 
+  my $sub_name = "vdr_KillProcessTreesInPidFiles()";
+  my $nargs_expected = 1;
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+
+  my ($pid_file_AR) = @_;
+
+  # read the root pids
+  my @root_pid_A = ();
+  foreach my $pid_file (@{$pid_file_AR}) { 
+    if((-s $pid_file) && (open(my $pid_FH, "<", $pid_file))) { 
+      my $pid = <$pid_FH>;
+      close($pid_FH);
+      if((defined $pid) && ($pid =~ /^(\d+)\s*$/) && ($1 > 1)) { 
+        push(@root_pid_A, $1);
+      }
+    }
+  }
+  if(scalar(@root_pid_A) == 0) { return; }
+
+  # build parent -> children map of all processes
+  my %children_HA = ();
+  my $ps_output = `ps -A -o pid= -o ppid= 2>/dev/null`;
+  foreach my $line (split(/\n/, $ps_output)) { 
+    if($line =~ /^\s*(\d+)\s+(\d+)\s*$/) { 
+      push(@{$children_HA{$2}}, $1);
+    }
+  }
+
+  # collect each root and all of its descendants, roots first, so 
+  # worker scripts are stopped before they can start another command
+  my @kill_pid_A = ();
+  my %seen_H = ();
+  my @queue_A = @root_pid_A;
+  while(scalar(@queue_A) > 0) { 
+    my $pid = shift(@queue_A);
+    if($seen_H{$pid}) { next; }
+    $seen_H{$pid} = 1;
+    push(@kill_pid_A, $pid);
+    if(defined $children_HA{$pid}) { push(@queue_A, @{$children_HA{$pid}}); }
+  }
+
+  kill('TERM', @kill_pid_A);
+  # wait up to 5 seconds for them to exit, then KILL any survivors
+  for(my $s = 0; $s < 5; $s++) { 
+    if(scalar(grep { kill(0, $_) } @kill_pid_A) == 0) { return; }
+    sleep(1);
+  }
+  my @alive_A = grep { kill(0, $_) } @kill_pid_A;
+  if(scalar(@alive_A) > 0) { kill('KILL', @alive_A); }
+
+  return;
 }
 
 #################################################################
@@ -4499,6 +5537,59 @@ sub vdr_CoordsLength {
     ($start, $stop, undef) = vdr_CoordsSegmentParse($coords_tok, $FH_HR);
     $ret_len += abs($start - $stop) + 1;
   }
+
+  return $ret_len;
+}
+
+#################################################################
+# Subroutine: vdr_CoordsLengthNoOverlap()
+# Incept:     EPN, Sun Oct  4 2026 (w/Claude)
+#
+# Synopsis: Given a comma separated coords string, parse it, 
+#           validate it, and return the number of positions
+#           covered by at least one segment, ignoring strand.
+#           Unlike vdr_CoordsLength(), positions covered
+#           by more than one segment are only counted once.
+# 
+# Arguments:
+#  $coords:  coordinate string
+#  $FH_HR:   REF to hash of file handles, including "log" and "cmd"
+#
+# Returns:   number of positions covered by >= 1 segment in $coords
+#
+# Dies: if unable to parse $coords
+#
+#################################################################
+sub vdr_CoordsLengthNoOverlap {
+  my $sub_name = "vdr_CoordsLengthNoOverlap";
+  my $nargs_expected = 2;
+  if(scalar(@_) != $nargs_expected) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_expected); exit(1); } 
+
+  my ($coords, $FH_HR) = @_;
+  if(! defined $coords) { 
+    ofile_FAIL("ERROR in $sub_name, coords is undefined", 1, $FH_HR); 
+  }
+
+  my @sgm_AA = ();
+  foreach my $coords_tok (split(",", $coords)) { 
+    my ($start, $stop, undef) = vdr_CoordsSegmentParse($coords_tok, $FH_HR);
+    push(@sgm_AA, (($start <= $stop) ? [$start, $stop] : [$stop, $start]));
+  }
+  @sgm_AA = sort { $a->[0] <=> $b->[0] } @sgm_AA;
+
+  my $ret_len = 0;
+  my ($cur_start, $cur_stop) = @{$sgm_AA[0]};
+  for(my $i = 1; $i < scalar(@sgm_AA); $i++) { 
+    my ($start, $stop) = @{$sgm_AA[$i]};
+    if($start > $cur_stop) { # no overlap with current merged segment
+      $ret_len += $cur_stop - $cur_start + 1;
+      ($cur_start, $cur_stop) = ($start, $stop);
+    }
+    elsif($stop > $cur_stop) { 
+      $cur_stop = $stop;
+    }
+  }
+  $ret_len += $cur_stop - $cur_start + 1;
 
   return $ret_len;
 }
@@ -6227,11 +7318,20 @@ sub vdr_ModelInfoValidateExceptionKeys {
 
   my ($mdl_info_HR, $alt_info_HHR, $FH_HR) = @_;
 
-  # small optimization, make temporary hash of all $alt_info_HH{<code>}{"exc_key"}
-  my %tmp_key_H = ();
+  # small optimization, make temporary hash of all $alt_info_HH{<code>}{"exc_key"} and {"exc_key2"}
+  # (exc_key2 is the recommended, exact-model-position alternative to a legacy exc_key that
+  # matches on an approximate position, e.g. indfstr_mdl_exc alongside indfstr_exc; brief 26_0602-046)
+  my %tmp_key_H  = ();
+  my %tmp_pair_H = (); # key: a code's exc_key, value: that same code's exc_key2, if both are defined
   foreach my $code (sort keys %{$alt_info_HHR}) { 
     if(defined $alt_info_HHR->{$code}{"exc_key"}) { 
       $tmp_key_H{$alt_info_HHR->{$code}{"exc_key"}} = $alt_info_HHR->{$code}{"exc_type"};
+    }
+    if(defined $alt_info_HHR->{$code}{"exc_key2"}) { 
+      $tmp_key_H{$alt_info_HHR->{$code}{"exc_key2"}} = $alt_info_HHR->{$code}{"exc_type2"};
+    }
+    if((defined $alt_info_HHR->{$code}{"exc_key"}) && (defined $alt_info_HHR->{$code}{"exc_key2"})) { 
+      $tmp_pair_H{$alt_info_HHR->{$code}{"exc_key"}} = $alt_info_HHR->{$code}{"exc_key2"};
     }
   }
  
@@ -6252,6 +7352,15 @@ sub vdr_ModelInfoValidateExceptionKeys {
         my $errmsg = sprintf("ERROR, in $sub_name, invalid format for exception key: $exc_key, type 'coords-value', read %s.\nBut expected coords-value string, with span separated by commas, e.g. \"11..15:+:23\" or \"11..15:+:23,18..18:+:36\".", $mdl_info_HR->{$exc_key});
         vdr_ExceptionCoordsAndValuesToSegmentsAndValues($mdl_info_HR->{$exc_key}, $errmsg, \%sgm_value_H, $FH_HR);
       }
+    }
+  }
+  # a model must not define both the legacy and recommended exception key for the same alert
+  # family (e.g. indfstr_exc and indfstr_mdl_exc): these use different coordinate systems for
+  # protein-validation alerts, so having both is ambiguous (brief 26_0602-046)
+  foreach my $exc_key1 (sort keys %tmp_pair_H) { 
+    my $exc_key2 = $tmp_pair_H{$exc_key1};
+    if((defined $mdl_info_HR->{$exc_key1}) && (defined $mdl_info_HR->{$exc_key2})) { 
+      ofile_FAIL("ERROR, in $sub_name, model defines both exception keys $exc_key1 and $exc_key2, these mix two different coordinate systems for the same alert(s), use only one", 1, $FH_HR);
     }
   }
   return;
@@ -6787,6 +7896,80 @@ sub vdr_CmemitConsensus {
 }
 
 #################################################################
+# Subroutine:  vdr_CmemitRF()
+# Incept:      EPN, Fri Nov 27 2026 (w/Claude)
+#
+# Purpose:    Return the consensus (nongap) #=GC RF annotation that
+#             cmalign will write for model $mdl_name fetched from
+#             $cm_file. For most CMs this is identical to the
+#             consensus sequence output by 'cmemit -c' (see
+#             vdr_CmemitConsensus()), but for a CM built with
+#             'cmbuild --hand' from an alignment with RF annotation
+#             ('RF yes' in the CM file header) it is the RF
+#             annotation from that input alignment, which can differ
+#             from the consensus sequence. We get it by emitting a
+#             single sequence alignment with 'cmemit -a' and removing
+#             gaps from its RF annotation; cmemit and cmalign use the
+#             same RF annotation in output alignments. --nohmmonly is
+#             required: without it, cmemit emits from the filter HMM
+#             for models with zero basepairs (e.g. those built with
+#             cmbuild --noss), and the RF annotation of an HMM
+#             emitted alignment is all 'x' characters.
+#
+#             -s (vadr_seed.pm) uses this to build the RF annotation
+#             for the parts of each sequence's alignment that do not
+#             come from cmalign, so that all alignments for a model
+#             have identical RF annotation and can be merged with
+#             esl-alimerge (GitHub issue #93).
+#
+# Arguments: 
+#  $execs_HR:        REF to a hash with "cmfetch" and "cmemit"
+#  $cm_file:         CM file to fetch from
+#  $mdl_name:        name of model to fetch from $cm_file
+#  $rf_stk_file:     name of output pfam-formatted alignment file to create
+#  $opt_HHR:         REF to options 2D hash
+#  $ofile_info_HHR:  REF to 2D hash of output file information
+#
+# Returns:    the RF annotation with gaps removed, as a string
+#
+# Dies:       If cmemit fails or we can't read an RF line from
+#             the output alignment file
+#
+################################################################# 
+sub vdr_CmemitRF {
+  my $sub_name = "vdr_CmemitRF";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($execs_HR, $cm_file, $mdl_name, $rf_stk_file, $opt_HHR, $ofile_info_HHR) = @_;
+
+  my $FH_HR = (defined $ofile_info_HHR->{"FH"}) ? $ofile_info_HHR->{"FH"} : undef;
+
+  # --seed 181 makes the emitted sequence reproducible; only the RF line is used
+  my $cmd = $execs_HR->{"cmfetch"} . " $cm_file $mdl_name | " . $execs_HR->{"cmemit"} . " --nohmmonly -a -N 1 --seed 181 --outformat pfam - > $rf_stk_file";
+  utl_RunCommand($cmd, opt_Get("-v", $opt_HHR), opt_Get("--keep", $opt_HHR), $FH_HR);
+
+  # pfam format has the full RF annotation on a single line
+  my @file_lines_A = ();
+  utl_FileLinesToArray($rf_stk_file, 1, \@file_lines_A, $FH_HR);
+  my $ret_rf = undef;
+  foreach my $line (@file_lines_A) { 
+    if($line =~ /^\#=GC\s+RF\s+(\S+)/) { 
+      if(defined $ret_rf) { 
+        ofile_FAIL("ERROR in $sub_name, read more than one RF line from $rf_stk_file", 1, $FH_HR); 
+      }
+      $ret_rf = $1;
+    }
+  }
+  if(! defined $ret_rf) { 
+    ofile_FAIL("ERROR in $sub_name, did not read RF line from $rf_stk_file", 1, $FH_HR); 
+  }
+  $ret_rf =~ s/[\.\-\_\~]//g; # remove gaps, including missing data '~'
+
+  return $ret_rf;
+}
+
+#################################################################
 # Subroutine:  vdr_MergeOutputConcatenateOnly()
 # Incept:      EPN, Fri Mar 19 09:19:11 2021
 #
@@ -7305,46 +8488,44 @@ sub vdr_MergeOutputAlcTabularFile {
   # but not doing that currently
   my @head_alc_AA = ();
   my @data_alc_AA = ();
-  @{$head_alc_AA[0]} = ("",    "alert",  "causes",  "short",       "per",  "num",   "num",  "long");
-  @{$head_alc_AA[1]} = ("idx", "code",   "failure", "description", "type", "cases", "seqs", "description");
-  my @clj_alc_A      = (1,     1,        1,          1,            0,      0,      0,        1);
+  @{$head_alc_AA[0]} = ("",    "alert",  "causes",  "short",       "per",  "num",   "num",  "non-",  "seqs", "seqs",  "long");
+  @{$head_alc_AA[1]} = ("idx", "code",   "failure", "description", "type", "cases", "seqs", "fatal", "fail", "alone", "description");
+  my @clj_alc_A      = (1,     1,        1,          1,            0,      0,       0,      1,       0,      0,       1);
 
   # read each .alc file and store info in it
-  my ($idx, $alt_code, $causes_failure, $short_description, $per_type, $num_cases, $num_seqs, $long_description);
+  my ($idx, $alt_code);
 
   my %data_HH = (); # key 1: alert code, key 2: column name, value: value from column
+  my %why_HH  = (); # key 1: alert code, key 2: non-fatal reason, value: summed count
   my @invariant_keys_A = ("causes_failure", "short_description", "per_type", "long_description");
-  my @sum_keys_A       = ("num_cases", "num_seqs"); 
+  my @sum_keys_A       = ("num_cases", "num_seqs", "seqs_fail", "seqs_alone"); 
   my $key;
   my %line_H = ();
   for(my $i = 0; $i < scalar(@filelist_A); $i++) { 
     open(IN, $filelist_A[$i]) || ofile_FileOpenFailure($filelist_A[$i], $sub_name, $!, "reading", $FH_HR);
     while(my $line = <IN>) { 
-       ##---  --------  -------  ---------------------------  --------  -----  ----  -----------
-       ##     alert     causes   short                       per    num   num  long       
-       ##idx  code      failure  description                type  cases  seqs  description
-       ##---  --------  -------  ----------------------  -------  -----  ----  -----------
-       #1     ambgnt5f  no       N_AT_FEATURE_START      feature      3     1  first nucleotide of non-CDS feature is an N
-       #2     ambgnt3f  no       N_AT_FEATURE_END        feature      3     1  final nucleotide of non-CDS feature is an N
-       #3     ambgnt5c  no       N_AT_CDS_START          feature      2     1  first nucleotide of CDS is an N
-       #4     ambgnt3c  no       N_AT_CDS_END            feature      2     1  final nucleotide of CDS is an N
-       #---  --------  -------  ----------------------  -------  -----  ----  -----------
-       #5     unexleng  yes*     UNEXPECTED_LENGTH       feature      1     1  length of complete coding (CDS or mat_peptide) feature is not a multiple of 3
-       #6     cdsstopn  yes*     CDS_HAS_STOP_CODON      feature      1     1  in-frame stop codon exists 5' of stop position predicted by homology to reference
-       #7     fstukcfi  yes*     POSSIBLE_FRAMESHIFT     feature      1     1  possible frameshift in CDS (internal)
-       #8     indfantn  yes      INDEFINITE_ANNOTATION   feature      1     1  nucleotide-based search identifies CDS not identified in protein-based search
-       #9     lowsimic  yes      LOW_FEATURE_SIMILARITY  feature      2     1  region within annotated feature that is or matches a CDS lacks significant similarity
-       ##---  --------  -------  ----------------------  -------  -----  ----  -----------
+       ##---  --------  -------  ------------------------  --------  -----  ----  ------  ----  -----  -----------
+       ##     alert     causes   short                          per    num   num  non-    seqs   seqs  long
+       ##idx  code      failure  description                   type  cases  seqs  fatal   fail  alone  description
+       ##---  --------  -------  ------------------------  --------  -----  ----  ------  ----  -----  -----------
+       #1     ambgnt3f  no       AMBIGUITY_AT_FEATURE_END   feature      2     1  all        0      0  final nucleotide of non-CDS feature is an ambiguous nucleotide
+       ##---  --------  -------  ------------------------  --------  -----  ----  ------  ----  -----  -----------
+       #2     indf3lcn  yes      INDEFINITE_ANNOTATION_END  feature      3     2  drop:2     1      0  alignment to homology model has low confidence at 3' boundary for feature that does not match a CDS
+       #3     deletinp  yes      DELETION_OF_NT             feature      1     1  -          1      1  too large of a deletion in protein-based alignment
+       ##---  --------  -------  ------------------------  --------  -----  ----  ------  ----  -----  -----------
       if($line !~ m/^\#/) { 
         chomp $line;
-        if($line =~ m/^(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(.+)$/) { 
+        if($line =~ m/^(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(.+)$/) { 
           ($idx, $alt_code, 
            $line_H{"causes_failure"}, 
            $line_H{"short_description"}, 
            $line_H{"per_type"}, 
            $line_H{"num_cases"}, 
            $line_H{"num_seqs"}, 
-           $line_H{"long_description"}) = ($1, $2, $3, $4, $5, $6, $7, $8);
+           $line_H{"nonfatal"}, 
+           $line_H{"seqs_fail"}, 
+           $line_H{"seqs_alone"}, 
+           $line_H{"long_description"}) = ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
         }
         else { 
           ofile_FAIL("ERROR in $sub_name unable to parse $filelist_A[$i] file line:\n$line\n", 1, $FH_HR);
@@ -7366,6 +8547,15 @@ sub vdr_MergeOutputAlcTabularFile {
         }
         foreach $key (@sum_keys_A) { 
           $data_HH{$alt_code}{$key} += $line_H{$key};
+        }
+        if(! defined $why_HH{$alt_code}) { %{$why_HH{$alt_code}} = (); }
+        if($line_H{"causes_failure"} eq "no") { 
+          if($line_H{"nonfatal"} ne "all") { 
+            ofile_FAIL("ERROR in $sub_name, non-fatal value for alert $alt_code that does not cause failure is not \"all\" in $filelist_A[$i]", 1, $FH_HR);
+          }
+        }
+        else { 
+          vdr_AlertNonFatalReasonsStringParse($line_H{"nonfatal"}, $why_HH{$alt_code}, $FH_HR);
         }
       }
     }
@@ -7392,14 +8582,28 @@ sub vdr_MergeOutputAlcTabularFile {
           $alc_sep_flag = 0; 
         }
         $alt_idx++;
-        # don't need to check if alert is 'misc_not_feature' already have '*' added to 'causes_failure' column values
         # don't need to check if alert is 'causes_failure' already know that from tables we parsed
+        # merged 'non-fatal' value: "all" for alerts that do not cause failure (checked 
+        # for each table above), otherwise the summed reason counts, whose total can not
+        # exceed the number of cases
+        my $nonfatal_ct = 0;
+        foreach my $reason (keys (%{$why_HH{$alt_code}})) { $nonfatal_ct += $why_HH{$alt_code}{$reason}; }
+        my $fatal_ct = ($data_HH{$alt_code}{"causes_failure"} eq "yes") ? ($data_HH{$alt_code}{"num_cases"} - $nonfatal_ct) : 0;
+        if($data_HH{$alt_code}{"causes_failure"} eq "no") { $nonfatal_ct = $data_HH{$alt_code}{"num_cases"}; }
+        if($fatal_ct < 0) { 
+          ofile_FAIL("ERROR in $sub_name, for alert $alt_code, more non-fatal cases than cases", 1, $FH_HR);
+        }
+        my $nonfatal_str = vdr_AlertNonFatalString(($data_HH{$alt_code}{"causes_failure"} eq "yes") ? 1 : 0, $why_HH{$alt_code}, 
+                                                   $fatal_ct, $nonfatal_ct, $alt_code, $FH_HR);
         push(@data_alc_AA, [$alt_idx, $alt_code, 
                             $data_HH{$alt_code}{"causes_failure"},
                             $data_HH{$alt_code}{"short_description"},
                             $data_HH{$alt_code}{"per_type"}, 
                             $data_HH{$alt_code}{"num_cases"}, 
                             $data_HH{$alt_code}{"num_seqs"}, 
+                            $nonfatal_str, 
+                            $data_HH{$alt_code}{"seqs_fail"}, 
+                            $data_HH{$alt_code}{"seqs_alone"}, 
                             $data_HH{$alt_code}{"long_description"}]);
         $zero_alerts = 0;
       }
@@ -7448,7 +8652,7 @@ sub vdr_MergePerFeatureFastaFiles {
     my $mdl_name = $mdl_info_AHR->[$mdl_idx]{"name"};
     my $nftr = scalar(@{$ftr_info_HAHR->{$mdl_name}});
     for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
-      my $ftr_out_sfx    = "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexString($ftr_info_HAHR->{$mdl_name}, $ftr_idx, ".") . ".fa";
+      my $ftr_out_sfx    = "." . $mdl_name . "." . vdr_FeatureTypeAndTypeIndexFileString($ftr_info_HAHR->{$mdl_name}, $ftr_idx) . ".fa";
       my $ftr_ofile_key  = $mdl_name . ".pfa." . $ftr_idx;
       my $ftr_ofile_desc = "model " . $mdl_name . " feature " . vdr_FeatureTypeAndTypeIndexString($ftr_info_HAHR->{$mdl_name}, $ftr_idx, "#") . " predicted seqs";
       vdr_MergeOutputConcatenateOnly($out_root_no_vadr, $ftr_out_sfx, $ftr_ofile_key, $ftr_ofile_desc, 0, $chunk_outdir_AR, $opt_HHR, $ofile_info_HHR);
@@ -8286,6 +9490,9 @@ sub vdr_GlsearchFormat3And9CToStockholmAndInsertFile {
   # fetch the model sequence, so we can use it to add to RF in alignments
 
   my $t_uaseq = $$blastn_db_sqfile_R->fetch_seq_to_sqstring($exp_mdl_name);
+  # glsearch outputs the model sequence in uppercase, so uppercase it here too,
+  # it may be the CM consensus, in mixed case (brief 26_1117-010)
+  $t_uaseq =~ tr/a-z/A-Z/;
 
   my $q_name;         # name of query sequence
   my $q_len;          # length of query sequence
@@ -8376,7 +9583,7 @@ sub vdr_GlsearchFormat3And9CToStockholmAndInsertFile {
       # end of all alignments
       $keep_going = 0;
     }
-    elsif($line =~ /^\s*\d+\>\>\>(\S+).*(\d+)\s+nt/) { 
+    elsif($line =~ /^\s*\d+\>\>\>(\S+)\s+-\s+(\d+)\s+nt/) { 
       # 1>>>lcl|SARS-CoV-2/human/USA/IN-CDC-LC00002770/2021/17579-27826 - 10248 nt (forward-only)
       #start of new query
       ($q_name, $q_len) = ($1, $2);
@@ -8417,7 +9624,13 @@ sub vdr_GlsearchFormat3And9CToStockholmAndInsertFile {
       if($line !~ /^Parameters/) { 
         ofile_FAIL("ERROR, in $sub_name, parsing $gls_file, on line $line_ctr, does not begin with Parameters", 1, $FH_HR);
       }
-      $line = <IN>; $line_ctr++; # blank line
+      $line = <IN>; $line_ctr++; # blank line, unless glsearch found no hit
+      if($line =~ /^\!\! No sequences/) { 
+        # glsearch reported no hit for this query against the single model sequence;
+        # this should not happen because we run glsearch with -M 1-0 (no library length window)
+        chomp $line;
+        ofile_FAIL("ERROR, in $sub_name, parsing $gls_file, on line $line_ctr, glsearch found no hit for query $q_name against model $exp_mdl_name (\"$line\"); this is unexpected because glsearch is run with -M 1-0", 1, $FH_HR);
+      }
       $line = <IN>; $line_ctr++;
       if($line !~ /^The best scores/) { 
         ofile_FAIL("ERROR, in $sub_name, parsing $gls_file, on line $line_ctr, does not begin with The best scores", 1, $FH_HR);
@@ -8823,6 +10036,100 @@ sub vdr_UpdateInsertTokenInInsertString {
   if(! $found_orig_ins_tok) { 
     ofile_FAIL("ERROR in $sub_name, unable to find orig_ins_tok $orig_ins_tok in insert string $ins_str", 1, $FH_HR);
   }
+
+  return $ret_ins_str;
+}
+
+#################################################################
+# Subroutine:  vdr_ShrinkInsertTokenInInsertString()
+# Incept:      EPN, Wed Jul  1 2026 (w/Claude)
+#
+# Purpose:    Given $ins_str an 'insert string' in the format:
+#              <mdlpos_1>:<uapos_1>:<inslen_1>;...<mdlpos_n>:<uapos_n>:<inslen_n>;
+#              for n inserts, where insert x is defined by:
+#              <mdlpos_x> is model position after which insert occurs 0..mdl_len (0=before first pos)
+#              <uapos_x> is unaligned sequence position of the first aligned nt
+#              <inslen_x> is length of the insert
+#             and an unaligned sequence position $rm_uapos that has just been
+#             swapped out of an insert column and into a match column (e.g. by
+#             alignment 'doctoring' that fixes a disrupted start/stop codon via
+#             $msa->swap_gap_and_closest_residue()), find the insert token whose
+#             range [uapos, uapos+inslen-1] contains $rm_uapos and shrink it by
+#             one nt, so that $ins_str stays consistent with the (already
+#             modified) alignment. If $rm_uapos does not belong to any insert
+#             token (e.g. it was a match-column residue swapped with another
+#             match-column position), $ins_str is returned unmodified.
+#
+# Arguments:
+#   $ins_str:   insert string, can be undefined or "" (no inserts for this seq)
+#   $rm_uapos:  unaligned sequence position removed from its insert token
+#   $FH_HR:     ref to hash of file handles, including "cmd"
+#
+# Returns:     updated insert string
+#
+# Dies:        If we can't parse $ins_str
+#              If $rm_uapos is an interior position (neither the first nor the
+#              last nt) of the insert token that contains it: shrinking would
+#              require splitting that token into two tokens sharing the same
+#              <mdlpos>, which is not supported downstream (parse_stk_and_add_-
+#              alignment_cds_and_mp_alerts() in v-annotate.pl stores at most
+#              one insert run per model position in @rf2ipos_A/@rf2ilen_A, so
+#              two tokens with the same mdlpos could not be represented). This
+#              is not expected to occur in practice because
+#              swap_gap_and_closest_residue() finds the closest non-gap
+#              position by scanning outward column-by-column from the gap, and
+#              insert residues for a given sequence occupy a contiguous span of
+#              alignment columns, so the residue it finds (if any) can only be
+#              the first or last nt of that sequence's insert token, never an
+#              interior one.
+#
+#################################################################
+sub vdr_ShrinkInsertTokenInInsertString {
+  my $nargs_exp = 3;
+  my $sub_name = "vdr_ShrinkInsertTokenInInsertString";
+  if(scalar(@_) != $nargs_exp) { printf STDERR ("ERROR, $sub_name entered with %d != %d input arguments.\n", scalar(@_), $nargs_exp); exit(1); }
+
+  my ($ins_str, $rm_uapos, $FH_HR) = @_;
+
+  if((! defined $ins_str) || ($ins_str eq "")) {
+    return $ins_str; # no inserts for this sequence, nothing to shrink
+  }
+
+  my @ins_A = split(";", $ins_str);
+  my $found = 0;
+  my $ret_ins_str = "";
+  foreach my $ins_tok (@ins_A) {
+    if($ins_tok =~ /^(\d+)\:(\d+)\:(\d+)/) {
+      my ($mdlpos, $uapos, $inslen) = ($1, $2, $3);
+      if((! $found) && ($rm_uapos >= $uapos) && ($rm_uapos <= ($uapos + $inslen - 1))) {
+        $found = 1;
+        my $new_inslen = $inslen - 1;
+        if($new_inslen == 0) {
+          ; # entire token is consumed, add nothing to $ret_ins_str
+        }
+        elsif($rm_uapos == $uapos) {
+          # removed the first nt of the token
+          $ret_ins_str .= sprintf("%d:%d:%d;", $mdlpos, $uapos+1, $new_inslen);
+        }
+        elsif($rm_uapos == ($uapos + $inslen - 1)) {
+          # removed the last nt of the token
+          $ret_ins_str .= sprintf("%d:%d:%d;", $mdlpos, $uapos, $new_inslen);
+        }
+        else {
+          ofile_FAIL(sprintf("ERROR in $sub_name, position to remove ($rm_uapos) is an interior position of insert token %s (neither first nor last nt), splitting is not supported", $ins_tok), 1, $FH_HR);
+        }
+      }
+      else {
+        $ret_ins_str .= $ins_tok . ";";
+      }
+    }
+    else {
+      ofile_FAIL("ERROR in $sub_name, unable to parse insert string $ins_str at token $ins_tok", 1, $FH_HR);
+    }
+  }
+  # if $found is still 0, $rm_uapos did not belong to any insert token (e.g. a
+  # match-column to match-column swap); $ret_ins_str was built identically to
+  # $ins_str in that case, so it is effectively returned unmodified
 
   return $ret_ins_str;
 }

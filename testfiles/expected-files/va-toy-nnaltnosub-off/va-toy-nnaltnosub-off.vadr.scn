@@ -1,0 +1,6 @@
+#seq  seq                   seq                               sub    fract               sub    fract            fid  nnregion_seqspan    nnregion  nnregion  seq   
+#idx  name                  len  p/f   ant  model       grp1  grp1     id1  seq1   grp2  grp2     id2  seq2     diff        mdl_coords  mdl_coords     covrg  alerts
+#---  --------------------  ---  ----  ---  ----------  ----  ----  ------  -----  ----  ----  ------  -----  ------  ----------------  ----------  --------  ------
+1     seq1_altregion_tie    200  FAIL  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     1.0000  ref_B  0.0000          1..200:+    1..200:+    1.0000  INDEFINITE_CLASSIFICATION_NN(nnindfcl),ALT_REGION_CLASSIFICATION_NN(nnalrgcl),LOW_COVERAGE(lowcovrg)
+2     seq2_altregion_clear  200  PASS  yes  toy-nnmask  TOY   A     1.0000  ref_A  TOY   B     0.9371  ref_B  0.0629          1..200:+    1..200:+    1.0000  ALT_REGION_CLASSIFICATION_NN(nnalrgcl)
+3     seq3_region_tie       200  PASS  yes  toy-nnmask  TOY   A     0.9000  ref_A  TOY   B     0.9000  ref_B  0.0000         61..140:+   61..140:+    1.0000  INDEFINITE_CLASSIFICATION_NN(nnindfcl)

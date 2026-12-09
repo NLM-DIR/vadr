@@ -18,14 +18,14 @@ and/or installing VADR and its dependencies. That file is located
 online at github. To install the latest version of VADR download this
 file:
 
-https://raw.githubusercontent.com/ncbi/vadr/master/vadr-install.sh
+https://raw.githubusercontent.com/NLM-DIR/vadr/master/vadr-install.sh
 
 To download any specific release/version, for example version 1.0 download
 the corresponding `vadr-install.sh` file for that release/version
 (prior to version 1.0, the name of the installation script was
 `install.sh`, not `vadr-install.sh`):
 
-https://raw.githubusercontent.com/ncbi/vadr/vadr-1.0/vadr-install.sh
+https://raw.githubusercontent.com/NLM-DIR/vadr/vadr-1.0/vadr-install.sh
 
 Copy the `vadr-install.sh` file into the directory in which you want
 to install VADR. A good name for that directory is
@@ -101,8 +101,9 @@ of `linux` if you are installing on Mac/OSX.
 
 ### <a name="models-install"></a> Installing only some of the model libraries
 
-By default `vadr-install.sh` downloads all eight VADR model libraries
-(`calici`, `flavi`, `zika`, `corona`, `sarscov2`, `flu`, `rsv` and `mpxv`),
+By default `vadr-install.sh` downloads all nine VADR model libraries
+(`calici`, `flavi`, `zika`, `corona`, `sarscov2`, `flu`, `rsv`, `mpxv`
+and `ebola`),
 roughly half a gigabyte in total. To download only some of them, use
 the `--models` option with a comma-separated list of library names, for
 example:
@@ -112,7 +113,7 @@ sh ./vadr-install.sh linux --models flu,rsv
 sh ./vadr-install.sh linux download --models flu
 ```
 
-`--models all` (the default) installs all eight and `--models none`
+`--models all` (the default) installs all nine and `--models none`
 installs none. Names can be given in any order and in any case, and
 `--models` can go before or after `download`. An unrecognized name is an
 error and nothing is downloaded. `--models` has no effect on the
@@ -121,7 +122,7 @@ error and nothing is downloaded. `--models` has no effect on the
 To print the names, versions and download sizes (in MB) of the model
 libraries, and the total size, run `sh ./vadr-install.sh --list-models`.
 This needs no network. The sizes vary from about 1 MB (`zika`) to about
-210 MB (`flavi`), and all eight total about 523 MB. If `--models` is also
+210 MB (`flavi`), and all nine total about 531 MB. If `--models` is also
 given, only the libraries it selects and their total are printed, for
 example `sh ./vadr-install.sh --list-models --models flu,rsv`.
 
@@ -268,7 +269,7 @@ vadr-install.sh>`)
 ```
 ********************************************************
 The final step is to update your environment variables.
-(See https://github.com/ncbi/vadr/blob/1.6.3/documentation/install.md for more information.)
+(See https://github.com/NLM-DIR/vadr/blob/vadr-1.6.3/documentation/install.md for more information.)
 
 If you are using the bash or zsh shell (zsh is default in MacOS/X as
 of v10.15 (Catalina)), add the following lines to the end of your
@@ -398,18 +399,18 @@ Below is an example of the expected output for
 
 ```
 # v-test.pl :: test VADR scripts [TEST SCRIPT]
-# VADR 1.6.2 (Dec 2023)
+# VADR 1.8 (Dec 2026)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# date:    Mon Dec  4 10:29:11 2023
+# date:    Tue Dec  8 15:49:02 2026
 #
-# test file:                                                         /net/intdev/oblast01/infernal/notebook/23_0925_vadr_1p6_and_1p6p1_and_1p6p2_releases/test-install13/vadr/testfiles/noro.r10.local.testin
+# test file:                                                         /tmp/vadr-install-1.8/vadr/testfiles/noro.r10.local.testin
 # output directory:                                                  vt-n10-local
 # forcing directory overwrite:                                       yes [-f]
 # if output files listed in testin file already exist, remove them:  yes [--rmout]
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Parsing test file                                  ... done. [    0.0 seconds]
 ##teamcity[testStarted name='annotate-noro-10-local' captureStandardOutput='true']
-# Running command  1 [annotate-noro-10-local]        ... done. [   35.4 seconds]
+# Running command  1 [annotate-noro-10-local]        ... done. [   20.3 seconds]
 #	checking va-noro.r10/va-noro.r10.vadr.pass.tbl                                                                ... pass
 #	checking va-noro.r10/va-noro.r10.vadr.fail.tbl                                                                ... pass
 #	checking va-noro.r10/va-noro.r10.vadr.sqa                                                                     ... pass
@@ -431,23 +432,23 @@ Below is an example of the expected output for
 #
 # All output files created in directory ./vt-n10-local/
 #
-# Elapsed time:  00:00:36.05
+# Elapsed time:  00:00:20.43
 #                hh:mm:ss
 # 
 [ok]
 # v-test.pl :: test VADR scripts [TEST SCRIPT]
-# VADR 1.6.2 (Dec 2023)
+# VADR 1.8 (Dec 2026)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# date:    Mon Dec  4 10:29:48 2023
+# date:    Tue Dec  8 15:49:22 2026
 #
-# test file:                                                         /net/intdev/oblast01/infernal/notebook/23_0925_vadr_1p6_and_1p6p1_and_1p6p2_releases/test-install13/vadr/testfiles/dengue.r5.local.testin
+# test file:                                                         /tmp/vadr-install-1.8/vadr/testfiles/dengue.r5.local.testin
 # output directory:                                                  vt-d5-local
 # forcing directory overwrite:                                       yes [-f]
 # if output files listed in testin file already exist, remove them:  yes [--rmout]
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Parsing test file                                  ... done. [    0.0 seconds]
 ##teamcity[testStarted name='annotate-dengue-5-local' captureStandardOutput='true']
-# Running command  1 [annotate-dengue-5-local]       ... done. [   78.5 seconds]
+# Running command  1 [annotate-dengue-5-local]       ... done. [   51.6 seconds]
 #	checking va-dengue.r5/va-dengue.r5.vadr.pass.tbl                                                              ... pass
 #	checking va-dengue.r5/va-dengue.r5.vadr.fail.tbl                                                              ... pass
 #	checking va-dengue.r5/va-dengue.r5.vadr.sqa                                                                   ... pass
@@ -469,7 +470,7 @@ Below is an example of the expected output for
 #
 # All output files created in directory ./vt-d5-local/
 #
-# Elapsed time:  00:01:19.16
+# Elapsed time:  00:00:51.71
 #                hh:mm:ss
 # 
 [ok]
@@ -515,9 +516,9 @@ and it is recommended to use the `-s` and `--glsearch` options with `v-annotate.
 * [`v-annotate.pl` example usage, command-line options and alert information](annotate.md#top)
 * [Explanations and examples of `v-annotate.pl` detailed alert and error messages](alerts.md#top)
 * [VADR output file formats](formats.md#top)
-* [Available VADR model files (github wiki)](https://github.com/ncbi/vadr/wiki/Available-VADR-model-files)
-* [SARS-CoV-2 annotation (github wiki)](https://github.com/ncbi/vadr/wiki/Coronavirus-annotation)
-* [Development notes and instructions (github wiki)](https://github.com/ncbi/vadr/wiki/Development-notes-and-instructions)
+* [Available VADR model files (github wiki)](https://github.com/NLM-DIR/vadr/wiki/Available-VADR-model-files)
+* [SARS-CoV-2 annotation (github wiki)](https://github.com/NLM-DIR/vadr/wiki/Coronavirus-annotation)
+* [Development notes and instructions (github wiki)](https://github.com/NLM-DIR/vadr/wiki/Development-notes-and-instructions)
 
 ---
 #### Questions, comments or feature requests? Send a mail to eric.nawrocki@nih.gov.

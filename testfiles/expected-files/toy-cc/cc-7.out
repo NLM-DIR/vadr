@@ -1,0 +1,12 @@
+# CM file:                 toy-cc.cm
+# model info file:         toy-cc-case.minfo
+# fasta file:              toy-cc.fa
+# number of models:        1
+#
+# model toy-cc
+  CM consensus (cmemit -c)                32 positions
+  toy-cc.fa sequence toy-cc               32 positions, identical
+  toy-cc-case.stk RF                      32 positions, identical
+#
+CONSISTENT: all 1 model(s) identical
+exit status: 0

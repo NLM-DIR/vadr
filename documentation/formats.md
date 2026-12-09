@@ -10,6 +10,7 @@
   * [basic output files](#annotate)
   * [`.alc` files](#alc)
   * [`.alt` files](#alt)
+  * [`.fcd` files](#fcd)
   * [`.ftr` files](#ftr)
   * [`.mdl` files](#mdl)
   * [`.sgm` files](#sgm)
@@ -19,11 +20,14 @@
   * [`.rpn` files](#rpn)
   * [`.rdt` files](#rdt)
   * [`.dcr` files](#dcr)
+  * [`.idl` files](#idl)
   * [`.scn` files](#scn)
   * [`.alt.list` files](#altlist)
   * [additional output files saved with the `--keep` option](#annotate-keep)
 * [`v-scan.pl` output files](#scan)
   * [`.lib` files](#lib)
+  * [`.slb` files](#slb)
+  * [combined output files created with `-m`](#scancombined)
 * [VADR `coords` coordinate string format](#coords)
 * [VADR sequence naming conventions](#seqnames)
 
@@ -73,7 +77,7 @@ output file for the example command `v-build.pl -f --group Norovirus
 ```
 rm -rf NC_039897
 mkdir NC_039897
-/home/nawrocki/vadr-install-dir/infernal/binaries/esl-reformat --informat afa  stockholm NC_039897/NC_039897.vadr.fa > NC_039897/NC_039897.vadr.stk
+/home/nawrocki/vadr-install-dir/infernal/binaries/esl-reformat --informat afa  stockholm NC_039897/NC_039897.vadr.ref.fa > NC_039897/NC_039897.vadr.stk
 /home/nawrocki/vadr-install-dir/infernal/binaries/esl-translate  -M -l 3 --watson NC_039897/NC_039897.vadr.cds.fa > NC_039897/NC_039897.vadr.cds.esl-translate.1.fa
 rm NC_039897/NC_039897.vadr.cds.esl-translate.1.fa
 rm NC_039897/NC_039897.vadr.cds.esl-translate.2.fa
@@ -93,9 +97,10 @@ rm NC_039897/NC_039897.vadr.3.hmmbuild
 /home/nawrocki/vadr-install-dir/hmmer/binaries/hmmpress NC_039897/NC_039897.vadr.protein.hmm > NC_039897/NC_039897.vadr.hmmpress
 /home/nawrocki/vadr-install-dir/infernal/binaries/cmbuild -n NC_039897 --verbose --occfile NC_039897/NC_039897.vadr.cmbuild.occ --cp9occfile NC_039897/NC_039897.vadr.cmbuild.cp9occ --fp7occfile NC_039897/NC_039897.vadr.cmbuild.fp7occ  --noss NC_039897/NC_039897.vadr.cm NC_039897/NC_039897.vadr.stk > NC_039897/NC_039897.vadr.cmbuild
 /home/nawrocki/vadr-install-dir/infernal/binaries/cmpress NC_039897/NC_039897.vadr.cm > NC_039897/NC_039897.vadr.cmpress
-/home/nawrocki/vadr-install-dir/infernal/binaries/cmfetch NC_039897/NC_039897.vadr.cm NC_039897 | /home/nawrocki/vadr-install-dir/infernal/binaries/cmemit -c - > NC_039897/NC_039897.vadr.nt-cseq.fa
-/home/nawrocki/vadr-install-dir/ncbi-blast/bin/makeblastdb -in NC_039897/NC_039897.vadr.nt.fa -dbtype nucl > /dev/null
-rm NC_039897/NC_039897.vadr.nt-cseq.fa
+/home/nawrocki/vadr-install-dir/infernal/binaries/cmemit -c NC_039897/NC_039897.vadr.cm > NC_039897/NC_039897.vadr.cmemit.fa
+rm NC_039897/NC_039897.vadr.cmemit.fa
+/home/nawrocki/vadr-install-dir/ncbi-blast/bin/makeblastdb -in NC_039897/NC_039897.vadr.fa -dbtype nucl > /dev/null
+/home/nawrocki/vadr-install-dir/infernal/binaries/esl-sfetch --index NC_039897/NC_039897.vadr.fa > /dev/null
 # Wed May  6 18:24:56 EDT 2020
 # Darwin Erics-MBP.lan 19.0.0 Darwin Kernel Version 19.0.0: Wed Oct 23 18:29:05 PDT 2019; root:xnu-6153.41.3~44/RELEASE_X86_64 x86_64
 [ok]
@@ -112,45 +117,45 @@ each file. An example `.filelist` output file for the example command
 is:
 
 ```
-# fasta file for NC_039897 saved in:                                               NC_039897.vadr.fa
-# feature table format file for NC_039897 saved in:                                NC_039897.vadr.tbl
-# feature table format file for YP_009538340.1 saved in:                           NC_039897.vadr.YP_009538340.1.tbl
-# feature table format file for YP_009538341.1 saved in:                           NC_039897.vadr.YP_009538341.1.tbl
-# feature table format file for YP_009538342.1 saved in:                           NC_039897.vadr.YP_009538342.1.tbl
-# Stockholm alignment file for NC_039897 saved in:                                 NC_039897.vadr.stk
-# fasta sequence file for CDS from NC_039897 saved in:                             NC_039897.vadr.cds.fa
-# fasta sequence file for translated CDS from NC_039897 saved in:                  NC_039897.vadr.protein.fa
-# BLAST db .phr file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.phr
-# BLAST db .pin file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.pin
-# BLAST db .psq file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.psq
-# BLAST db .pdb file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.pdb
-# BLAST db .pot file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.pot
-# BLAST db .ptf file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.ptf
-# BLAST db .pto file for NC_039897 saved in:                                       NC_039897.vadr.protein.fa.pto
-# esl-sfetch index file for Bio::Easel::SqFile=HASH(0x7fe64f03cca0) saved in:      NC_039897.vadr.protein.fa.ssi
-# HMMER model db file for NC_039897 saved in:                                      NC_039897.vadr.protein.hmm
-# hmmbuild build output (concatenated) saved in:                                   NC_039897.vadr.protein.hmmbuild
-# binary HMM and p7 HMM filter file saved in:                                      NC_039897.vadr.protein.hmm.h3m
-# SSI index for binary HMM file saved in:                                          NC_039897.vadr.protein.hmm.h3i
-# optimized p7 HMM filters (MSV part) saved in:                                    NC_039897.vadr.protein.hmm.h3f
-# optimized p7 HMM filters (remainder) saved in:                                   NC_039897.vadr.protein.hmm.h3p
-# hmmpress output file saved in:                                                   NC_039897.vadr.hmmpress
-# CM file saved in:                                                                NC_039897.vadr.cm
-# cmbuild output file saved in:                                                    NC_039897.vadr.cmbuild
-# binary CM and p7 HMM filter file saved in:                                       NC_039897.vadr.cm.i1m
-# SSI index for binary CM file saved in:                                           NC_039897.vadr.cm.i1i
-# optimized p7 HMM filters (MSV part) saved in:                                    NC_039897.vadr.cm.i1f
-# optimized p7 HMM filters (remainder) saved in:                                   NC_039897.vadr.cm.i1p
-# cmpress output file saved in:                                                    NC_039897.vadr.cmpress
-# fasta sequence file with cmemit consensus sequence for NC_039897 saved in:       NC_039897.vadr.nt.fa
-# BLAST db .nhr file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.nhr
-# BLAST db .nin file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.nin
-# BLAST db .nsq file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.nsq
-# BLAST db .ndb file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.ndb
-# BLAST db .not file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.not
-# BLAST db .ntf file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.ntf
-# BLAST db .nto file for NC_039897 saved in:                                       NC_039897.vadr.nt.fa.nto
-# VADR 'model info' format file for NC_039897 saved in:                            NC_039897.vadr.minfo
+# reference fasta file for NC_039897 as fetched (not read by any VADR program) saved in:           NC_039897.vadr.ref.fa
+# feature table format file for NC_039897 saved in:                                                NC_039897.vadr.tbl
+# feature table format file for YP_009538340.1 saved in:                                           NC_039897.vadr.YP_009538340.1.tbl
+# feature table format file for YP_009538341.1 saved in:                                           NC_039897.vadr.YP_009538341.1.tbl
+# feature table format file for YP_009538342.1 saved in:                                           NC_039897.vadr.YP_009538342.1.tbl
+# Stockholm alignment file for NC_039897 saved in:                                                 NC_039897.vadr.stk
+# fasta sequence file for CDS from NC_039897 saved in:                                             NC_039897.vadr.cds.fa
+# fasta sequence file for translated CDS from NC_039897 saved in:                                  NC_039897.vadr.protein.fa
+# BLAST db .phr file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.phr
+# BLAST db .pin file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pin
+# BLAST db .psq file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.psq
+# BLAST db .pdb file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pdb
+# BLAST db .pot file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pot
+# BLAST db .ptf file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.ptf
+# BLAST db .pto file for NC_039897 saved in:                                                       NC_039897.vadr.protein.fa.pto
+# esl-sfetch index file for Bio::Easel::SqFile=HASH(0x7fe64f03cca0) saved in:                      NC_039897.vadr.protein.fa.ssi
+# HMMER model db file for NC_039897 saved in:                                                      NC_039897.vadr.protein.hmm
+# hmmbuild build output (concatenated) saved in:                                                   NC_039897.vadr.protein.hmmbuild
+# binary HMM and p7 HMM filter file saved in:                                                      NC_039897.vadr.protein.hmm.h3m
+# SSI index for binary HMM file saved in:                                                          NC_039897.vadr.protein.hmm.h3i
+# optimized p7 HMM filters (MSV part) saved in:                                                    NC_039897.vadr.protein.hmm.h3f
+# optimized p7 HMM filters (remainder) saved in:                                                   NC_039897.vadr.protein.hmm.h3p
+# hmmpress output file saved in:                                                                   NC_039897.vadr.hmmpress
+# CM file saved in:                                                                                NC_039897.vadr.cm
+# cmbuild output file saved in:                                                                    NC_039897.vadr.cmbuild
+# binary CM and p7 HMM filter file saved in:                                                       NC_039897.vadr.cm.i1m
+# SSI index for binary CM file saved in:                                                           NC_039897.vadr.cm.i1i
+# optimized p7 HMM filters (MSV part) saved in:                                                    NC_039897.vadr.cm.i1f
+# optimized p7 HMM filters (remainder) saved in:                                                   NC_039897.vadr.cm.i1p
+# cmpress output file saved in:                                                                    NC_039897.vadr.cmpress
+# nucleotide blastn db fasta sequence file for NC_039897 (CM consensus from cmemit -c) saved in:   NC_039897.vadr.fa
+# BLAST db .nhr file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nhr
+# BLAST db .nin file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nin
+# BLAST db .nsq file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nsq
+# BLAST db .ndb file for NC_039897 saved in:                                                       NC_039897.vadr.fa.ndb
+# BLAST db .not file for NC_039897 saved in:                                                       NC_039897.vadr.fa.not
+# BLAST db .ntf file for NC_039897 saved in:                                                       NC_039897.vadr.fa.ntf
+# BLAST db .nto file for NC_039897 saved in:                                                       NC_039897.vadr.fa.nto
+# VADR 'model info' format file for NC_039897 saved in:                                            NC_039897.vadr.minfo
 ```
 ---
 ## Format of `v-build.pl` output files<a name="build"></a>
@@ -169,12 +174,12 @@ command.
 | `.minfo`  | VADR model info file | [NC_039897.vadr.minfo](build-files/NC_039897.vadr.minfo) | [description of format in this document](#minfo) |
 | `.tbl`  | 5 column tab-delimited feature table | [NC_039897.vadr.tbl](build-files/NC_039897.vadr.tbl) | https://www.ncbi.nlm.nih.gov/genbank/feature_table/ |
 | `.stk` | Stockholm alignment format | [NC_039897.vadr.stk](build-files/NC_039897.vadr.stk) | https://en.wikipedia.org/wiki/Stockholm_format, http://eddylab.org/infernal/Userguide.pdf (section 9: "File and output formats") |
-| `.vadr.fa` | FASTA format sequence file for single sequence model was built from | [NC_039897.vadr.fa](build-files/NC_039897.vadr.fa) | https://en.wikipedia.org/wiki/FASTA_format |
-| `.cds.fa` | FASTA format sequence file for CDS features extracted from `.vadr.fa` file, translated to get `.protein.fa` files | [NC_039897.vadr.cds.fa](build-files/NC_039897.vadr.cds.fa) | https://en.wikipedia.org/wiki/FASTA_format |
+| `.vadr.ref.fa` | FASTA format sequence file for single sequence model was built from, exactly as fetched (or as given with `--infa`); not read by any VADR program | [NC_039897.vadr.ref.fa](build-files/NC_039897.vadr.ref.fa) | https://en.wikipedia.org/wiki/FASTA_format |
+| `.cds.fa` | FASTA format sequence file for CDS features extracted from the reference sequence, translated to get `.protein.fa` files | [NC_039897.vadr.cds.fa](build-files/NC_039897.vadr.cds.fa) | https://en.wikipedia.org/wiki/FASTA_format |
 | `.protein.fa` | FASTA format sequence file for protein translations of `.cds.fa` file | [NC_039897.vadr.protein.fa](build-files/NC_039897.vadr.protein.fa) | https://en.wikipedia.org/wiki/FASTA_format |
 | `.protein.fa.phr`, `.protein.fa.pin`, `.protein.fa.psq`, `.protein.fa.pdb`, `.protein.fa.pot`, `.protein.fa.ptf`, `.protein.fa.pto`| BLAST database index files, created by `makeblastdb` | - | binary files, not meant to be human-readable |
-| `.nt.fa`      | FASTA format sequence file of the consensus sequence output from the CM with `cmemit` | [NC_039897.vadr.nt.fa](build-files/NC_039897.vadr.nt.fa) | https://en.wikipedia.org/wiki/FASTA_format |
-| `.nt.fa.nhr`, `.nt.fa.nin`, `.nt.fa.nsq`, `.nt.fa.ndb`, `.nt.fa.not`, `.nt.fa.ntf`, `.nt.fa.nto` | BLAST database index files, created by `makeblastdb` | - | binary files, not meant to be human-readable |
+| `.vadr.fa`      | FASTA format sequence file of the CM consensus sequence as output by `cmemit -c` (RNA, uppercase and lowercase), named after the model, used for the BLAST nucleotide database; for a model built with `--skipbuild` (no CM), the reference sequence (DNA, uppercase) | [NC_039897.vadr.fa](build-files/NC_039897.vadr.fa) | https://en.wikipedia.org/wiki/FASTA_format |
+| `.vadr.fa.nhr`, `.vadr.fa.nin`, `.vadr.fa.nsq`, `.vadr.fa.ndb`, `.vadr.fa.not`, `.vadr.fa.ntf`, `.vadr.fa.nto` | BLAST database index files, created by `makeblastdb` | - | binary files, not meant to be human-readable |
 | `.cm` | Infernal 1.1x covariance model file | - | http://eddylab.org/infernal/Userguide.pdf (section 9: "File and output formats") |
 | `.cm.i1m`, `.cm.i1i`, `.cm.i1f`, `.cm.i1p` | Infernal 1.1x covariance model index files, created by `cmpress` | - | binary files, not meant to be human-readable |
 | `.cmbuild` | Infernal `cmbuild` output file | - | no further documentation |
@@ -276,7 +281,7 @@ FEATURE NC_039897 type:"mat_peptide" coords:"3872..5401:+" parent_idx_str:"1" pr
 |---------|-----------|-----------|---------|-----------|
 | `type`  | feature type, e.g. `CDS` | **yes** | `type:"CDS"` | some alerts are type-specific and some types are handled differently than others; e.g. coding potential of `CDS` and `mat_peptide` features is verified |
 | `coords` | coordinate string that defines model positions and strand for this feature in [this format](#coords) | **yes** | `coords:"26..51:+,740..1007:+" | "used to map/annotate features on sequences via alignment to model |
-| `parent_idx_str` | comma-delimited string that lists *parent* feature indices (in range `[0..<nftr-1>]`) for this feature, `nftr` is the total number of features for this model | no | `parent_idx_str:1` | some alerts are propagated from parent features to children | 
+| `parent_idx_str` | comma-delimited string that lists *parent* feature indices (in range `[0..<nftr-1>]`) for this feature, `nftr` is the total number of features for this model | no | `parent_idx_str:1` | some alerts are propagated from parent features to children; the parent of a `mat_peptide` must be a `CDS` | 
 | `product` | product name for this feature | no | `product:"neuraminidase" | used as name of feature in `.tbl` output files, if present |
 | `gene` | gene name for this feature | no | `gene:"NA"` | used as name of feature in `.tbl` output files, if present and `product` not present |
 | `canon_splice_sites` | must be `1` or `0` | no | `canon_splice_site:"1" | if `1` `v-annotate.pl` will verify GT/AG splice sites, only relevant for `CDS` features |
@@ -286,9 +291,10 @@ FEATURE NC_039897 type:"mat_peptide" coords:"3872..5401:+" parent_idx_str:"1" pr
 | \<key\> | \<value\> | example | relevance | 
 |-------- |-----------|---------|-----------|
 | `alternative_ftr_set` | name of feature set | `alternative_ftr_set:"M2(gene)"` | `v-annotate.pl` will choose 1 feature from each feature set to annotate, see example in RSV model [here](advbuild.md#step6-alternative) |
-| `alternative_ftr_set_subn` | name of feature set followed by period and integer `<d>` | `alternative_ftr_set_subn:"M2(CDS).1"` | `v-annotate.pl` will only annotate this feature if it chooses the corresponding feature number `<d>` in the stated feature set, see example in RSV model [here](advbuild.md#step6-alternative) |
+| `alternative_ftr_set_subn` | name of feature set followed by period and integer `<d>`, with no whitespace (other values cause `v-annotate.pl` to exit with an error) | `alternative_ftr_set_subn:"M2(CDS).1"` | `v-annotate.pl` will only annotate this feature if it chooses the corresponding feature number `<d>` in the stated feature set, see example in RSV model [here](advbuild.md#step6-alternative) |
 | exceptions (e.g. `insertn_exc`) | varies | `insertn_exc:3013..3496:+:117` | defines alert exception for a given model reference position range, see more info [here](annotate.md#exceptions) |
-| `misc_not_failure` | must be `1` | `misc_not_failure:"1"` | if the corresponding feature has specific types of fatal alerts, still allow sequence to pass, just make feature a `misc_feature` in output `.tbl` file, see [here](annotate.md#mnf) for details |
+| `misc_not_failure` | must be `1` | `misc_not_failure:"1"` | if the corresponding feature has specific types of fatal alerts, still allow sequence to pass, just make feature a `misc_feature` in output `.tbl` file, see [here](annotate.md#mnf) for details (only `CDS` features become `misc_feature`s; with `--ncf drop`, not allowed for non-coding feature (ncf) types unless `--mnf_legacy` is used, see [here](annotate.md#ncf-mnf-legacy)) |
+| `ncf_always_fail` | must be `1` | `ncf_always_fail:"1"` | only allowed for non-coding feature (ncf) types (`stem_loop`, `ncRNA`, `regulatory`, `primer_bind`, `misc_feature`, `repeat_region`, `misc_structure`) and not together with `misc_not_failure:"1"`; with `--ncf drop`, alerts for this feature cause failure as with the default `--ncf fail`, instead of being non-fatal and causing the feature to be dropped from the output `.tbl` files; no effect with `--ncf fail`; see [here](annotate.md#ncf) for details |
 | `is_deletable` | must be `1` | `is_deletable:"1"` | if the corresponding feature is completely deleted, non-fatal `deletina` alert is reported instead of fatal `deletins` |
 | `omit_from_tbl` | must be `1` | `omit_from_tbl:1` | specifies that this feature should not be included in the output feature table (`.pass.tbl` or `fail.tbl` files), but will still be included in the `.ftr` output file |
 | `force_first_posn` | must be `1` | `force_first_posn:1` | specifies that the first annotated sequence position for this feature must be `1`; requires that the feature be a single segment and is either `+` strand with a starting model position of `1` or `-` strand with an ending model position of `1`, commonly used for `5'UTR` features |
@@ -330,7 +336,7 @@ references on the file type/format.
 
 ---
 
-There are also ten types of `v-annotate.pl` tabular output files with fields separated by 
+There are also twelve types of `v-annotate.pl` tabular output files with fields separated by 
 one or more spaces, that are designed to be easily parseable with simple unix tools or scripts.
 These files are listed in the table below
 
@@ -338,6 +344,7 @@ These files are listed in the table below
 |--------|-------------|----------------------|-----------|
 | `.alc` | per-alert code information (counts)     | [va-noro.9.vadr.alc](annotate-files/va-noro.9.vadr.alc) | [description of format in this document](#alc) |
 | `.alt` | per-alert instance information          | [va-noro.9.vadr.alt](annotate-files/va-noro.9.vadr.alt) | [description of format in this document](#alt) |
+| `.fcd` | per-CDS protein-validation hit information | [va-noro.9.vadr.fcd](annotate-files/va-noro.9.vadr.fcd) | [description of format in this document](#fcd) |
 | `.ftr` | per-feature information                 | [va-noro.9.vadr.ftr](annotate-files/va-noro.9.vadr.ftr) | [description of format in this document](#ftr) |
 | `.mdl` | per-model information                   | [va-noro.9.vadr.mdl](annotate-files/va-noro.9.vadr.mdl) | [description of format in this document](#mdl) |
 | `.sgm` | per-segment information                 | [va-noro.9.vadr.sgm](annotate-files/va-noro.9.vadr.sgm) | [description of format in this document](#sgm) |
@@ -346,8 +353,9 @@ These files are listed in the table below
 | `.sda` | per-sequence seed alignment information (only created if `-s` used) | [va-noro-s.9.vadr.sda](annotate-files/va-noro-s.9.vadr.sda) | [description of format in this document](#sda) |
 | `.rpn` | per-sequence N replacement information (only created if `-r` used)  | [va-noro-r.9.vadr.rpn](annotate-files/va-noro-r.9.vadr.rpn) | [description of format in this document](#rpn) |
 | `.rdt` | per-(sequence,template) R2DT figure summary (only created if `--draw_r2dt` used) | example excerpt in [description of format in this document](#rdt) | [description of format in this document](#rdt) |
+| `.idl` | per-indel information (only created if `--out_idl` used) | [va-noro.vp2rev.idl.1.vadr.idl](../testfiles/expected-files/va-noro.vp2rev.idl/va-noro.vp2rev.idl.1.vadr.idl) | [description of format in this document](#idl) |
 
-All ten types of tabular output files share the following
+All twelve types of tabular output files share the following
 characteristics: 
 
 1. fields are separated by whitespace (with the possible exception of
@@ -356,14 +364,14 @@ characteristics:
 3. data lines begin with a non-whitespace character other than `#`
 4. all lines are either comment lines or data lines
 
-Each of these ten tabular formats are explained in more detail below.
+Each of these twelve tabular formats are explained in more detail below.
 All example files linked to below, except where otherwise stated, were created by the `v-annotate.pl` [example command](annotate.md#examplebasic)
 `v-annotate.pl $VADRSCRIPTSDIR/documentation/annotate-files/noro.9.fa va-noro.9`.
 
 ---
 ### Explanation of `.alc`-suffixed output files<a name="alc"></a>
 
-`.alc` data lines have 8 or more fields, the names of which appear in the first two
+`.alc` data lines have 11 or more fields, the names of which appear in the first two
 comment lines in each file. There is one data line for each alert code
 that occurs at least once in the input sequence file that
 `v-annotate.pl` processed. [Example file](annotate-files/va-noro.9.vadr.alc).
@@ -373,12 +381,15 @@ that occurs at least once in the input sequence file that
 |-----|-----------------------|-------------|
 |   1 | `idx`                 | index of alert code |
 |   2 | `alert code`          | 8 character VADR alert code |
-|   3 | `causes failure`      | `yes` if this code is fatal and causes the associated input sequence to FAIL, `no` if this code is non-fatal |
+|   3 | `causes failure`      | `yes` if this code is fatal and causes the associated input sequence to FAIL, `no` if this code is non-fatal; some instances of a `yes` code can be non-fatal, see `non-fatal` |
 |   4 | `short description`   | short description of the alert that often maps to error message from NCBI's submission system, multiple alert codes can have the same short description |
 |   5 | `per type`            | `feature` if this alert pertains to a specific feature in a sequence, `sequence` if it does not |
 |   6 | `num cases`           | number of instances of this alert in the output (number of rows for this alert in `.alt` file), can be more than 1 per sequence |
 |   7 | `num seqs`            | number of input sequences with at least one instance of this alert |
-|   8 to end | `long description`    |longer description of the alert, specific to each alert type; *this field, unlike all others, contains whitespace* |
+|   8 | `non-fatal`           | which instances of this alert are non-fatal (`no` in the `fail` column of the `.alt` file): `all` if `causes failure` is `no`; if `causes failure` is `yes`, `-` if every instance is fatal, otherwise the reasons for the non-fatal instances as comma-separated `<reason>:<count>` values in the order `drop`, `mnf`, e.g. `drop:15,mnf:2`. `drop` instances are for non-coding feature types that are dropped from the feature table instead of causing failure with `--ncf drop` (explained [here](annotate.md#ncf)); `mnf` instances are for features with `misc_not_failure:"1"` (explained [here](annotate.md#mnf)). The number of fatal instances is `num cases` minus the sum of the counts |
+|   9 | `seqs fail`           | number of input sequences with at least one fatal instance of this alert |
+|  10 | `seqs alone`          | number of input sequences for which this is the only alert code with a fatal instance (sequence or feature alerts); these sequences would pass if this alert were not fatal, e.g. with `--alt_pass` |
+|  11 to end | `long description`    |longer description of the alert, specific to each alert type; *this field, unlike all others, contains whitespace* |
 
 ---
 ### Explanation of `.alt`-suffixed output files<a name="alt"></a>
@@ -410,6 +421,68 @@ For examples using a toy model of different types of alerts, see [here](alerts.m
 | 14 to end | `alert detail`  | detailed description of the alert instance, possibly with sequence position information; *this field, unlike all others, contains whitespace* |
 
 ---
+### Explanation of `.fcd`-suffixed output files<a name="fcd"></a>
+
+`.fcd` data lines have 13 fields, the names of which appear in the
+first two comment lines in each file. There is one data line for each
+**CDS feature** that is annotated for each input sequence that
+`v-annotate.pl` processed, in the same order and with the same `idx`
+value as in the corresponding `.ftr` file. Each line reports the
+single protein-validation hit that `v-annotate.pl` selected for that
+CDS, that is, the hit the `.ftr` fields `p_from`, `p_to`, `p_instp`
+and `p_sc` are derived from. This makes it possible to determine which
+protein in a model's protein BLAST database validated each annotated
+CDS. CDS features for which no hit was selected have `-` in fields
+5 to 13.
+[Example file](annotate-files/va-noro.9.vadr.fcd).
+
+| idx | field                 | description |
+|-----|-----------------------|-------------|
+|   1 | `idx`                 | index of feature in format `<d1>.<d2>`, identical to the `idx` field of the corresponding `.ftr` line |
+|   2 | `seq name`            | sequence name in which this CDS is annotated |
+|   3 | `ftr name`            | name of the CDS feature |
+|   4 | `ftr idx`             | index (in input model info file) of this feature |
+|   5 | `query`               | type of BLASTX query the selected hit came from: `full` if the query was the full input sequence, `cds` if the query was the predicted CDS for this feature, `-` if no hit was selected |
+|   6 | `protein`             | name of the target protein in the protein BLAST database, up to but not including the first `/`; typically the source accession and the coordinates within it, e.g. `KP109500:178..1677:+` |
+|   7 | `p_ftr`               | remainder of the target protein name after the first `/`; the model CDS coordinates that the target protein represents, e.g. `790..2292:+` |
+|   8 | `p_len`               | length of the target protein, in amino acids |
+|   9 | `rawsc`               | raw score of the selected hit; identical to the `.ftr` `p_sc` field for this feature |
+|  10 | `n_tie`               | number of **other** distinct target proteins with an accepted hit for this CDS, from the same query, with exactly the same raw score and exactly the same query range as the selected hit; such ties are broken by `v-annotate.pl` in favor of the first hit encountered in the BLASTX output |
+|  11 | `p_coords`            | range of the selected hit within the target protein, in amino acid positions |
+|  12 | `seq coords`          | coordinates of the selected hit in the input sequence, see [format of coordinate strings](#coords) |
+|  13 | `mdl coords`          | coordinates of the selected hit in the model, see [format of coordinate strings](#coords) |
+
+The `query` field reports which BLASTX query produced the selected
+hit, not how the hit was selected. `v-annotate.pl` keeps up to four
+candidate hits per CDS (the best and the longest hit from any query,
+and the best and the longest hit from a predicted-CDS query) and then
+picks one of them; the query of the picked hit is always either the
+full input sequence (`full`) or the predicted CDS for the feature
+(`cds`).
+
+The `mdl coords` field is computed by mapping `seq coords`, the
+selected hit in the input sequence, onto the model through the
+sequence's alignment to the model, one segment at a time, using the
+same rule as the model coordinates of alerts. Each segment endpoint
+that is aligned to a model position is reported as that model
+position. An endpoint that is an inserted position (not aligned to a
+model position) is reported as the model position the insertion
+follows, or as `0` if the insertion is before model position 1. So a
+segment that lies entirely within one insertion is reported as a
+single model position, such as `100..100:+`. The field is `-` if the
+sequence was not aligned.
+
+With the `--pv_skip` option, protein validation is not performed and
+the `.fcd` file contains only the header lines.
+
+With the `--pv_hmmer` option, protein validation is performed with
+HMMER instead of BLASTX, and the fields are interpreted as follows:
+`protein` and `p_ftr` are the two parts of the name of the profile
+HMM, split at the first `/`, `p_len` is the length of the profile
+HMM, `rawsc` is the HMMER **bit** score (not a raw score), `n_tie` is
+`-`, and `p_coords` is the range of the hit within the profile HMM.
+
+---
 ### Explanation of `.ftr`-suffixed output files<a name="ftr"></a>
 
 `.ftr` data lines have 26 fields, the names of which appear in the first two
@@ -439,10 +512,10 @@ the model info file.
 |  15 | `trc`                 | indicates whether the feature is truncated or not, where one or both ends of the feature are missing due to a premature end to the sequence; possible values are `no` for not truncated; `5'` for truncated on the 5' end; `3'` for truncated on the 3' end; and `5'&3'` for truncated on both the 5' and 3' ends; |
 |  16 | `5'N`                 | number of consecutive N ambiguous nucleotide characters at 5' end, starting at `n_from`, `0` for none |
 |  17 | `3'N`                 | number of consecutive N ambiguous nucleotide characters at 3' end, ending at `n_to`, `0` for none |
-|  18 | `p_from`              | if a CDS feature, the nucleotide start position for this feature based on the blastx protein-validation step, this will always be the first position of a codon in the blastx-predicted translated region| 
-|  19 | `p_to`                | if a CDS feature, nucleotide stop position for this feature based on the blastx protein-validation step, this will always be the final position of a codon in the blastx-predicted translated region, typically the final position of the codon *immediately upstream (prior)* of the stop codon if CDS is not 3' truncated | 
-|  20 | `p_instp`             | nucleotide position of stop codon 5' of `p_to` if an in-frame stop exists before `p_to` |
-|  21 | `p_sc`                | raw score of best blastx alignment |
+|  18 | `p_from`              | if a CDS feature, the nucleotide start position for this feature in the input sequence based on the blastx protein-validation step, this will always be the first position of a codon in the blastx-predicted translated region; always a sequence (genome) coordinate, even when the blastx query was the predicted CDS rather than the full sequence | 
+|  19 | `p_to`                | if a CDS feature, nucleotide stop position for this feature in the input sequence based on the blastx protein-validation step, this will always be the final position of a codon in the blastx-predicted translated region, typically the final position of the codon *immediately upstream (prior)* of the stop codon if CDS is not 3' truncated; always a sequence (genome) coordinate, even when the blastx query was the predicted CDS rather than the full sequence | 
+|  20 | `p_instp`             | nucleotide position of stop codon 5' of `p_to` if an in-frame stop exists before `p_to`, as a sequence (genome) coordinate |
+|  21 | `p_sc`                | *raw* score (not bit score) of best blastx alignment; with `--pv_hmmer`, the HMMER bit score of the best hit |
 |  22 | `nsa`                 | number of segments annotated for this feature |
 |  23 | `nsn`                 | number of segments not annotated for this feature |
 |  24 | `seq coords`          | sequence coordinates of feature, see [format of coordinate strings](#coords) |
@@ -694,7 +767,8 @@ NC_012532.1  FAIL       zika-circular  pass                0  1..73:+,75..137:+,
 
 `.dcr` data lines have 17 fields, the names of which appear in the
 first two comment lines in each file. There is one data line for each
-**alignment doctoring** that was performed. An alignment doctoring
+**alignment doctoring** that was considered, and field 17 tells you
+whether it was performed. An alignment doctoring
 occurs only in rare cases. There are two types of alignment
 doctorings: *insert* type and *delete* types. 
 
@@ -727,7 +801,8 @@ are met:
   (start codon case) or 3' of gap (stop codon case)
 
 3. the adjacent nucleotide is aligned to a reference position (is not
-  an insertion)
+  an insertion), including when other gapped reference positions
+  separate it from the gap
 
 4. swapping the gapped position in the start/stop codon with the
   adjacent nucleotide will result in a valid start or stop codon
@@ -736,7 +811,17 @@ are met:
 For every situation where criteria 1 to 3 above are met for either
 insert or delete types, a line of
 information will be output to the `.dcr` file. If criteria 4 is also
-met, then field 17 will be `yes`, otherwise it will be `no`.
+met, the doctoring (swap) is attempted. Field 17 is `yes` if the swap
+was performed and `no` otherwise.
+
+A swap can fail even when criterion 4 is met. This happens when an
+earlier doctoring of the same sequence in the same iteration has
+already filled the gap or used the nucleotide, typically
+for another CDS that shares the same start or stop codon, for example
+in an alternative feature set. The alignment is left unchanged by the
+failed swap, and its field 17 is `no`. So a line with a valid `new
+codon` (field 15) and `no` in field 17 is a doctoring that was
+attempted but not performed.
 
 For any doctoring that causes an existing valid start or stop codon in
 a nearby CDS to become invalid (even more rare), a second doctoring
@@ -768,10 +853,50 @@ header section.
 |  14 | `orig codon`          | start or stop codon before potential doctoring (swap) | 
 |  15 | `new codon`           | start or stop codon after potential doctoring (swap) | 
 |  16 | `dcr iter`            | doctoring iteration, `1` if first time the gap and nucleotide may be swapped, `2` if second (swapping back because first swap invalidated previously valid start/stop codon), cannot exceed `2` |
-|  17 | `did swap`            | `yes` if doctoring (swap) took place because it created a valid start or stop codon, `no` if doctoring (swap) did not occur because it would not have created a valid start or stop codon |
+|  17 | `did swap`            | `yes` if doctoring (swap) took place, `no` if it did not, either because it would not have created a valid start or stop codon, or because the swap was not possible (an earlier doctoring of the same sequence already filled the gap or used the nucleotide) |
 
 ---
-### Explanation of `.scn`-suffixed output files<a name="scn"></a>
+### Explanation of `.idl`-suffixed output files<a name="idl"></a>
+
+`.idl` files are only created if `v-annotate.pl` is run with `--out_idl`.
+`.idl` data lines have 16 fields, the names of which appear in the first two
+comment lines in each file. There is one data line for each insertion
+or deletion in a CDS that is longer than the default maximum length
+for its alert (`--xmaxins`, `--xmaxdel`, `--nmaxins`, `--nmaxdel`,
+all 27 by default), whether or not a [position-specific
+exception](annotate.md#exceptions) exempts it. Nucleotide-based
+(*insertnn*, *deletinn*) lines come from the nucleotide alignment;
+protein-based (*insertnp*, *deletinp*) lines come from the `blastx`
+protein validation and are given for every stored `blastx` hit of the
+CDS (field 8), not only for the hit whose alerts are reported, so
+there may be several lines for the same insertion or deletion. Lines
+are also given for every feature of an `alternative_ftr_set`, not only
+the one picked. Fields 15 and 16 say whether a line reaches the output
+(the feature was picked and, for *insertnp*/*deletinp*, the hit was
+selected). The
+file is the input for the `convert` mode of
+`vadr-propose-indel-exc.pl` ([see here](annotate.md#exceptionspropose)).
+[Example file](../testfiles/expected-files/va-noro.vp2rev.idl/va-noro.vp2rev.idl.1.vadr.idl).
+
+| idx | field                 | description |
+|-----|-----------------------|-------------|
+|   1 | `idx`                 | index of the line in format `<d1>.<d2>`, where `<d1>` is the index of the sequence in the input sequence file and `<d2>` is the index of the line for this sequence |
+|   2 | `seq name`            | sequence name | 
+|   3 | `model`               | name of the model used to annotate the sequence |
+|   4 | `ftr type`            | type of the feature (will always be `CDS`) |
+|   5 | `ftr name`            | name of the feature |
+|   6 | `ftr idx`             | index (in input model info file) of the feature |
+|   7 | `alert code`          | alert code the insertion or deletion is checked for: *insertnp*, *deletinp*, *insertnn* or *deletinn* |
+|   8 | `pv hit`              | for *insertnp*/*deletinp*, the stored `blastx` hit: `p` (top-scoring hit, to the predicted CDS or the full sequence), `pl` (longest hit, to the predicted CDS or the full sequence), `pc` (top-scoring hit to the predicted CDS only), `pcl` (longest hit to the predicted CDS only); `-` for *insertnn*/*deletinn* |
+|   9 | `indel len`           | length of the insertion or deletion in nucleotides |
+|  10 | `approx mdlpos`       | for *insertnp*/*deletinp*, the approximate (protein-position-derived) model position that a legacy `insertn_exc`/`deletin_exc` value is matched on; `-` for *insertnn*/*deletinn* or if there is none |
+|  11 | `exact mdlpos`        | exact (alignment-derived) model position that an `insertn_mdl_exc`/`deletin_mdl_exc` value is matched on, and that a legacy value is matched on for *insertnn*/*deletinn*: the model position after which an insertion occurs, or the first deleted model position; `-` if the sequence was not aligned |
+|  12 | `max len`             | maximum allowed length that applied: the default, or the exception value |
+|  13 | `exc key`             | exception key that set `max len`, `-` if the default applied |
+|  14 | `alert if_rep`        | `yes` if the alert is raised for this insertion or deletion (`indel len` > `max len`), `no` if not; a raised alert is only reported if fields 15 and 16 are not `no` |
+|  15 | `ftr picked`          | `yes` if the feature is annotated in the output, `no` if it is in an `alternative_ftr_set` and another feature of the set was picked for this sequence |
+|  16 | `pv sel`              | for *insertnp*/*deletinp*, `yes` if `pv hit` is the `blastx` hit selected for the CDS (the one whose alerts are reported), `no` if not; `-` for *insertnn*/*deletinn* |
+
 
 `.scn` data lines have 19 fields, the names of which appear in the first two
 comment lines in each file. There is one data line for each **sequence** in the
@@ -803,7 +928,7 @@ If the model Stockholm format alignment file (e.g. `evB.stk`) includes special a
 |  15 | `fid diff`            | `fract id1 - fract id2` |
 |  16 | `nnregion_seqspan mdl_coords`  | the model reference position span that includes nucleotides for this sequence within the `nnregion mdl_coords` region of model reference (RF) positions |
 |  17 | `nnregion mdl_coords`  | the model reference position span used for the determination of the nearest-neighbor model sequences, this will be the full model (`1..<mdl_len>:+`) unless a different span was defined in the model Stockholm alignment file in with `#=GF VADR-classification-rf-start-pos <startpos>` and `#=GF VADR-classification-rf-stop-pos  <stoppos>` annotation|
-|  18 | `nnregion covrg`      | `nnregion_seqspan mdl_coords` divided by `nnregion mdl_coords` |
+|  18 | `nnregion covrg`      | `nnregion_seqspan mdl_coords` divided by `nnregion mdl_coords`; gaps and Ns inside the span count as covered (the `nnptrgcl` alert instead uses the fraction of `nnregion mdl_coords` positions at which the sequence has a nucleotide) |
 |  19 | `seq alerts`          | per-sequence alerts that pertain to this sequence, listed in format `SHORT_DESCRIPTION(alertcode)`, separated by commas if more than one, `-` if none |
 
 
@@ -881,6 +1006,58 @@ key' that has a model library that was scanned against in the
 |   2 | `options key`         | unique key for the specific set of options and associated model directory read from the config file, the first field of a line in the config file |
 |   3 | `model key`           | the model key used for this options key, multiple options keys can use the same model key |
 |   4 | `num seqs`            | the number of sequences in the input fasta file that matched to this options key, the total number in all rows will be lower than the total number of sequences in the file if sampling was performed
+
+---
+
+### Explanation of `.slb`-suffixed output files<a name="slb"></a>
+
+When run with the `-m` option, `v-scan.pl` creates a file with a
+`slb` suffix named `<outdir>.vadr.slb`. It has one data line for
+each sequence in the input fasta file, in the same order as the input
+file, and summarizes which library each sequence was annotated with
+and whether it passed or failed. `.slb` data lines have 9 fields,
+the names of which appear in the first two comment lines in each file.
+
+| idx | field                 | description |
+|-----|-----------------------|-------------|
+|   1 | `seq idx`             | index of sequence in the input file |
+|   2 | `seq name`            | sequence name |
+|   3 | `seq len`             | length of the sequence with name `seq name` |
+|   4 | `library`             | the options key of the library this sequence was annotated with (see [`.lib` files](#lib)), or `-` if the sequence matched no library |
+|   5 | `model`               | name of the best-matching model for this sequence (`best model` in that library's [`.sqa` file](#sqa)), or `-` if none |
+|   6 | `grp`                 | group of model `model`, or `-` if none |
+|   7 | `sub grp`             | subgroup of model `model`, or `-` if none |
+|   8 | `p/f`                 | `PASS` if this sequence passes, `FAIL` if it fails (has >= 1 fatal alerts), `NO-MATCH` if it matched no library and was not annotated |
+|   9 | `fatal alerts`        | fatal alert codes for this sequence (alerts listed as `yes` in the `fail` field of that library's [`.alt` file](#alt)), separated by commas, listed once each, `-` if none; `noannotn` for a sequence that matched no library |
+
+### Combined output files created by `v-scan.pl` with `-m`<a name="scancombined"></a>
+
+When run with the `-m` option, `v-scan.pl` creates the following files
+that combine the `v-annotate.pl` output files for all libraries. Each
+lists sequences in the same order as the input fasta file, and has
+the same format as the `v-annotate.pl` file with the same suffix. A
+sequence that matched no library is treated as failing with a
+`NO_ANNOTATION` alert, the same alert `v-annotate.pl` reports for a
+sequence with no significant similarity to any model. The alert
+detail (inside `[]` at the end of the description) is
+`[no match to any model library]`, or `[only match was to excluded
+model library <key>]` for a sequence that matched only a library
+excluded from annotation by `--only` or `--skip`, where `<key>` is
+that library's options key.
+
+| file | description |
+|------|-------------|
+| `<outdir>.vadr.alt.list`  | fatal alerts in the feature tables, see [here](#altlist); a sequence that matched no library has one `NO_ANNOTATION` line |
+| `<outdir>.vadr.pass.tbl`  | 5 column feature table for passing sequences |
+| `<outdir>.vadr.fail.tbl`  | 5 column feature table for failing sequences; a sequence that matched no library has an entry with a `NO_ANNOTATION` note |
+| `<outdir>.vadr.pass.list` | list of passing sequences |
+| `<outdir>.vadr.fail.list` | list of failing sequences, including those that matched no library |
+| `<outdir>.vadr.pass.fa`   | fasta file of passing sequences |
+| `<outdir>.vadr.fail.fa`   | fasta file of failing sequences, including those that matched no library |
+
+The per-library files `<outdir>.<key>.vadr.<suffix>` and the fasta
+files `<outdir>.<key>.fa` of the sequences annotated with each library
+are also created, as described [here](scan.md#combined).
 
 ---
 

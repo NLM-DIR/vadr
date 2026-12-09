@@ -1,0 +1,2 @@
+MODEL toy-cc group:":FILE:toy-cc.stk" subgroup:":FILE:toy-cc.stk" cmfile:"toy-cc.cm" length:"32"
+FEATURE toy-cc type:"gene" coords:"1..32:+" gene:"TEST"

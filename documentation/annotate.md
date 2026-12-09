@@ -27,6 +27,7 @@
 * [Basic Information on `v-annotate.pl` alerts](#alerts)
 * [Additional information on `v-annotate.pl` alerts](#alerts2)
 * [Non-essential features: allowing sequences to pass despite fatal alerts for specific features](#mnf)
+* [Non-coding feature (ncf) policy: failing or dropping non-coding features with fatal alerts](#ncf)
 * [Alert *exceptions*: ignoring alerts in specific model position ranges](#exceptions)
 * [Alternative classification mode based on nearest-neighbors](#nn)
 * [Drawing R2DT secondary structure figures](#r2dt)
@@ -51,11 +52,11 @@ sequences. Sequences with zero fatal alerts are designated as
 typical usage of vadr. For examples specific to other viruses
 (SARS-CoV-2, mpox, and RSV) see:**
 
-https://github.com/ncbi/vadr/wiki/Coronavirus-annotation
+https://github.com/NLM-DIR/vadr/wiki/Coronavirus-annotation
 
-https://github.com/ncbi/vadr/wiki/Mpox-virus-annotation
+https://github.com/NLM-DIR/vadr/wiki/Mpox-virus-annotation
 
-https://github.com/ncbi/vadr/wiki/RSV-annotation
+https://github.com/NLM-DIR/vadr/wiki/RSV-annotation
 
 To determine the command-line usage of 
 `v-annotate.pl` (or any VADR script), use the `-h` option, like this:
@@ -146,7 +147,29 @@ fraction of nucleotides in `S` that appear to be homologous
 4. Protein validation of CDS features: for each sequence `S` that has
 1 or more predicted CDS features, `blastx` or `hmmsearch` is used to
 compare the predicted CDS and the full sequence `S` against the VADR
-library BLAST or HMM DB.
+library BLAST or HMM DB. With `blastx`, if the model's protein
+database has an average of at least 2 proteins per CDS feature, each
+predicted CDS is compared only against the proteins of its own CDS
+feature (hits to other features' proteins are not used, so the
+results are the same, but this is faster), and the full sequence `S`
+is compared against all proteins.
+
+For each predicted CDS, `v-annotate.pl` then considers up to four
+`blastx` alignments: the highest scoring and the longest alignment
+of either the predicted CDS or the full sequence `S`, and the highest
+scoring and the longest alignment of the predicted CDS alone. It uses
+whichever one results in the fewest fatal alerts (then the fewest
+alerts). An alignment of the full sequence `S` is only considered for
+a CDS if it is on the same strand as, and overlaps, the CDS's
+nucleotide-based prediction. If the CDS has no nucleotide-based
+prediction, an alignment of the full sequence `S` is only considered
+(and can cause an *indfantp* alert) if it is on the CDS's strand in
+the reference model, it is mostly outside the predictions of other
+CDS, and it lies where the CDS would be expected, given the
+predictions of its neighboring CDS and the coverage determination
+stage. This prevents an alignment to a duplicated or paralogous gene
+elsewhere in the sequence (for example, a gene copy in an inverted
+terminal repeat) from causing alerts for a CDS.
 
 The output of `v-annotate.pl` lists one or more steps per stage. The
 first two steps are:
@@ -236,19 +259,21 @@ Next, the alerts reported for the sequences are summarized:
 ```
 # Summary of reported alerts:
 #
-#     alert     causes   short                            per    num   num  long
-#idx  code      failure  description                     type  cases  seqs  description
-#---  --------  -------  ---------------------------  -------  -----  ----  -----------
-1     mutendcd  yes      MUTATION_AT_END              feature      1     1  expected stop codon could not be identified, predicted CDS stop by homology is invalid
-2     cdsstopn  yes      CDS_HAS_STOP_CODON           feature      1     1  in-frame stop codon exists 5' of stop position predicted by homology to reference
-3     cdsstopp  yes      CDS_HAS_STOP_CODON           feature      1     1  stop codon in protein-based alignment
-4     indf5pst  yes      INDEFINITE_ANNOTATION_START  feature      1     1  protein-based alignment does not extend close enough to nucleotide-based alignment 5' endpoint
-5     indf3pst  yes      INDEFINITE_ANNOTATION_END    feature      1     1  protein-based alignment does not extend close enough to nucleotide-based alignment 3' endpoint
-#---  --------  -------  ---------------------------  -------  -----  ----  -----------
+#     alert     causes   short                            per    num   num  non-   seqs   seqs  long
+#idx  code      failure  description                     type  cases  seqs  fatal  fail  alone  description
+#---  --------  -------  ---------------------------  -------  -----  ----  -----  ----  -----  -----------
+1     mutendcd  yes      MUTATION_AT_END              feature      1     1  -         1      0  expected stop codon could not be identified, predicted CDS stop by homology is invalid
+2     cdsstopn  yes      CDS_HAS_STOP_CODON           feature      1     1  -         1      0  in-frame stop codon exists 5' of stop position predicted by homology to reference
+3     cdsstopp  yes      CDS_HAS_STOP_CODON           feature      1     1  -         1      0  stop codon in protein-based alignment
+4     indf5pst  yes      INDEFINITE_ANNOTATION_START  feature      1     1  -         1      0  protein-based alignment does not extend close enough to nucleotide-based alignment 5' endpoint
+5     indf3pst  yes      INDEFINITE_ANNOTATION_END    feature      1     1  -         1      0  protein-based alignment does not extend close enough to nucleotide-based alignment 3' endpoint
+#---  --------  -------  ---------------------------  -------  -----  ----  -----  ----  -----  -----------
 ```
 
 For the nine sequences, there were five different alert codes
-reported, each with one case for a single sequence. This tabular
+reported, each with one fatal case for a single sequence. All five
+are in the same sequence, so none of them is the only fatal alert code
+for that sequence (`seqs alone` is 0). This tabular
 summary does not indicate to which sequence(s) each alert pertains.
 We can find that out from other output files as discussed further
 below.
@@ -271,6 +296,7 @@ printed, along with elapsed time:
 # per-sequence tabular annotation summary file saved in:          va-noro.9.vadr.sqa
 # per-sequence tabular classification summary file saved in:      va-noro.9.vadr.sqc
 # per-feature tabular summary file saved in:                      va-noro.9.vadr.ftr
+# per-CDS protein validation hit tabular summary file saved in:   va-noro.9.vadr.fcd
 # per-model-segment tabular summary file saved in:                va-noro.9.vadr.sgm
 # per-model tabular summary file saved in:                        va-noro.9.vadr.mdl
 # per-alert tabular summary file saved in:                        va-noro.9.vadr.alt
@@ -396,13 +422,14 @@ One of these files includes all
 passing sequences (`va-noro.9.vadr.pass.fa`) and the other includes all
 failing sequences (`va-noro.9.vadr.fail.fa`).
 
-After these two FASTA files are eight tabular summary files that end
+After these two FASTA files are nine tabular summary files that end
 with three letter suffixes:
 
 | suffix | description | reference | 
 |--------|-------------|-----------|
 | `.alc` | per-alert code information (counts)     | [description of format](formats.md#alc) |
 | `.alt` | per-alert instance information          | [description of format](formats.md#alt) |
+| `.fcd` | per-CDS protein-validation hit information | [description of format](formats.md#fcd) |
 | `.ftr` | per-feature information                 | [description of format](formats.md#ftr) |
 | `.mdl` | per-model information                   | [description of format](formats.md#mdl) |
 | `.sgm` | per-segment information                 | [description of format](formats.md#sgm) |
@@ -545,15 +572,15 @@ time, despite the same alerts being reported.
 #
 # Summary of reported alerts:
 #
-#     alert     causes   short                            per    num   num  long
-#idx  code      failure  description                     type  cases  seqs  description
-#---  --------  -------  ---------------------------  -------  -----  ----  -----------
-1     mutendcd  no       MUTATION_AT_END              feature      1     1  expected stop codon could not be identified, predicted CDS stop by homology is invalid
-2     cdsstopn  no       CDS_HAS_STOP_CODON           feature      1     1  in-frame stop codon exists 5' of stop position predicted by homology to reference
-3     cdsstopp  no       CDS_HAS_STOP_CODON           feature      1     1  stop codon in protein-based alignment
-4     indf5pst  no       INDEFINITE_ANNOTATION_START  feature      1     1  protein-based alignment does not extend close enough to nucleotide-based alignment 5' endpoint
-5     indf3pst  no       INDEFINITE_ANNOTATION_END    feature      1     1  protein-based alignment does not extend close enough to nucleotide-based alignment 3' endpoint
-#---  --------  -------  ---------------------------  -------  -----  ----  -----------
+#     alert     causes   short                            per    num   num  non-   seqs   seqs  long
+#idx  code      failure  description                     type  cases  seqs  fatal  fail  alone  description
+#---  --------  -------  ---------------------------  -------  -----  ----  -----  ----  -----  -----------
+1     mutendcd  no       MUTATION_AT_END              feature      1     1  all       0      0  expected stop codon could not be identified, predicted CDS stop by homology is invalid
+2     cdsstopn  no       CDS_HAS_STOP_CODON           feature      1     1  all       0      0  in-frame stop codon exists 5' of stop position predicted by homology to reference
+3     cdsstopp  no       CDS_HAS_STOP_CODON           feature      1     1  all       0      0  stop codon in protein-based alignment
+4     indf5pst  no       INDEFINITE_ANNOTATION_START  feature      1     1  all       0      0  protein-based alignment does not extend close enough to nucleotide-based alignment 5' endpoint
+5     indf3pst  no       INDEFINITE_ANNOTATION_END    feature      1     1  all       0      0  protein-based alignment does not extend close enough to nucleotide-based alignment 3' endpoint
+#---  --------  -------  ---------------------------  -------  -----  ----  -----  ----  -----  -----------
 ```
 
 The `--alt_fail <s>` option works the same way as `alt_pass <s>` but alert codes
@@ -625,12 +652,14 @@ integer.
 | `--alt_fail <s>`     | specify that alert codes in comma-separated string `<s>` are fatal (cause a sequence to fail), all alert codes listed must be non-fatal by default |
 | `--alt_mnf_yes <s>`  | specify that alert codes in comma-separated string `<s>` for 'misc_not_failure' features cause misc_feature-ization, not failure as explained more [here](#mnf) |
 | `--alt_mnf_no <s>`   | specify that alert codes in comma-separated string `<s>` for 'misc_not_failure' features cause failure, not misc-feature-ization as explained more [here](#mnf) |
+| `--ncf <s>`          | set the policy for [non-coding feature (ncf) type](#ncf) features with fatal alerts to `<s>`: `fail` (default, alerts cause the sequence to fail, as for other feature types), `drop` (alerts do not cause failure, the feature is dropped from the feature table instead) or `misc` (as if every ncf type feature had `misc_not_failure:"1"`: the feature is output as a `misc_feature` instead of failing the sequence, for alerts that `misc_not_failure` applies to), as explained more [here](#ncf) |
+| `--mnf_legacy`       | legacy option, only for existing models: with `--ncf drop`, allow 'misc_not_failure' on ncf type features, as explained more [here](#ncf-mnf-legacy); cannot be used with `--ncf misc` |
 
 ### `v-annotate.pl` options for ignoring specific keys in the input model info (.minfo) file <a name="options-ignore"></a>
 
 | ............option............ | explanation | 
 |----------------------------|-------------| 
-| `--ignore_mnf`       | ignore non-zero 'misc_not_feature' values in `modelinfo` file, set to 0 for all features/models |
+| `--ignore_mnf`       | ignore non-zero 'misc_not_failure' values in `modelinfo` file, set to 0 for all features/models |
 | `--ignore_isdel`     | ignore non-zero 'is_deletable' values in `modelinfo` file, set to 0 for all features/models |
 | `--ignore_afset`     | ignore non-zero 'alternative_ftr_set' and 'alternative_ftr_set_subn' values in `modelinfo` file |
 | `--ignore_afsetsubn` | ignore non-zero 'alternative_ftr_set_subn' values in `modelinfo` file |
@@ -675,7 +704,7 @@ In the table below, `<n>` represents a positive interger argument and
 | `--indefclass <x>`  | [*indfclas*](#indfclas1)                             | INDEFINITE_CLASSIFICATION              | < 0.03 | <a name="options-alerts-indefclass"></a> set bits per nt difference threshold for alert between top two models (not in same subgroup) to `<x>` |
 | `--nn_indefclass <x>`| [*nnindfcl*](#nnindfcl1)                            | INDEFINITE_CLASSIFICATION_NN           | < 0.05 | <a name="options-alerts-nn_indefclass"></a> set fractional difference threshold for alert between top two nearest neighbors (not in same subgroup) to `<x>`, only relevant in nearest-neighbor classification mode when model info file specifies an alignment file for group and subgroup definition |
 | `--nn_lowidclass <x>`| [*nnloidcl*](#nnloidcl1)                            | LOW_ID_CLASSIFICATION_NN               | < 0.75 | <a name="options-alerts-nn_lowidclass"></a> set fractional identity threshold for alert to `<x>`, only relevant in nearest-neighbor classification mode when model info file specifies an alignment file for group and subgroup definition |
-| `--nn_partregclass <x>`| [*nnptrgcl*](#nnptrgcl1)                          | PARTIAL_REGION_CLASSIFICATION_NN       | < 0.5   | <a name="options-alerts-nn_partregclass"></a> set threshold for fractional length within pre-specified NN region for alert to `<x>`, only relevant in nearest-neighbor classification mode when model info file specifies an alignment file for group and subgroup definition |
+| `--nn_partclass <x>`| [*nnptrgcl*](#nnptrgcl1)                          | PARTIAL_REGION_CLASSIFICATION_NN       | < 0.5   | <a name="options-alerts-nn_partclass"></a> set threshold for alert to `<x>`: fraction of the pre-specified NN region's positions at which the sequence has a nucleotide (not a gap or N), only relevant in nearest-neighbor classification mode when model info file specifies an alignment file for group and subgroup definition |
 | `--incspec <x>`     | [*incgroup*](#incgroup1), [*incsbgrp*](#incsbgrp1) | INCORRECT_SPECIFIED_GROUP, INCORRECT_SPECIFIED_SUBGROUP | < 0.2   | <a name="options-alerts-incspec"></a> set bits per nt difference threshold for alert between best-matching model `<m>` and highest-scoring model in specified group `<s1>` (from `--group <s1>`) or subgroup `<s2>` (from `--subgroup <s2>`), where `<m>` is not in group/subgroup `<s1>`/`<s2>` to `<x>` |
 | `--lowcov <x>`      | [*lowcovrg*](#lowcovrg1)                             | LOW_COVERAGE                           | < 0.9  | <a name="options-alerts-lowcov"></a> set fractional coverage threshold for alert to `<x>` |
 | `--dupregolp <n>`   | [*dupregin*](#dupregin1)                             | DUPLICATE_REGIONS                      | >= 20  | <a name="options-alerts-dupreg"></a>set min number of model position overlap for alert to  `<n>` positions | 
@@ -696,8 +725,8 @@ In the table below, `<n>` represents a positive interger argument and
 | `--nmiscftrthr <n>` | [*nmiscftr*](#nmiscftr1)                             | TOO_MANY_MISC_FEATURES                 | >= 4   | <a name="options-alerts-nmiscftr"></a>  set minimum number of misc_features per sequence for alert to `<n>` |
 | `--indefann <x>`    | [*indf5lcc*](#indf5lcc1), [*indf5lcn*](#indf5lcn1), [*indf3lcc*](#indf3lcc1), [*indf3lcn*](#indf3lcn1)   | INDEFINITE_ANNOTATION_START, INDEFINITE_ANNOTATION_END | < 0.8 | <a name="options-alerts-indefann"></a> set posterior probability threshold for non-mat_peptide features for alert to `<x>` |
 | `--indefann_mp <x>` | [*indf5lcc*](#indf5lcc1), [*indf5lcn*](#indf5lcn1), [*indf3lcc*](#indf3lcc1), [*indf3lcn*](#indf3lcn1) | INDEFINITE_ANNOTATION_START, INDEFINITE_ANNOTATION_END | < 0.6 | <a name="options-alerts-indefann_mp"></a> set posterior probability threshold for mat_peptide features for alert to `<x>` |
-| `--fstminntt <n>`   | [*fsthicft*](#fsthicft1), [*fstlocft*](#fstlocft1), [*fstukcft*](#fstukcft1) | POSSIBLE_FRAMESHIFT_HIGH_CONF, POSSIBLE_FRAMESHIFT_LO_CONF, POSSIBLE_FRAMESHIFT | >= 4 | <a name="options-alerts-fstminntt"></a> set maximum allowed length of aligned region in different frame in which frame is not restored before CDS end to `<n>` |
-| `--fstminnti <n>`   | [*fsthicfi*](#fsthicfi1), [*fstlocfi*](#fstlocfi1), [*fstukcfi*](#fstukcfi1) | POSSIBLE_FRAMESHIFT_HIGH_CONF, POSSIBLE_FRAMESHIFT_LO_CONF, POSSIBLE_FRAMESHIFT | >= 6 | <a name="options-alerts-fstminnti"></a> set maximum allowed length of aligned region in different frame in which frame is restored before CDS end to `<n>` |
+| `--fstminntt <n>`   | [*fsthicft*](#fsthicft1), [*fstlocft*](#fstlocft1), [*fstukcft*](#fstukcft1) | POSSIBLE_FRAMESHIFT_HIGH_CONF, POSSIBLE_FRAMESHIFT_LO_CONF, POSSIBLE_FRAMESHIFT | >= 4 | <a name="options-alerts-fstminntt"></a> set to `<n>` the minimum length of an aligned region in a different frame, with frame not restored before CDS end, that triggers an alert |
+| `--fstminnti <n>`   | [*fsthicfi*](#fsthicfi1), [*fstlocfi*](#fstlocfi1), [*fstukcfi*](#fstukcfi1) | POSSIBLE_FRAMESHIFT_HIGH_CONF, POSSIBLE_FRAMESHIFT_LO_CONF, POSSIBLE_FRAMESHIFT | >= 6 | <a name="options-alerts-fstminnti"></a> set to `<n>` the minimum length of an aligned region in a different frame, with frame restored before CDS end, that triggers an alert |
 | `--fsthighthr <x>`  | [*fsthicft*](#fsthicft1), [*fsthicfi*](#fsthicfi1)                             | POSSIBLE_FRAMESHIFT_HIGH_CONF         | >= 0.8  | <a name="options-alerts-fsthighthr"></a> set average posterior probability threshold for potentially frameshifted region for high confidence alert to `<x>` |
 | `--fstlowthr <x>`   | [*fstlocft*](#fstlocft1), [*fstlocfi*](#fstlocfi1)                             | POSSIBLE_FRAMESHIFT_LOW_CONF          | >= 0.0  | <a name="options-alerts-fstlowthr"></a> set average posterior probability threshold for potentially frameshifted region for low confidence alert to `<x>` |
 | `--xalntol <n>`     | [*indf5pst*](#indf5pst1), [*indf3pst*](#indf3pst1)   | INDEFINITE_ANNOTATION_START, INDEFINITE_ANNOTATION_END | > 5 | <a name="options-alerts-xalntol"></a> set maximum allowed difference in nucleotides between predicted blastx and CM start/end without alert to `<n>` (blastx coordinates must be internal to CM coordinates) |
@@ -777,8 +806,8 @@ how they control `blastx`, see the NCBI BLAST documentation
 |---------------------|--------------------|
 | `--xmatrix <s>`     | use the substitution matrix `<s>` (sets the `blastx -matrix <s>` option), default is to use the default `blastx` matrix | 
 | `--xdrop <n>`       | set the xdrop options to `<n>` (sets the `blastx` `-xdrop_ungap <n>`, `-xdrop_gap <n>` and `-xdrop_gap_final <n>` with the same `<n>`), default is to use default `blastx` values |
-| `--xnumali <n>`     | specify that the top `<n>` alignments are output by `blastx` (sets the `blastx -num_alignments <n>` option), default `<n>` is 20 | 
-| `--xnolongest`      | do not consider the longest `blastx` alignment of those returned (controlled by `--xnumali <n>`), default is to consider both the longest or the highest scoring alignment, and use the one that results in the fewest alerts | 
+| `--xnumali <n>`     | specify that the top `<n>` alignments are output by `blastx` (sets the `blastx -num_alignments <n>` option), default `<n>` is the number of sequences in the model's `blastx` protein database, so that no alignment is discarded; setting `<n>` lower than that can cause the protein that best matches a CDS to be omitted from the `blastx` output; `<n>` applies to each query separately, and when each predicted CDS is searched only against its own feature's proteins (see stage 4, protein validation, above), a predicted CDS's alignments are only discarded if more than `<n>` of that feature's proteins match it | 
+| `--xnolongest`      | do not consider the longest `blastx` alignments of those returned (controlled by `--xnumali <n>`), default is to consider both the longest and the highest scoring alignments (see stage 4, protein validation, above), and use the one that results in the fewest alerts | 
 | `--xnocomp`         | do not use composition-based statistics for `blastx` |
 | `--xwordsize <n>`   | set the `blastx` word size value to `<n>` (`<n>` must be in the range `[2..7]`) |
 
@@ -815,6 +844,13 @@ results in significant acceleration.
 
 When `-s` option is used, an additional output file with suffix `.sda`
 is created, with format described [here](formats.md#sda).
+
+With `-s`, output alignments (e.g. from `--out_stk` or `--out_afa`)
+have the same `#=GC RF` annotation as alignments created by `cmalign`
+for the same model. This is the model's consensus sequence unless the
+CM was built with `cmbuild --hand` from an alignment with `#=GC RF`
+annotation, in which case it is that annotation. In VADR 1.7.3 and earlier,
+`-s` with alignment output could fail for such CMs (github issue #93).
 
 | .........option.........  | explanation |
 |---------------------|--------------------|
@@ -891,6 +927,20 @@ potentially replaced if the following criteria are met:
 
 When `-r` is used, an additional output file with suffix `.rpn` is created,
 with format described [here](formats.md#rpn).
+
+When `-r` is used with a model that has a nearest-neighbor
+classification alignment (a `:FILE:` group/subgroup in the model info
+file), positions in which Ns were replaced are not used in
+nearest-neighbor classification. The replacement nucleotides come from
+a sequence in the `-r` blastn DB, which is usually also in the
+classification alignment, so counting them would bias the
+classification toward that sequence. As in runs without `-r`, if
+fewer than `--nn_regionlen` observed nucleotides (not gaps, not Ns, and
+with `-r` not replaced positions) remain in the classification region,
+the full sequence is used for classification instead, and an
+*nnalrgcl* alert is reported. In VADR 1.7.3 and earlier, replaced
+positions were used in nearest-neighbor classification, and gaps and
+Ns were counted toward `--nn_regionlen`.
 
 | ...........option...........  | explanation |
 |---------------------|--------------------|
@@ -974,6 +1024,7 @@ explained more [here](#memory).
 | `--out_nofasta`    | minimize total size of output; do not output fasta files of all passing and all failing sequences |
 | `--out_noftrfasta` | with --keep, do not output fasta file for each feature | 
 | `--out_debug`      | create additional output files with information on various data structures |
+| `--out_idl`        | create an additional [per-indel tabular file](formats.md#idl) with `.idl` suffix, listing every insertion and deletion longer than the default maximum, for use with `vadr-propose-indel-exc.pl` ([see below](#exceptionspropose)) |
 
 ### Other `v-annotate.pl` expert options<a name="options-expert"></a>
 
@@ -990,7 +1041,8 @@ explained more [here](#memory).
 | `--forcedcrins`  | force insert type alignment doctoring, requires `--cmindi`, mainly useful for debugging/testing |
 | `--xnoid`        | ignore blastx hits that are full length and 100% identical, mainly useful for testing |
 | `--intlen <n>`   | define intron as any gap >= `<n>` nucleotides between segments in a CDS, only relevant for identifying canonical splice sites, the default value for `<n>` is `40` |
-| `--nn_regionlen <n>`| define minimum length for region-specific NN-based classification to `<n>` nucleotides. If a sequence has fewer than `<n>` nucleotides spanning the region, NN-based classification will use the entire sequence instead. The default value for `<n>` is `40`, if the user-defined region length is `<m>` with `<m> < <n>`, then `<m>` will be used |
+| `--nn_regionlen <n>`| define minimum length for region-specific NN-based classification to `<n>` nucleotides. If a sequence has fewer than `<n>` nucleotides in the region (gaps, Ns and, with `-r`, replaced positions are not counted), NN-based classification will use the entire sequence instead. The default value for `<n>` is `40`; if half the user-defined region length (rounded up) is less than `<n>`, that value is used instead |
+| `--nn_altnosub`     | in nearest-neighbor (NN) classification, do not report a subgroup (report `-`; the group is still reported) for a sequence classified on an alternative region (with an [*nnalrgcl*](#nnalrgcl1) alert) whose top two nearest neighbors from different subgroups are nearly tied (with an [*nnindfcl*](#nnindfcl1) alert, threshold set by `--nn_indefclass`); "subgroup not reported" is added to the *nnalrgcl* alert detail. Sequences classified on the classification region are not affected, and PASS/FAIL does not change. With this option, not every sequence receives a subgroup; see [nn-classification.md](nn-classification.md#subgroup-reported). Off by default |
 
 ## Information on `v-annotate.pl` alerts <a name="alerts"></a>
 
@@ -1011,7 +1063,7 @@ In the table below, the **type** column reports if each alert pertains to an ent
 `sequence` or a specific annotated `feature` within a sequence. The
 **causes `misc_feature`, not failure (if in modelinfo file)** 
 shows which alerts are not fatal for non-essential
-features as described more [below](#mnf). The **exception key** and **exception value type** indicate the key string
+features as described more [below](#mnf). With `--ncf drop`, alerts for [non-coding feature (ncf) type](#ncf) features (`stem_loop`, `ncRNA`, `regulatory`, `primer_bind`, `misc_feature`, `repeat_region` and `misc_structure`) are never fatal; alerts listed as fatal below cause such features to be dropped from the feature table instead. The **exception key** and **exception value type** indicate the key string
 and type for defining exceptions in the model info file as described more [below](#exceptions). These columns will be `-` for any alert for which
 exception ranges are not allowed.
 
@@ -1033,7 +1085,7 @@ exception ranges are not allowed.
 | [*lowcovrg*](#lowcovrg2)  | sequence | never | LOW_COVERAGE                    | <a name="lowcovrg1"></a> low sequence fraction with significant similarity to homology model | - | - |
 | [*dupregin*](#dupregin2)  | sequence | never | DUPLICATE_REGIONS               | <a name="dupregin1"></a> similarity to a model region occurs more than once | `dupregin_exc` | coords-only |
 | [*discontn*](#discontn2)  | sequence | never | DISCONTINUOUS_SIMILARITY        | <a name="discontn1"></a> not all hits are in the same order in the sequence and the homology model | - | - |
-| [*indfstrn*](#indfstrn2)  | sequence | never | INDEFINITE_STRAND               | <a name="indfstrn1"></a> significant similarity detected on both strands | `indfstr_exc` | coords-only |
+| [*indfstrn*](#indfstrn2)  | sequence | never | INDEFINITE_STRAND               | <a name="indfstrn1"></a> significant similarity detected on both strands | `indfstr_exc`/`indfstr_mdl_exc`<sup>&dagger;</sup> | coords-only |
 | [*lowsim5s*](#lowsim5s2)  | sequence | never | LOW_SIMILARITY_START            | <a name="lowsim5s1"></a> significant similarity not detected at 5' end of the sequence | `lowsim_exc` | coords-only |
 | [*lowsim3s*](#lowsim3s2)  | sequence | never | LOW_SIMILARITY_END              | <a name="lowsim3s1"></a> significant similarity not detected at 3' end of the sequence | `lowsim_exc` | coords-only |
 | [*lowsimis*](#lowsimis2)  | sequence | never | LOW_SIMILARITY                  | <a name="lowsimis1"></a> internal region without significant similarity | `lowsim_exc` | coords-only |
@@ -1064,9 +1116,9 @@ exception ranges are not allowed.
 | [*indf3lcn*](#indf3lcn2)  | feature  | yes   | INDEFINITE_ANNOTATION_END       | <a name="indf3lcn1"></a> alignment to homology model has low confidence at 3' boundary for feature that does not match a CDS |  - | - |
 | [*indf3plg*](#indf3plg2)  | feature  | yes   | INDEFINITE_ANNOTATION_END       | <a name="indf3plg1"></a> protein-based alignment extends past nucleotide-based alignment at 3' end |  - | - |
 | [*indf3pst*](#indf3pst2)  | feature  | yes   | INDEFINITE_ANNOTATION_END       | <a name="indf3pst1"></a> protein-based alignment does not extend close enough to nucleotide-based alignment 3' endpoint |  - | - |
-| [*indfstrp*](#indfstrp2)  | feature  | no    | INDEFINITE_STRAND               | <a name="indfstrp1"></a> strand mismatch between protein-based and nucleotide-based predictions | `indfstr_exc` | coords-only |
-| [*insertnp*](#insertnp2)  | feature  | no    | INSERTION_OF_NT                 | <a name="insertnp1"></a> too large of an insertion in protein-based alignment | `insertn_exc` | coords-value |
-| [*deletinp*](#deletinp2)  | feature  | yes   | DELETION_OF_NT                  | <a name="deletinp1"></a> too large of a deletion in protein-based alignment |   `deletin_exc` | coords-value |
+| [*indfstrp*](#indfstrp2)  | feature  | no    | INDEFINITE_STRAND               | <a name="indfstrp1"></a> strand mismatch between protein-based and nucleotide-based predictions | `indfstr_exc`/`indfstr_mdl_exc`<sup>&dagger;</sup> | coords-only |
+| [*insertnp*](#insertnp2)  | feature  | no    | INSERTION_OF_NT                 | <a name="insertnp1"></a> too large of an insertion in protein-based alignment | `insertn_exc`/`insertn_mdl_exc`<sup>&dagger;</sup> | coords-value |
+| [*deletinp*](#deletinp2)  | feature  | yes   | DELETION_OF_NT                  | <a name="deletinp1"></a> too large of a deletion in protein-based alignment |   `deletin_exc`/`deletin_mdl_exc`<sup>&dagger;</sup> | coords-value |
 | [*deletinf*](#deletinf2)  | feature  | no    | DELETION_OF_FEATURE_SECTION     | <a name="deletinf1"></a> internal deletion of a complete section in a multi-section feature with other section(s) annotated | - | - |
 | [*lowsim5n*](#lowsim5n2)  | feature  | yes   | LOW_FEATURE_SIMILARITY_START    | <a name="lowsim5n1"></a> region overlapping annotated feature that does not match a CDS at 5' end of sequence lacks significant similarity | `lowsim_exc` | coords-only |
 | [*lowsim5l*](#lowsim5l2)  | feature  | no    | LOW_FEATURE_SIMILARITY_START    | <a name="lowsim5l1"></a> long region overlapping annotated feature that does not match a CDS at 5' end of sequence lacks significant similarity | `lowsim_exc` | coords-only |
@@ -1074,6 +1126,12 @@ exception ranges are not allowed.
 | [*lowsim3l*](#lowsim3l2)  | feature  | no    | LOW_FEATURE_SIMILARITY_END      | <a name="lowsim3l1"></a> long region overlapping annotated feature that does not match a CDS at 3' end of sequence lacks significant similarity | `lowsim_exc` | coords-only |
 | [*lowsimin*](#lowsimin2)  | feature  | yes   | LOW_FEATURE_SIMILARITY          | <a name="lowsimin1"></a> region overlapping annotated feature that does not match a CDS lacks significant similarity  | `lowsim_exc` | coords-only |
 | [*lowsimil*](#lowsimil2)  | feature  | no    | LOW_FEATURE_SIMILARITY          | <a name="lowsimil1"></a> long region overlapping annotated feature that does not match a CDS lacks significant similarity  | `lowsim_exc` | coords-only |
+
+<sup>&dagger;</sup> see [Legacy (`*_exc`) vs recommended (`*_mdl_exc`) exception
+keys](#exceptionsmdl) below: these three alert pairs each have a legacy key
+(matching on an approximate model position for the protein-based alert) and
+a recommended key (matching on the exact model position shown in `mdl
+coords`); only one of the pair may be used per feature (or `MODEL` line).
 
 #### Description of alerts that are *non-fatal* by default <a name="nonfatal1"></a>
 | alert code | type  | causes `misc_feature`, not failure (if in modelinfo file) |short description/error name | .........long_description......... | exception key (in modelinfo file) | exception value type |
@@ -1094,8 +1152,8 @@ exception ranges are not allowed.
 | [*fstlocfi*](#fstlocfi2)  | feature  | yes   | POSSIBLE_FRAMESHIFT_LOW_CONF    | <a name="fstlocfi1"></a> low confidence possible frameshift in CDS (frame restored before end) (not reported if `--glsearch`)| `fst_exc` | coords-only |
 | [*indf5lcc*](#indf5lcc2)  | feature  | yes   | INDEFINITE_ANNOTATION_START     | <a name="indf5lcc1"></a> alignment to homology model has low confidence at 5' boundary for feature that is or matches a CDS | - | - |
 | [*indf3lcc*](#indf3lcc2)  | feature  | yes   | INDEFINITE_ANNOTATION_END       | <a name="indf3lcc1"></a> alignment to homology model has low confidence at 3' boundary for feature that is or matches a CDS |  - | - |
-| [*insertnn*](#insertnn2)  | feature  | no    | INSERTION_OF_NT                 | <a name="insertnn1"></a> too large of an insertion in nucleotide-based alignment of CDS feature | `insertn_exc` | coords-value |
-| [*deletinn*](#deletinn2)  | feature  | yes   | DELETION_OF_NT                  | <a name="deletinn1"></a> too large of a deletion in nucleotide-based alignment of CDS feature | `deletin_exc` | coords-value |
+| [*insertnn*](#insertnn2)  | feature  | no    | INSERTION_OF_NT                 | <a name="insertnn1"></a> too large of an insertion in nucleotide-based alignment of CDS feature | `insertn_exc`/`insertn_mdl_exc`<sup>&dagger;</sup> | coords-value |
+| [*deletinn*](#deletinn2)  | feature  | yes   | DELETION_OF_NT                  | <a name="deletinn1"></a> too large of a deletion in nucleotide-based alignment of CDS feature | `deletin_exc`/`deletin_mdl_exc`<sup>&dagger;</sup> | coords-value |
 | [*lowsim5c*](#lowsim5c2)  | feature  | no    | LOW_FEATURE_SIMILARITY_START    | <a name="lowsim5c1"></a> region overlapping annotated feature that is or matches a CDS at 5' end of sequence lacks significant similarity | `lowsim_exc` | coords-only |
 | [*lowsim3c*](#lowsim3c2)  | feature  | no    | LOW_FEATURE_SIMILARITY_END      | <a name="lowsim3c1"></a> region overlapping annotated feature that is or matches a CDS at 3' end of sequence lacks significant similarity | `lowsim_exc` | coords-only |
 | [*lowsimic*](#lowsimic2)  | feature  | no    | LOW_FEATURE_SIMILARITY          | <a name="lowsimic1"></a> region overlapping annotated feature that is or matches a CDS lacks significant similarity  |  `lowsim_exc` | coords-only |
@@ -1107,9 +1165,16 @@ exception ranges are not allowed.
 | [*ambgcd3c*](#ambgcd3c2)  | feature  | no    | AMBIGUITY_IN_STOP_CODON         | <a name="ambgcd3c1"></a> 3' complete CDS ends with canonical nt but includes ambiguous nt in its stop codon | - | - |
 | [*nnindfcl*](#nnindfcl2)  | sequence | never | INDEFINITE_CLASSIFICATION_NN    | <a name="nnindfcl1"></a> low difference between fractional identity of sequence and its nearest neighbor and sequence and its 2nd nearest neighbor | - | - |
 | [*nnloidcl*](#nnloidcl2)  | sequence | never | LOW_ID_CLASSIFICATION_NN        | <a name="nnloidcl1"></a> low fractional identity of sequence and its nearest neighbor model sequence | - | - 
-| [*nnalrgcl*](#nnalrgcl2)  | sequence | never | ALT_REGION_CLASSIFICATION_NN    | <a name="nnalrgcl1"></a> alternative alignment region used to find nearest neighbor b/c sequence does not include specified region | - | - |
-| [*nnptrgcl*](#nnptrgcl2)  | sequence | never | PARTIAL_REGION_CLASSIFICATION_NN| <a name="nnptrgcl1"></a> only part of the specified alignment region used to find nearest neighbor b/c sequence doesn't span full region | - | - |
+| [*nnalrgcl*](#nnalrgcl2)  | sequence | never | ALT_REGION_CLASSIFICATION_NN    | <a name="nnalrgcl1"></a> alternative alignment region used to find nearest neighbor b/c sequence has too few nucleotides (not gaps or Ns) in specified region | - | - |
+| [*nnptrgcl*](#nnptrgcl2)  | sequence | never | PARTIAL_REGION_CLASSIFICATION_NN| <a name="nnptrgcl1"></a> only part of the specified alignment region used to find nearest neighbor b/c sequence has nucleotides (not gaps or Ns) at too few positions in region | - | - |
 | [*recombin*](#recombin2)  | sequence | never | POSSIBLE_RECOMBINATION          | <a name="recombin1"></a> possible recombination detected: nearest-neighbor switches subgroup at some breakpoint position (only reported with `--do_rc`) | - | - |
+
+<sup>&dagger;</sup> see [Legacy (`*_exc`) vs recommended (`*_mdl_exc`) exception
+keys](#exceptionsmdl) below.
+
+*indfclas* (model-based classification) and *nnindfcl* (nearest-neighbor
+classification) both flag a near-tie between the top two candidates from
+different subgroups; treat the reported subgroup as uncertain.
 
 ### Additional information on `v-annotate.pl` alerts <a name="alerts2"></a> 
 
@@ -1127,7 +1192,7 @@ user, this is "-" for alerts that are never omitted from those files.
 #### More information on *always fatal* alert codes <a name="always2"></a>
 | alert code | short description/error name | relevant options | relevant feature types | omitted in `.tbl` and `.alt.list` by | 
 |------------|------------------------------|------------------|------------------------|--------------------------------------|
-| [*noannotn*](#noannotn1)  | NO_ANNOTATION                | none | - | - <a name="noannotn2"></a> | 
+| [*noannotn*](#noannotn1)  | NO_ANNOTATION                | `-r`, `--msub` (alert detail reports which of three causes applied, see [here](alerts.md#example-noannotn)) | - | - <a name="noannotn2"></a> | 
 | [*revcompl*](#revcompl1)  | REVCOMPLEM                   | none | - | - <a name="revcompl2"></a> |  
 | [*unexdivg*](#unexdivg1)  | UNEXPECTED_DIVERGENCE        | none | - | - <a name="unexdivg2"></a> |  
 | [*noftrann*](#noftrann1)  | NO_FEATURES_ANNOTATED        | none | - | - <a name="noftrann2"></a> | 
@@ -1222,7 +1287,7 @@ user, this is "-" for alerts that are never omitted from those files.
 | [*nnindfcl*](#nnindfcl1)  | INDEFINITE_CLASSIFICATION_NN    | [`--nn_indefclass`](#options-alerts-nn_indefclass) | - | - <a name="nnindfcl2"></a> | 
 | [*nnloidcl*](#nnloidcl1)  | LOW_ID_CLASSIFICATION_NN        | [`--nn_lowidclass`](#options-alerts-nn_lowidclass) | - | - <a name="nnloidcl2"></a> | 
 | [*nnalrgcl*](#nnalrgcl1)  | ALT_REGION_CLASSIFICATION_NN    | none | - | - <a name="nnalrgcl2"></a> | 
-| [*nnptrgcl*](#nnptrgcl1)  | PARTIAL_REGION_CLASSIFICATION_NN| [`--nn_partregclass`](#options-alerts-nn_partregclass) | - | - <a name="nnptrgcl2"></a> |
+| [*nnptrgcl*](#nnptrgcl1)  | PARTIAL_REGION_CLASSIFICATION_NN| [`--nn_partclass`](#options-alerts-nn_partclass) | - | - <a name="nnptrgcl2"></a> |
 | [*recombin*](#recombin1)  | POSSIBLE_RECOMBINATION          | [`--rc_thresh`, `--rc_match`, `--rc_minlen`, `--rc_igself`, `--rc_iglist`](#options-recomb) | - | - <a name="recombin2"></a> |
 
 ---
@@ -1248,7 +1313,7 @@ specify that alert codes in the comma-separated string `<s2>` be
 removed from the set.
 
 Non-essential features are specified in the `.modelinfo` file, with a
-key/value pair string: `misc_not_feature:"1"` in the `FEATURE` line
+key/value pair string: `misc_not_failure:"1"` in the `FEATURE` line
 for the corresponding feature.
 
 For example, the sequence `JN975492.1` is the one sequence in the 
@@ -1332,14 +1397,178 @@ the sequence would have failed.
 Two important caveats above non-essential features and
 misc_feature-ization:
 
-1. As mentioned above, features with type `gene`, `5'UTR`, `3'UTR` or
-   `operon` are never converted to `misc_feature` values as per
-   GenBank convention.
+1. Only `CDS` features are converted to `misc_feature` values (as of
+   VADR 1.7.1; before that, all feature types except `gene`, `5'UTR`,
+   `3'UTR` and `operon` could be), because GenBank uses `misc_feature`
+   only for CDS with errors. Features of other types that are non-essential
+   (for example `gene` features, as explained above) are output with their
+   own type even when they have alerts that are normally fatal.
+   With `--ncf drop`, `misc_not_failure:"1"` is not allowed for
+   [non-coding feature (ncf) type](#ncf) features unless `--mnf_legacy`
+   is also used. With `--ncf misc`, ncf type features (other than
+   `misc_feature`s) are also converted to `misc_feature`s
+   (see [below](#ncf-misc)).
 
 2. `misc_feature`-ization occurs in `.pass.tbl` output files
    for non-essential features as explained above even when the
    option `--nomisc` is used. (The `--nomisc` option causes
    `misc_feature`s not to be reported in `.fail.tbl` files.)
+
+---
+
+## <a name="ncf"></a>Non-coding feature (ncf) policy: failing, dropping or converting non-coding features with fatal alerts
+
+Features of the following types are *non-coding feature (ncf) type*
+features: `stem_loop`, `ncRNA`, `regulatory`, `primer_bind`,
+`misc_feature`, `repeat_region` and `misc_structure`. (`misc_structure`
+is not an INSDC feature type. `v-annotate.pl` writes it to the output
+feature tables unchanged, as `misc_structure`.) Other feature types,
+including `CDS`, `gene`, `mat_peptide`, `5'UTR`, `3'UTR` and `operon`,
+are not ncf types.
+
+How `v-annotate.pl` treats ncf type features that have alerts that are
+normally fatal is controlled by the `--ncf <s>` option. There are three
+policies:
+
+* `--ncf fail` (the default): ncf type features are treated like any
+  other feature. Their fatal alerts cause the sequence to fail, they can
+  be made non-essential with `misc_not_failure:"1"` (see [above](#mnf)),
+  and they absorb overlapping low similarity regions (see below). This
+  is the behavior of VADR 1.7.3 and earlier.
+
+* `--ncf drop`: an ncf type feature never affects whether a sequence
+  passes or fails. The sequence passes or fails exactly as it would if the
+  feature were not in the model info file. Instead, the feature's own
+  alerts determine only whether the feature is included in the output
+  feature tables. GenBank uses `misc_feature` only for CDS with errors
+  (see [above](#mnf)), and drops features of ncf types that have errors
+  rather than converting them to `misc_feature`s or annotating them with
+  notes; GenBank runs `v-annotate.pl` with `--ncf drop`.
+
+* `--ncf misc`: every ncf type feature is treated as if it had
+  `misc_not_failure:"1"` (see [above](#mnf)), and with that, is
+  converted to a `misc_feature`, which `misc_not_failure` does not do
+  for non-CDS features. This policy is intended for runs whose output
+  is not submitted to GenBank. See [below](#ncf-misc).
+
+With `--ncf drop`:
+
+* All alerts for an ncf type feature are non-fatal. They are reported
+  in the `.alt` and `.ftr` files (with `no` in the `fail` column of the
+  `.alt` file) but never in the `.alt.list` file or as notes in the
+  `.fail.tbl` file.
+
+* If an ncf type feature has at least one alert that would be fatal
+  for a feature of another type (for example `indf5gap`, `indf3gap`,
+  `indf5lcn`, `indf3lcn`, `deletinf`, `lowsim5n`, `lowsim3n`, `lowsimin`,
+  `lowsim5l`, `lowsim3l` or `lowsimil`, or any alert made fatal with
+  `--alt_fail`), the feature is dropped from both the `.pass.tbl` and
+  `.fail.tbl` files. Its row in the `.ftr` file remains. Alerts that are
+  non-fatal by default (for example `ambgnt5f` and `ambgnt3f`), or that
+  are made non-fatal with `--alt_pass`, do not cause the feature to be
+  dropped.
+
+* If an ncf type feature is completely deleted from a sequence, the
+  non-fatal [*deletina*](#deletina1) alert is reported instead of the
+  fatal [*deletins*](#deletins1) alert, as if the feature had the
+  `is_deletable:"1"` key/value pair.
+
+* A low similarity region that overlaps an ncf type feature is
+  reported as if that feature did not exist: as a [*lowsim5s*](#lowsim5s1),
+  [*lowsim3s*](#lowsim3s1) or [*lowsimis*](#lowsimis1) sequence alert
+  (using the sequence-level length thresholds and `lowsim_exc`
+  exceptions) if it overlaps no other feature, or as usual for any other
+  features it overlaps. The ncf type feature also gets a non-fatal
+  `lowsim5n`, `lowsim3n`, `lowsimin`, `lowsim5l`, `lowsim3l` or `lowsimil`
+  alert (using the feature-level length thresholds), so it is dropped
+  from the feature table. With `--ncf fail`, the overlapping feature's
+  alert is reported instead of the sequence alert.
+
+An ncf type feature can be opted out of the `--ncf drop` and `--ncf
+misc` policies with the key/value pair `ncf_always_fail:"1"` in its
+`FEATURE` line in the model info file. Its alerts then cause failure
+exactly as with `--ncf fail`. `ncf_always_fail:"1"` has no effect with
+`--ncf fail`. It is an
+error to use `ncf_always_fail:"1"` for a feature whose type is not an
+ncf type, or together with `misc_not_failure:"1"` for the same feature.
+
+```
+FEATURE NC_045512 type:"stem_loop" coords:"29728..29768:+" parent_idx_str:"GBNULL" note:"Coronavirus 3' stem-loop II-like motif (s2m)" ncf_always_fail:"1"
+```
+
+### <a name="ncf-misc"></a>`--ncf misc`
+
+With `--ncf misc`:
+
+* An alert for an ncf type feature that is in the `misc_not_failure`
+  set (see [above](#mnf); by default `indf5gap`, `indf5lcn`,
+  `indf3gap`, `indf3lcn`, `lowsim5n`, `lowsim3n` and `lowsimin` for
+  these features, and the set can be changed with `--alt_mnf_yes` and
+  `--alt_mnf_no`) does not cause the sequence to fail. Instead the
+  feature is output in the feature table as a `misc_feature` with a
+  `similar to X` note, where X is the feature's `product`, else its
+  `gene`, else its type (for example `similar to stem_loop`). Features
+  whose type is already `misc_feature` are output unchanged. Other
+  fatal alerts for the feature, such as `deletinf`, `lowsim5l`,
+  `lowsim3l` and `lowsimil`, still cause the sequence to fail.
+  `misc_feature`s created this way count towards the
+  [*nmiscftr*](#nmiscftr1) alert threshold (`--nmiscftrthr`), except
+  for features with `misc_not_failure:"1"` in the model info file (see
+  below).
+
+* Unlike with `misc_not_failure` for other feature types, a low
+  similarity region that overlaps an ncf type feature is handled as with
+  `--ncf drop`: the feature gets its `lowsim5n`, `lowsim3n` or
+  `lowsimin` alert (using the feature-level length thresholds), which
+  makes it a `misc_feature`, *and* the region is reported as if the
+  feature did not exist: as a fatal [*lowsim5s*](#lowsim5s1),
+  [*lowsim3s*](#lowsim3s1) or [*lowsimis*](#lowsimis1) sequence alert
+  (using the sequence-level length thresholds) if it overlaps no other
+  feature. So a low similarity region long enough to fail the sequence
+  if the feature were not annotated still fails it; annotating an ncf
+  type feature never makes these checks less strict. With the default
+  thresholds, this means that an internal low similarity region that
+  overlaps only an ncf type feature always causes failure, and a region
+  at the 5' or 3' end does not if it is shorter than `--lowsim5seq` or
+  `--lowsim3seq` (15 by default).
+
+* If an ncf type feature is completely deleted from a sequence, the
+  non-fatal [*deletina*](#deletina1) alert is reported instead of the
+  fatal [*deletins*](#deletins1) alert, as with `--ncf drop`.
+
+A feature with `ncf_always_fail:"1"` is treated as with `--ncf fail`.
+An ncf type feature with `misc_not_failure:"1"` in the model info file
+(for example the `s2m` `stem_loop` in the `sarscov2` and `corona`
+models) is treated as with `--ncf fail` in two respects: it absorbs
+overlapping low similarity regions, so no sequence-level alert is
+reported for them, and it does not count towards the
+[*nmiscftr*](#nmiscftr1) threshold. It is still output as a
+`misc_feature`. So `--ncf misc` never causes a sequence to fail that
+the model's own `misc_not_failure` values let pass. `--ignore_mnf`
+sets the `misc_not_failure` values from the model info file to 0, so
+that every ncf type feature is handled as described above, but does
+not turn off `--ncf misc`. `--mnf_legacy` cannot be used with
+`--ncf misc`.
+
+### <a name="ncf-mnf-legacy"></a>`misc_not_failure` on ncf type features and `--mnf_legacy`
+
+With `--ncf drop`, it is an error for an ncf type feature to have
+`misc_not_failure:"1"` unless `--mnf_legacy` is also used (or
+`--ignore_mnf`, which sets all `misc_not_failure` values to 0). The
+`--mnf_legacy` option exists only for existing models that have
+`misc_not_failure:"1"` on ncf type features (for example the `s2m`
+`stem_loop` in the `sarscov2` and `corona` models). Using
+`misc_not_failure` on ncf type features is not recommended for new models.
+
+With `--ncf drop --mnf_legacy`, such a feature is still dropped from the
+feature table if it has an alert that would otherwise be fatal, but it
+absorbs an overlapping low similarity region that is shorter than the
+length threshold of the corresponding long alert (`--lowsim5lftr`,
+`--lowsim3lftr` or `--lowsimilftr`, each 30 by default), as it does with
+`--ncf fail`: the feature gets its non-fatal `lowsim5n`, `lowsim3n` or
+`lowsimin` alert and no sequence-level alert is reported for the region.
+A longer region is reported as described above for `--ncf drop`. With
+`--ncf fail`, `--mnf_legacy` has no effect.
 
 ---
 
@@ -1367,6 +1596,48 @@ sequence, you can check the `mdl coords` field of the [`.alt` output file](forma
 to determine the relevant model coordinates to use for
 the exception value. 
 
+### <a name="exceptionsmdl"></a>Legacy (`*_exc`) vs recommended (`*_mdl_exc`) exception keys for `insertnp`/`insertnn`, `deletinp`/`deletinn`, and `indfstrp`/`indfstrn`
+
+For `insertnp`/`insertnn`, `deletinp`/`deletinn` and `indfstrp`/`indfstrn`
+there are *two* exception keys for each alert pair:
+`insertn_exc`/`insertn_mdl_exc`, `deletin_exc`/`deletin_mdl_exc`, and
+`indfstr_exc`/`indfstr_mdl_exc`. The name tells you which model-position
+convention the value uses:
+
+- **`insertn_mdl_exc`, `deletin_mdl_exc`, `indfstr_mdl_exc` (recommended for
+  new models).** The value is the *exact* model position, exactly as
+  displayed in the `mdl coords` field of the [`.alt` output
+  file](formats.md#alt) for `insertnp`, `deletinp` and `indfstrp` (as well
+  as for the nucleotide-based `insertnn`, `deletinn` and `indfstrn`, which
+  have always matched on this exact position). If you have `v-annotate.pl`
+  output an alert you want to except, you can always read the exception
+  value straight off that alert's `mdl coords` field when using these keys.
+
+- **`insertn_exc`, `deletin_exc`, `indfstr_exc` (legacy, kept for models
+  built before VADR 1.8).** For the nucleotide-based alerts `insertnn`,
+  `deletinn` and `indfstrn`, this key matches on the same exact model
+  position as `*_mdl_exc` above. But for the protein-based alerts
+  `insertnp`, `deletinp` and `indfstrp`, it matches on an *approximate*,
+  protein-position-derived model position instead (VADR releases before
+  1.8 reported this same approximate position in `mdl coords` for these
+  three alerts, which is why existing models' values are tuned to it). The
+  approximate and exact positions are usually close but can differ by many
+  nucleotides when the nucleotide alignment and the protein (`blastx`)
+  alignment place the same insertion or deletion differently. **Do not
+  just rename an existing `insertn_exc`/`deletin_exc`/`indfstr_exc` key to
+  `insertn_mdl_exc`/`deletin_mdl_exc`/`indfstr_mdl_exc` without checking
+  the value**: the old value may sit at the wrong position under exact
+  matching, and will need to be re-derived from an actual `mdl coords`
+  output rather than simply relabeled. The `convert` mode of
+  `vadr-propose-indel-exc.pl` does this re-derivation ([see
+  below](#exceptionspropose)).
+
+A single feature (or `MODEL` line, for `indfstr_exc`/`indfstr_mdl_exc`)
+may define **only one** of each pair, never both: `v-annotate.pl` reports
+an error if, for example, both `insertn_exc` and `insertn_mdl_exc` are
+present on the same `FEATURE` line, since mixing the two coordinate
+systems for the same alert is ambiguous.
+
 The table below lists all alert codes for which exceptions are allowed
 along with their specific exception keys and value types, and whether
 they pertain to a specific feature and should be added to the
@@ -1377,12 +1648,18 @@ should be added to the model line (line starting with `MODEL`):
 | alert code   | short description              | exception key   | exception value type | model info file line type |
 |--------------|--------------------------------|-----------------|----------------------|---------------------------
 | *dupregin*   | DUPLICATE_REGIONS              | `dupregin_exc`  | coords-only          | model |
-| *indfstrn*   | INDEFINITE_STRAND              | `indfstr_exc`   | coords-only          | model | 
-| *indfstrp*   | INDEFINITE_STRAND              | `indfstr_exc`   | coords-only          | model | 
-| *insertnp*   | INSERTION_OF_NT                | `insertn_exc`   | coords-value         | feature (CDS)| 
-| *insertnn*   | INSERTION_OF_NT                | `insertn_exc`   | coords-value         | feature (CDS)| 
-| *deletinn*   | DELETION_OF_NT                 | `deletin_exc`   | coords-value         | feature (CDS)| 
-| *deletinp*   | DELETION_OF_NT                 | `deletin_exc`   | coords-value         | feature (CDS)| 
+| *indfstrn*   | INDEFINITE_STRAND              | `indfstr_exc` (legacy, approximate for *indfstrp*) | coords-only          | model | 
+| *indfstrp*   | INDEFINITE_STRAND              | `indfstr_exc` (legacy, approximate) | coords-only          | model | 
+| *indfstrn*   | INDEFINITE_STRAND              | `indfstr_mdl_exc` (recommended, exact) | coords-only          | model | 
+| *indfstrp*   | INDEFINITE_STRAND              | `indfstr_mdl_exc` (recommended, exact) | coords-only          | model | 
+| *insertnp*   | INSERTION_OF_NT                | `insertn_exc` (legacy, approximate) | coords-value         | feature (CDS)| 
+| *insertnn*   | INSERTION_OF_NT                | `insertn_exc` (legacy, approximate for *insertnp*) | coords-value         | feature (CDS)| 
+| *insertnp*   | INSERTION_OF_NT                | `insertn_mdl_exc` (recommended, exact) | coords-value         | feature (CDS)| 
+| *insertnn*   | INSERTION_OF_NT                | `insertn_mdl_exc` (recommended, exact) | coords-value         | feature (CDS)| 
+| *deletinn*   | DELETION_OF_NT                 | `deletin_exc` (legacy, approximate for *deletinp*) | coords-value         | feature (CDS)| 
+| *deletinp*   | DELETION_OF_NT                 | `deletin_exc` (legacy, approximate) | coords-value         | feature (CDS)| 
+| *deletinn*   | DELETION_OF_NT                 | `deletin_mdl_exc` (recommended, exact) | coords-value         | feature (CDS)| 
+| *deletinp*   | DELETION_OF_NT                 | `deletin_mdl_exc` (recommended, exact) | coords-value         | feature (CDS)| 
 | *lowsim5s*   | LOW_SIMILARITY_START           | `lowsim_exc`    | coords-only          | model | 
 | *lowsim3s*   | LOW_SIMILARITY_END             | `lowsim_exc`    | coords-only          | model |
 | *lowsimis*   | LOW_SIMILARITY                 | `lowsim_exc`    | coords-only          | model |
@@ -1412,7 +1689,8 @@ If you specify a given exception key and value in the model info file,
 it will mean that all alerts with that specific key will have
 exceptions in that region. For example, a `indfstr_exc` 
 exception will prevent reporting of both *indfstrn* and *indfstrp* in
-the region specified.
+the region specified (the same is true of `indfstr_mdl_exc`; see
+[above](#exceptionsmdl) for when to use which of the two).
 
 There are two types of alert 'exception value types', differentiated by the required format
 of the value string in the model info file:
@@ -1433,7 +1711,9 @@ increase the maximum allowed insertion length without a `insertnn` or
 `367` or `368` for a CDS feature encoded on the top (`+`) strand from
 the default value of `27` to `36`, add the following string to the
 `FEATURE` line for that CDS feature in the model info file:
-`insertn_exc:"367..368:+:36"`. As with `coords-only` keys, to add
+`insertn_mdl_exc:"367..368:+:36"` (or, for a model built before VADR 1.8,
+`insertn_exc:"367..368:+:36"` with `367`/`368` the *approximate* position;
+see [above](#exceptionsmdl)). As with `coords-only` keys, to add
 multiple position ranges and values, separate with commas.
 
 The alert codes which allow exception ranges can also be viewed by
@@ -1453,6 +1733,68 @@ Prior to VADR version 1.6, some alert exceptions in model info files
 were permitted in different formats. As of version 1.6, the formats
 above are enforced, but the formats present in publicly available
 model files created prior to v1.6 are also compatible with v1.6+.
+
+### <a name="exceptionspropose"></a>Proposing `insertn_mdl_exc`/`deletin_mdl_exc` values with `vadr-propose-indel-exc.pl`
+
+`$VADRSCRIPTSDIR/miniscripts/vadr-propose-indel-exc.pl` proposes
+`insertn_mdl_exc` and `deletin_mdl_exc` values from `v-annotate.pl`
+output on a set of sequences you trust to be correct (for example,
+sequences from a curated reference set whose insertions and deletions
+are real). It writes a copy of the model info file in which only the
+`insertn_exc`, `deletin_exc`, `insertn_mdl_exc` and `deletin_mdl_exc`
+keys are changed (`<out root>.minfo`), and a tab-delimited report with
+one line per value (`<out root>.exc.tsv`): its origin, and the
+insertions and deletions in the input that it exempts. The script does
+not judge whether an insertion or deletion is biologically real: the
+sequences you give it are the statement of what to accept, so review
+the report before using the new file. It has three modes:
+
+- **`convert`**: re-derive legacy `insertn_exc`/`deletin_exc` values as
+  `insertn_mdl_exc`/`deletin_mdl_exc` values. Run `v-annotate.pl` with
+  `--out_idl` and the current model info file on the trusted
+  sequences, then 
+  `vadr-propose-indel-exc.pl convert <in.minfo> <out root> <v-annotate output dir(s)>`.
+  It uses the `.idl` lines that reach the output: those of the
+  feature picked from an `alternative_ftr_set`, and for
+  `insertnp`/`deletinp` those of the selected `blastx` hit
+  (`--allrows` uses all lines). For each feature with a legacy value,
+  the new value has a point at each exact model position of an
+  `insertnp`/`deletinp` insertion or deletion that a legacy value
+  exempted, with that legacy value's maximum length. Legacy ranges
+  that exempted an `insertnn`/`deletinn` alert (which always matched
+  on the exact position) are kept as they are. Legacy ranges that
+  exempted nothing are dropped (`--keep_unused` keeps them, at their
+  legacy positions).
+
+- **`extend`**: add values for the fatal `insertnp`/`deletinp` alerts
+  reported for the trusted sequences: a point at each alert's model
+  position (its `mdl coords`), with maximum length the longest such
+  insertion or deletion there. Existing values are never lowered or
+  removed. By default only sequences whose fatal alerts are all
+  `insertnp`/`deletinp` are used, since they would pass if those
+  alerts were exempted (`--allseqs` uses all sequences). A feature
+  with a legacy key is skipped; `convert` it first. `--out_idl` is not
+  needed for this mode. The new values cover exactly the insertion and
+  deletion lengths seen at exactly the positions seen, so they are not
+  expected to cover new sequences: rerun `extend` on each new set of
+  trusted sequences.
+
+- **`compare`**: 
+  `vadr-propose-indel-exc.pl compare <out root> <dir A>[,<dir A2>...] <dir B>[,<dir B2>...]`
+  lists the sequences that change between PASS and FAIL from one set
+  of `v-annotate.pl` output directories to another, with their fatal
+  alerts (`<out root>.flips.tsv`).
+
+With `--cv <n>`, `convert` and `extend` also write `<n>` held-out
+folds: `<out root>.cv<i>.minfo`, derived without the sequences of
+fold `<i>`, and `<out root>.cv<i>.list`, the sequences of fold `<i>`.
+Running `v-annotate.pl` with each fold's model info file on that
+fold's sequences and using `compare` against the original run
+estimates how many new sequences will still fail with an `insertnp`
+or `deletinp` alert. Use the full runs for this, not the counts in
+the `.exc.tsv` report: protein-based lines in the `.idl` file are
+given for every stored `blastx` hit, but only the selected hit's
+alerts are reported.
 
 ---
 
@@ -1521,7 +1863,7 @@ SARS-CoV-2 annotation, provided you are running on a machine with 8
 available cores and 16G of total RAM: `--glsearch --split --cpu 8`. 
 
 For more information on SARS-CoV-2 annotation with VADR see 
-https://github.com/ncbi/vadr/wiki/Coronavirus-annotation
+https://github.com/NLM-DIR/vadr/wiki/Coronavirus-annotation
 
 ---
 ## <a name="altparallel"></a>Alternative parallelization using a cluster

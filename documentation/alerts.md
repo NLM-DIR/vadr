@@ -25,6 +25,7 @@
   * [Discontinuous similarity](#example-discontn)
   * [Indefinite strand](#example-indfstrn)
   * [Low coverage](#example-lowcovrg)
+  * [No annotation](#example-noannotn)
 * [Posterior probability annotation in VADR output Stockholm alignments](#pp)
 
 ---
@@ -52,7 +53,7 @@ corresponding `.alt` file output [below](#examples).
 | alert code(s) | alert desc(s) | sequence coords description | model coords explanation | link to example | 
 |---------------|---------------|-----------------------------|--------------------------|-----------------|
 | *fsthicft*, *fsthicfi*, *fstlocft*, *fstlocfi*, *fstukcft*, *fstukcfi* | *POSSIBLE_FRAMESHIFT_HIGH_CONF*,  *POSSIBLE_FRAMESHIFT_LOW_CONF*, *POSSIBLE_FRAMESHIFT* | sequence positions of the frameshifted region | model (reference) positions of the frameshifted region, some nucleotides may be inserted **before or after** these positions | [frameshift example](#example-frameshift) | 
-| *insertnn*, *insertnp* | *INSERTION_OF_NT* | sequence positions of inserted nucleotides with respect to the model | model (reference) position after which insertion occurs (always length 1) | [large insertion example](#example-insert) | 
+| *insertnn*, *insertnp* | *INSERTION_OF_NT* | sequence positions of inserted nucleotides with respect to the model | model (reference) position after which insertion occurs (always length 1); for a negative strand CDS, 'after' is in the 5' to 3' direction of the CDS, so this is the higher of the two model positions that flank the insertion | [large insertion example](#example-insert) | 
 | *deletinn*, *deletinp* | *DELETION_OF_NT*  | sequence position just prior to (5' of) deletion with respect to the model (always length 1) | model (reference) positions that are deleted in sequence | [large deletion example](#example-delete) | 
 | *mutstart* | *MUTATION_AT_START*  | sequence positions of predicted start codon (length <= 3) | model (reference) positions that align to the predicted start codon | [mutated start codon example](#example-start) | 
 | *mutendcd* | *MUTATION_AT_END*  | sequence positions of predicted stop codon (length <= 3) | model (reference) positions that align to the predicted stop codon | [stop codon alert examples](#example-stop) | 
@@ -60,6 +61,7 @@ corresponding `.alt` file output [below](#examples).
 | *mutendns* | *MUTATION_AT_END*  | will be blank (`-`) | will be blank (`-`) | [stop codon alert examples](#example-stop) | 
 | *unexleng* | *UNEXPECTED_LENGTH* | sequence positions of the predicted CDS, the length of which is not a multiple of 3 | model (reference) positions that the predicted CDS align to, some nucleotides may be inserted *before or after* these positions | [stop codon alert examples](#example-stop) |
 | *cdsstopn* | *CDS_HAS_STOP_CODON* | sequence positions of the 5'-most in-frame stop codon in the CDS, this stop will be 5' of expected stop codong position (always length 3) | model (reference) positions that align to stop codon in `sequence coords` | [stop codon alert examples](#example-stop) | 
+| *cdsstopp* | *CDS_HAS_STOP_CODON* | sequence positions of the 5'-most stop codon in the protein-based alignment (always length 3) | model (reference) positions that align to stop codon in `sequence coords` | [stop codon alert examples](#example-stop) | 
 | *indf5gap* | *INDEFINITE_ANNOTATION_START* | sequence position of first nucleotide aligned 3' of gap that aligns to the feature boundary (always length 1) | model (reference) position of the 5' feature boundary (always length 1) | [stop codon alert examples](#example-indf5) | 
 | *indf5lcc* | *INDEFINITE_ANNOTATION_START* | sequence position of nucleotide aligned at the 5' feature boundary (always length 1) | model (reference) position of the 5' feature boundary (always length 1) | [examples of indefinite annotation at start](#example-indf5) | 
 | *indf5pst* | *INDEFINITE_ANNOTATION_START* | sequence positions of the nucleotide alignment of the 5' end of the CDS **not** covered by the protein-based alignment | model (reference) position of the 5' boundary of the CDS (always length 1) | [examples of indefinite annotation at start](#example-indf5) | 
@@ -89,7 +91,28 @@ corresponding `.alt` file output [below](#examples).
 | *dupregin* | *DUPLICATE_REGIONS* | *N* sets of sequence coordinates, in pairs, each pair is two hits that overlap in model coordinates, *N* will be a factor of 2 | *N* model (reference) coordinates, one for each of the hits in the coverage determination stage that correspond to each set of sequence coordinates 1 to *N* | [duplicate regions example](#example-dupregin) | 
 | *discontn* | *DISCONTINUOUS_SIMILARITY* | *N* sets of sequence coordinates, one for each hit in the coverage determination stage | *N* model (reference) coordinates, one for each of the hits in the coverage determination stage that correspond to each set of sequence coordinates 1 to *N* | [discontinuous similarity example](#example-discontn) | 
 | *indfstrn* | *INDEFINITE_STRAND* | sequence coordinates of the best hit on the **opposite** strand from the overall best hit for this sequence in the coverage determination stage | model (reference) coordinates for the hit pertaining to the sequence coordinates in `sequence coords` | [indefinite strand example](#example-indfstrn) | 
+| *indfstrp* | *INDEFINITE_STRAND* | sequence coordinates of the protein-based alignment, which is on the opposite strand from the nucleotide-based prediction of the CDS | model (reference) positions the sequence position(s) in `sequence coords` are aligned to | [indefinite strand example](#example-indfstrn) | 
+| *indfantp* | *INDEFINITE_ANNOTATION* | sequence coordinates of the protein-based alignment for a CDS that has no nucleotide-based prediction | model (reference) positions the sequence position(s) in `sequence coords` are aligned to | - | 
 | *lowcovrg* | *LOW_COVERAGE* | one or more set of sequence coordinates that are **not** covered by any hit to the model on the top-scoring strand in the coverage determination stage | will be blank (`-`) | [low coverage example](#example-lowcovrg) | 
+
+Model coordinates are determined from the alignment of the sequence to
+the model. Each sequence position maps to the model position it is
+aligned to or, if it is inserted relative to the model, to the model
+position that the insertion follows (`0` if it occurs before model
+position 1). This includes the alerts from the protein validation
+stage (`cdsstopp`, `indfantp`, `indfstrp`, `insertnp` and
+`deletinp`), even though they are detected in the protein-based
+alignment, which may place an insertion or deletion slightly
+differently than the nucleotide alignment does. For `insertnp`, the
+model position is the one that the sequence position just before
+the insertion maps to. For `deletinp`, the model positions are the
+ones that follow the model position that the sequence position just
+before the deletion maps to, and their number is the length of the
+deletion in the protein-based alignment. If a sequence was not
+aligned to the model, the model coordinates of these protein
+validation alerts are instead calculated from the positions in the
+protein-based alignment, assuming the CDS has no insertions or
+deletions relative to the model.
 
 --- 
 
@@ -161,7 +184,7 @@ formats")
 #      seq               ftr          ftr              ftr  alert           alert                               seq  seq       mdl  mdl  alert 
 #idx   name       model  type         name             idx  code      fail  description                      coords  len    coords  len  detail
 #----  ---------  -----  -----------  ---------------  ---  --------  ----  -----------------------------  --------  ---  --------  ---  ------
-1.1.2  TOY50-FS1  toy50  CDS          protein_one        1  fsthicfi  yes   POSSIBLE_FRAMESHIFT_HIGH_CONF  13..25:+   13  14..23:+   10  high confidence possible frameshift in CDS (frame restored before end) [cause:insert,S:13..17(5),M:13; restore:delete,S:25,M:22..23(2); frame:1(3)1; length:3:(13):8; shifted_avgpp:0.825; exp_avgpp:0.892;]
+1.1.2  TOY50-FS1  toy50  CDS          protein_one        1  fsthicfi  yes   POSSIBLE_FRAMESHIFT_HIGH_CONF  13..25:+   13  14..23:+   10  high confidence possible frameshift in CDS (frame restored before end) [cause:insert,S:13..17(5),M:13; restore:delete,S:25,M:22..23(2); frame:1(3)1; length:3:(13):8; shifted_avgpp:0.825; exp_avgpp:0.892; annotated_frame:1;]
 ```
 
   **Alignment of `TOY50-FS1` sequence to the toy50 model:** The output file 
@@ -193,6 +216,13 @@ TOY50-FS1         -AAATCACCGATGcccccGTGATCGC--TACCATAAATGAGCATTCTACGTGCAT
   13..25:+` in the `.alt` file) which is aligned to the reference model
   positions 14 to 23 (`mdl coords: 14..23:+`).
 
+  For a CDS with more than one segment (e.g. a spliced CDS), a
+  frameshifted region includes only positions in the CDS's segments.
+  If it crosses a segment boundary, it is reported with one coordinate
+  segment per CDS segment (for example `seq coords: 101..120:+,281..300:+`),
+  and the positions between the segments (e.g. an intron) are not
+  counted in its length or its `shifted_avgpp`.
+
   The `alert detail` field provides further information:
   the indels that "cause" the frameshifted region are an insertion of length 5 of nucleotides
   13 to 17 after model position 13 (`cause:insert,S:13..17(5),M:13;`).
@@ -201,15 +231,59 @@ TOY50-FS1         -AAATCACCGATGcccccGTGATCGC--TACCATAAATGAGCATTCTACGTGCAT
   The CDS starts in frame 1 for 3 nt, shifts into frame 3 for the frameshifted region
   for 13 nt and restores to frame 1 for 8 nt before the end of the CDS (`frame:1(3)1` and
   `length:3:(13):8`). The [table below](#framelengths) show how to interpret different `frame` and `length`
-  strings. The frame that the CDS starts in is defined as the
-  'expected frame' (this will always be 1 unless the CDS is truncated
-  at the 5' end). 
+  strings.
+
+  The frame used as the reference for frameshift detection is called
+  the *expected frame*, and regions in any other frame are the
+  *shifted* regions reported in frameshift alerts. The expected frame
+  is usually the frame of the first nucleotide of the CDS. For a CDS
+  that is not truncated at its 5' end, this is 1 unless the alignment
+  places the first nucleotide of the CDS after the first position of
+  the CDS in the reference model (for example, when the start codon is
+  deleted). For a CDS that is truncated at its 5' end, if the CDS
+  begins with fewer than `--fstminnti` nucleotides in a frame that
+  differs from the frame most of the CDS is in (the *dominant frame*),
+  which usually means that those first nucleotides are misaligned, the
+  expected frame is the dominant frame instead.
+
+  The frame that `v-annotate.pl` reports as `codon_start` for the CDS
+  in the `.tbl` output files, and in which it checks the CDS for stop
+  codons, is the *annotated frame*. It is given at the end of the alert
+  detail of every frameshift alert (`annotated_frame:1;` in the example
+  above). The annotated frame is the expected frame, except for a CDS
+  that is truncated at its 5' end and whose expected and dominant
+  frames differ. Then the annotated frame is the dominant frame,
+  because without a start codon the frame that most of the CDS is in
+  is a better estimate of the reading frame than the frame of its first
+  nucleotides. (The exception is when a feature whose parent is the CDS, such
+  as a `mat_peptide`, has a start or stop that is not truncated and that
+  lies within the nucleotides at the 5' end of the CDS that are in the
+  expected frame. The coordinates of that feature come from the same
+  alignment as the expected frame, so the annotated frame stays the
+  expected frame.) In that case the frameshift alert describes the CDS
+  relative to the expected frame, not relative to the annotated frame.
+  For example, the alert detail `frame:<3(1); length:<7:(29);
+  shifted_avgpp:0.904; exp_avgpp:0.739; annotated_frame:1;` describes a
+  5'-truncated CDS that begins with 7 nucleotides in the expected frame
+  (3) and continues for 29 nucleotides in frame 1. The alert calls that
+  29-nucleotide region *shifted*: it is shown in parentheses in the
+  `frame` string, its coordinates are the alert's sequence coordinates,
+  and its average posterior probability is `shifted_avgpp`. But frame 1
+  is the dominant frame and the annotated frame, so the CDS is reported
+  with `codon_start` 1. Here the lower average posterior probability of
+  the 7 nucleotides in the expected frame (`exp_avgpp:0.739`) suggests
+  that those first nucleotides are misaligned. The `codon_start` value
+  in the `.tbl` output can also differ from `annotated_frame` when
+  ambiguous nucleotides are trimmed from the start of the CDS: the
+  annotated frame refers to the untrimmed CDS, the coordinates used in
+  the alert, while `codon_start` refers to the trimmed CDS reported in
+  the `.tbl` output.
 
   This frameshift is a high confidence
   frameshift in that the average posterior probability of the aligned
   nucleotides in the frameshifted region is `0.825`
-  (`shifted_frame:0.825`) and of the expected region prior to (5' of) the
-  frameshift is 0.892 (`exp_frame:0.892`) both of which exceed the
+  (`shifted_avgpp:0.825`) and of the expected region prior to (5' of) the
+  frameshift is 0.892 (`exp_avgpp:0.892`) both of which exceed the
   threshold for high confidence (`0.8` by default). (The PP of both
   the shifted and expected regions must exceed the high confidence threshold for a frameshift
   to be defined as high confidence.) Other possible
@@ -248,6 +322,7 @@ TOY50-FS1         ATGCCCCCGTGATCGC--TACCATAA
 | `1(2)`         | `10:(50)`       | no            | no            | 2 | frame 1 for 10 nt, frame 2 for 50 nt |
 | `<1(2)`        | `10:(50)`       | yes           | no            | 2 | frame 1 for 10 nt, frame 2 for 50 nt |
 | `<1(2)>`       | `10:(50)`       | yes           | yes           | 2 | frame 1 for 10 nt, frame 2 for 50 nt |
+| `<3(1)`        | `<7:(29)`       | yes           | no            | 1 | frame 3 for 7 nt, frame 1 for 29 nt; if 1 is the dominant frame it is also the annotated frame (`codon_start` 1), see above |
 | `1(23)131>`    | `10:(50:30)20:9:31` | no        | yes           | 2 then 3 | frame 1 for 10 nt, frame 2 for 50 nt, frame 3 for 30 nt, frame 1 for 20 nt, frame 3 for 9 nt, frame 1 for 31 nt |
 
 ---
@@ -1689,6 +1764,42 @@ TOY50-LC1         GAtacatcgatcatcaatccgggacaAATCACCGATGGTGATCGCTTTACCATAA-------
 
   In the alignment of the sequence above, note that positions 1 to 25, marked
   by `v` characters at the top of the alignment, do not match well to the model.
+
+---
+## <a name="example-noannotn"></a>Example of no annotation
+
+| relevant alert codes  | corresponding alert descriptions  |
+|----------------------|------------------------------------|
+| *noannotn* | *NO_ANNOTATION* |
+
+  **Instructions to reproduce this example and create the files discussed below:**
+  ```
+  > sh $VADRSCRIPTSDIR/documentation/alert-files/example-noannotn.sh
+  ```
+
+  **The above command will run `v-annotate.pl` and create many output files in a newly created directory. The output shown in the box below is from the `.alt` output file (`va-example-noannotn/va-example-noannotn.vadr.alt`) . Similar information can be found in the `.alt.list` output file and in the detailed error report `.tsv` file generated by the GenBank submission portal.** ***You may have to scroll to the right to see the `alert detail` field.***
+
+#### Example lines from `.alt` file:
+
+```
+#      seq               ftr   ftr   ftr  alert           alert             seq  seq     mdl  mdl  alert 
+#idx   name       model  type  name  idx  code      fail  description    coords  len  coords  len  detail
+#----  ---------  -----  ----  ----  ---  --------  ----  -------------  ------  ---  ------  ---  ------
+1.1.1  TOY50-NA1  -      -     -       -  noannotn  yes   NO_ANNOTATION       -    -       -    -  no significant similarity detected [no match to any model in classification stage]
+```
+
+  **Explanation of `noannotn` alert**: The `TOY50-NA1` sequence is a
+  shuffled version of the toy50 reference sequence, so it has no
+  significant similarity to the toy50 model, and no annotation can be
+  attempted. The `noannotn` alert has no sequence or model coordinates.
+  Its `alert detail` field reports which of the following three
+  situations caused it:
+
+| alert detail | explanation |
+|--------------|-------------|
+| `[no match to any model in classification stage]` | the sequence had no match to any model in the classification stage (and, if `-r` was used, none in the `-r` N-replacement pre-screen either); this is by far the most common cause, and in this case the sequence is likely not from the virus (or virus family) the model library covers, or is too short or divergent to detect |
+| `[match in N-replacement pre-screen but not in classification stage]` | only possible with `-r`: the `-r` N-replacement pre-screen search (which uses blastn by default) found a match, but the classification stage search, on the sequence after any Ns were replaced, did not (rare) |
+| `[match in classification stage but not in coverage determination stage]` | the classification stage search found a match, but the second search against only the best-matching model (or its substitute if `--msub` was used) in the coverage determination stage did not (rare) |
 
 ---
 ### <a name="toy50"></a>Toy example of a model: TOY50

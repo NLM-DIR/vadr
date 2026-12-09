@@ -1,0 +1,99 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after
+# command is run and all output files have been checked.
+#
+# -s and -s --glsearch with a blastn db fasta file (-n) that holds the
+# CM consensus sequences as output by cmemit -c (RNA, mixed case), as
+# v-build.pl writes it: models/dengue.2.cons.fa. Results must be the
+# same as with the uppercase DNA models/dengue.2.fa (expected files of
+# dengue.r5.seed.testin and dengue.r5.glsearch.testin, or, for
+# alignments, made with the uppercase DNA fasta file).
+#
+# dengue.gls5p.fa: the first 1500 nt of the NC_001474 reference with
+# nt 1-60 shuffled, so the blastn seed starts at 61 and glsearch aligns
+# the 5' end, where the consensus has lowercase letters; and GenBank
+# KX577695.1. With alignment output, this case failed in esl-alimerge
+# ("identical #=GC RF annotation") when the model sequence was mixed
+# case.
+#
+# -s
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -s -f --alicheck --mdir $VADRSCRIPTSDIR/testfiles/models --mkey dengue.2 -n $VADRSCRIPTSDIR/testfiles/models/dengue.2.cons.fa $VADRSCRIPTSDIR/testfiles/dengue.r5.fa va-dcons-seed > va-dcons-seed.out
+desc: annotate-dengue-5-cons-seed
+out: va-dcons-seed/va-dcons-seed.vadr.pass.tbl
+out: va-dcons-seed/va-dcons-seed.vadr.fail.tbl
+out: va-dcons-seed/va-dcons-seed.vadr.sqa
+out: va-dcons-seed/va-dcons-seed.vadr.sqc
+out: va-dcons-seed/va-dcons-seed.vadr.ftr
+out: va-dcons-seed/va-dcons-seed.vadr.sgm
+out: va-dcons-seed/va-dcons-seed.vadr.mdl
+out: va-dcons-seed/va-dcons-seed.vadr.alt
+out: va-dcons-seed/va-dcons-seed.vadr.alc
+out: va-dcons-seed/va-dcons-seed.vadr.sda
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.sqa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue-seed.r5/va-dengue-seed.r5.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.ftr
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.sgm
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.mdl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.alc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue-seed.r5/va-dengue-seed.r5.vadr.sda
+rmdir: va-dcons-seed
+#
+# -s with alignment output
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -s --out_stk -f --alicheck --mdir $VADRSCRIPTSDIR/testfiles/models --mkey dengue.2 -n $VADRSCRIPTSDIR/testfiles/models/dengue.2.cons.fa $VADRSCRIPTSDIR/testfiles/dengue.r5.fa va-dcons-seed-stk > va-dcons-seed-stk.out
+desc: annotate-dengue-5-cons-seed-stk
+out: va-dcons-seed-stk/va-dcons-seed-stk.vadr.pass.tbl
+out: va-dcons-seed-stk/va-dcons-seed-stk.vadr.alt
+out: va-dcons-seed-stk/va-dcons-seed-stk.vadr.NC_001474.align.stk
+out: va-dcons-seed-stk/va-dcons-seed-stk.vadr.NC_001477.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-seed-stk/va-dcons-seed-stk.vadr.NC_001474.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-seed-stk/va-dcons-seed-stk.vadr.NC_001477.align.stk
+rmdir: va-dcons-seed-stk
+#
+# -s --glsearch
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -s --glsearch --alicheck -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey dengue.2 -n $VADRSCRIPTSDIR/testfiles/models/dengue.2.cons.fa $VADRSCRIPTSDIR/testfiles/dengue.r5.fa va-dcons-gls-seed > va-dcons-gls-seed.out
+desc: annotate-dengue-5-cons-glsearch-seed
+out: va-dcons-gls-seed/va-dcons-gls-seed.vadr.pass.tbl
+out: va-dcons-gls-seed/va-dcons-gls-seed.vadr.fail.tbl
+out: va-dcons-gls-seed/va-dcons-gls-seed.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.alt
+rmdir: va-dcons-gls-seed
+#
+# -s --glsearch with alignment output
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -s --glsearch --out_stk --alicheck -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey dengue.2 -n $VADRSCRIPTSDIR/testfiles/models/dengue.2.cons.fa $VADRSCRIPTSDIR/testfiles/dengue.r5.fa va-dcons-gls-seed-stk > va-dcons-gls-seed-stk.out
+desc: annotate-dengue-5-cons-glsearch-seed-stk
+out: va-dcons-gls-seed-stk/va-dcons-gls-seed-stk.vadr.pass.tbl
+out: va-dcons-gls-seed-stk/va-dcons-gls-seed-stk.vadr.alt
+out: va-dcons-gls-seed-stk/va-dcons-gls-seed-stk.vadr.NC_001474.align.stk
+out: va-dcons-gls-seed-stk/va-dcons-gls-seed-stk.vadr.NC_001477.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dengue.r5/va-dengue.r5.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls-seed-stk/va-dcons-gls-seed-stk.vadr.NC_001474.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls-seed-stk/va-dcons-gls-seed-stk.vadr.NC_001477.align.stk
+rmdir: va-dcons-gls-seed-stk
+#
+# -s --glsearch with alignment output, glsearch aligns the 5' end
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -s --glsearch --out_stk --alicheck -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey dengue.2 -n $VADRSCRIPTSDIR/testfiles/models/dengue.2.cons.fa $VADRSCRIPTSDIR/testfiles/dengue.gls5p.fa va-dcons-gls5p > va-dcons-gls5p.out
+desc: annotate-dengue-cons-glsearch-5p-stk
+out: va-dcons-gls5p/va-dcons-gls5p.vadr.pass.tbl
+out: va-dcons-gls5p/va-dcons-gls5p.vadr.fail.tbl
+out: va-dcons-gls5p/va-dcons-gls5p.vadr.alt
+out: va-dcons-gls5p/va-dcons-gls5p.vadr.sqc
+out: va-dcons-gls5p/va-dcons-gls5p.vadr.NC_001474.align.stk
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls5p/va-dcons-gls5p.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls5p/va-dcons-gls5p.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls5p/va-dcons-gls5p.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls5p/va-dcons-gls5p.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-dcons-gls5p/va-dcons-gls5p.vadr.NC_001474.align.stk
+rmdir: va-dcons-gls5p

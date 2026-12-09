@@ -43,9 +43,12 @@ for t in \
     do-sub-tests.sh \
     do-lowsim-tests.sh \
     do-mnf-tests.sh \
+    do-ncf-tests.sh \
     do-dcr-tests.sh \
     do-glsearch-tests.sh \
     do-split-tests.sh \
+    do-split-fail-tests.sh \
+    do-split-origfa-tests.sh \
     do-af-tests.sh \
     do-indfstrn-tests.sh \
     do-dupregin-tests.sh \
@@ -53,6 +56,22 @@ for t in \
     do-lowsimexc-tests.sh \
     do-ss-tests.sh \
     do-extrant-tests.sh \
+    do-minfo-tests.sh \
+    do-pvcoords-tests.sh \
+    do-xnumali-tests.sh \
+    do-noannotn-tests.sh \
+    do-vscan-tests.sh \
+    do-nnclass-tests.sh \
+    do-nnmask-tests.sh \
+    do-mdlexc-tests.sh \
+    do-idl-tests.sh \
+    do-consensus-tests.sh \
+    do-insseg-tests.sh \
+    do-codonstart-tests.sh \
+    do-safefnames-tests.sh \
+    do-parentguard-tests.sh \
+    do-vbuild-tests.sh \
+    do-dcons-tests.sh \
     github-issues/do-issue-tests.sh \
     ; do
     sh $VADRSCRIPTSDIR/testfiles/$t

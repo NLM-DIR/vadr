@@ -1,0 +1,25 @@
+# CM file:                 noro.3.cm
+# model info file:         noro.3.minfo
+# fasta file:              noro.3.fa
+# number of models:        3
+#
+# model NC_029646
+  CM consensus (cmemit -c)              7518 positions
+  noro.3.fa sequence NC_029646          7518 positions, differs at 1712: 0 letter, 0 x, 0 case-only, 1712 T/U
+    T/U:       2:T>U 6:T>U 12:T>U ...
+  classification alignment RF          not checked: no ':FILE:' group/subgroup in the model info file
+#
+# model NC_039476
+  CM consensus (cmemit -c)              7536 positions
+  noro.3.fa sequence NC_039476          7536 positions, differs at 1677: 0 letter, 0 x, 0 case-only, 1677 T/U
+    T/U:       2:T>U 6:T>U 12:T>U ...
+  classification alignment RF          not checked: no ':FILE:' group/subgroup in the model info file
+#
+# model NC_039477
+  CM consensus (cmemit -c)              7567 positions
+  noro.3.fa sequence NC_039477          7567 positions, differs at 1672: 0 letter, 0 x, 0 case-only, 1672 T/U
+    T/U:       2:T>U 6:T>U 12:T>U ...
+  classification alignment RF          not checked: no ':FILE:' group/subgroup in the model info file
+#
+INCONSISTENT: 3 of 3 model(s) have differences or missing #=GS GP/SG annotation
+exit status: 1

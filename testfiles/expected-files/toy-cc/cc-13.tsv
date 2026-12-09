@@ -1,0 +1,4 @@
+#model	what	file	length	cmlen	nletter	nx	ncase	nalpha	status	positions
+toy-cc	cmpress	toy-cc.cm	-	32	-	-	-	-	INCONSISTENT	-
+toy-cc	fasta	toy-cc.fa	32	32	1	0	0	0	INCONSISTENT	1:A>C
+toy-cc	rf	toy-cc.stk	32	32	1	0	0	0	INCONSISTENT	1:A>C

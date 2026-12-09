@@ -1,0 +1,121 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output        
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after 
+# command is run and all output files have been checked.
+#
+# All 'out:' and 'exp:' lines following a 'command:' line (and before the 
+# next 'command:' line, will be checked after that command runs. The first
+# 'out:' file is compared against the first 'exp:' file, the second 
+# 'out:' file is compared against the second 'exp:' file, the second 'out:'
+# file, etc.
+# Tests that a model info group/subgroup value with the :FILE: prefix,
+# which enables nearest-neighbor (nn) classification, is never reported
+# as a sequence's group or subgroup. Sequences that are not classified by
+# nn (here a reverse complemented sequence, or all sequences with
+# --ignore_nnclass) should have group and subgroup reported as '-'.
+#
+# nn classification enabled, seq6 is reverse complemented and is not nn classified
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn $VADRSCRIPTSDIR/testfiles/toy-nn-nnclass.fa va-toy-nn-nnclass > va-toy-nn-nnclass.out
+desc: annotate-toy-nn-nnclass
+out: va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.sqa
+out: va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.sqc
+out: va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.scn
+out: va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.mdl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.sqa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-nnclass/va-toy-nn-nnclass.vadr.mdl
+rmdir: va-toy-nn-nnclass
+#
+# --ignore_nnclass: no sequences are nn classified
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --ignore_nnclass --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn $VADRSCRIPTSDIR/testfiles/toy-nn-nnclass.fa va-toy-nn-ignore-nnclass > va-toy-nn-ignore-nnclass.out
+desc: annotate-toy-nn-ignore-nnclass
+out: va-toy-nn-ignore-nnclass/va-toy-nn-ignore-nnclass.vadr.sqa
+out: va-toy-nn-ignore-nnclass/va-toy-nn-ignore-nnclass.vadr.sqc
+out: va-toy-nn-ignore-nnclass/va-toy-nn-ignore-nnclass.vadr.mdl
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-ignore-nnclass/va-toy-nn-ignore-nnclass.vadr.sqa
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-ignore-nnclass/va-toy-nn-ignore-nnclass.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-ignore-nnclass/va-toy-nn-ignore-nnclass.vadr.mdl
+rmdir: va-toy-nn-ignore-nnclass
+# Tests that when the classification region (12 nt) is shorter than 
+# --nn_regionlen (40), the minimum number of observed nucleotides in the 
+# region is half the region length, rounded up (6):
+#  seq1: one N in the region (11 observed), classified on the region
+#  seq2: eight Ns in the region (4 observed), full sequence used (nnalrgcl)
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn $VADRSCRIPTSDIR/testfiles/toy-nn-shortregion.fa va-toy-nn-shortregion > va-toy-nn-shortregion.out
+desc: annotate-toy-nn-shortregion
+out: va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.sqc
+out: va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-shortregion/va-toy-nn-shortregion.vadr.scn
+rmdir: va-toy-nn-shortregion
+#
+# Tests the second-nearest-neighbor (model2/group2/subgroup2) selection
+# (brief 26_1117-004, fix A). Model toy-nn2nd has 4 reference sequences:
+# refseq_E30 and refseq_E30b (same group/subgroup, EVB/E30), refseq_E18
+# (EVB/E18), and refseq_CVB5 (EVB/CV-B5), in that file order. The one
+# query sequence exactly matches refseq_E30 in the classification
+# region (model1/group1/subgroup1 = EVB/E30, id1 1.0000) and is a closer
+# match to refseq_E30b (id 0.9167, same subgroup as model1) than to
+# refseq_E18 (id 0.5833, a different subgroup) or refseq_CVB5 (id
+# 0.5833, a different subgroup). Before the fix, a same-subgroup
+# reference could be reported as model2 (an operator precedence bug
+# let it become max2 before any different-subgroup candidate was
+# considered); after the fix, model2/group2/subgroup2 is refseq_E18
+# (the first different-subgroup reference found, correctly beating
+# refseq_CVB5's tied identity by file order), not refseq_E30b.
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn2nd $VADRSCRIPTSDIR/testfiles/toy-nn2nd-seqs.fa va-toy-nn2nd-tiebreak > va-toy-nn2nd-tiebreak.out
+desc: annotate-toy-nn2nd-tiebreak
+out: va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.sqc
+out: va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2nd-tiebreak/va-toy-nn2nd-tiebreak.vadr.scn
+rmdir: va-toy-nn2nd-tiebreak
+#
+# Tests nearest-neighbor classification on a combined, multi-model
+# library (brief 26_1117-004, fix B). toy-nn2mdl.minfo has two models
+# (toy-nnA, length 32; toy-nnB, length 40), each with its own :FILE:
+# classification alignment. Before the fix, validate_and_copy_classification_alignment_file()
+# wrote every model's classification alignment copy to the same
+# unnamespaced path, so the last model processed (toy-nnB) clobbered
+# the first (toy-nnA)'s copy, and classifying toy-nnA's own sequence
+# against the wrong (toy-nnB-length) alignment crashed with "model and
+# sequence MSAs have different lengths". After the fix each model's
+# copy is namespaced by model name and both sequences classify
+# correctly.
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn2mdl $VADRSCRIPTSDIR/testfiles/toy-nn2mdl-seqs.fa va-toy-nn2mdl-combo > va-toy-nn2mdl-combo.out
+desc: annotate-toy-nn2mdl-combo
+out: va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.sqc
+out: va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn2mdl-combo/va-toy-nn2mdl-combo.vadr.scn
+rmdir: va-toy-nn2mdl-combo
+#
+# Tests that an ambiguous (N) residue is not counted as an "observed"
+# position in the NN identity calculation (brief 26_1117-004, fix D).
+# This sequence's classification region (cols 7-18) is entirely N; the
+# three toy-nn reference sequences are identical outside that region
+# and differ only inside it, so once the Ns there are correctly
+# excluded there is no informative position left to distinguish them:
+# id1 and id2 are both a perfect 1.0000 (every comparable, non-N
+# position matches) and nnindfcl correctly fires (a genuine tie).
+# Before the fix, N counted as an "observed" position that can never
+# match, so the same comparison gave a deflated id1 of 0.6250 (as if
+# the N positions were real mismatches) and the LOW_ID_CLASSIFICATION_NN
+# (nnloidcl, default threshold 0.75) alert fired spuriously.
+#
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --mdir $VADRSCRIPTSDIR/testfiles/models --mkey toy-nn $VADRSCRIPTSDIR/testfiles/toy-nn-allN-region.fa va-toy-nn-allN-region > va-toy-nn-allN-region.out
+desc: annotate-toy-nn-allN-region
+out: va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.sqc
+out: va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.scn
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-toy-nn-allN-region/va-toy-nn-allN-region.vadr.scn
+rmdir: va-toy-nn-allN-region
+rmdir: va-toy-nn-shortregion

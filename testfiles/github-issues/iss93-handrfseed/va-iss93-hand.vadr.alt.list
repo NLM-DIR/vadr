@@ -1,0 +1,7 @@
+#sequence	model	feature-type	feature-name	error	seq-coords	mdl-coords	error-description
+seq1_A_Ns_in_region	toy-nnmask	-	*sequence*	LOW_COVERAGE	61..100:+	-	low sequence fraction with significant similarity to homology model [0.800<0.900]
+seq1_A_Ns_in_region	toy-nnmask	gene	TEST	LOW_FEATURE_SIMILARITY	61..100:+	61..100:+	long region overlapping annotated feature that does not match a CDS lacks significant similarity [40 nt overlap b/t low similarity region of length 40 (61..100) and annotated feature (1..200)]
+seq2_A_region_all_N	toy-nnmask	-	*sequence*	LOW_COVERAGE	61..140:+	-	low sequence fraction with significant similarity to homology model [0.600<0.900]
+seq2_A_region_all_N	toy-nnmask	gene	TEST	LOW_FEATURE_SIMILARITY	61..140:+	61..140:+	long region overlapping annotated feature that does not match a CDS lacks significant similarity [80 nt overlap b/t low similarity region of length 80 (61..140) and annotated feature (1..200)]
+seq4_A_region_all_N_unreplaced	toy-nnmask	-	*sequence*	LOW_COVERAGE	61..125:+	-	low sequence fraction with significant similarity to homology model [0.649<0.900]
+seq4_A_region_all_N_unreplaced	toy-nnmask	gene	TEST	LOW_FEATURE_SIMILARITY	61..125:+	61..140:+	long region overlapping annotated feature that does not match a CDS lacks significant similarity [65 nt overlap b/t low similarity region of length 65 (61..125) and annotated feature (1..185)]

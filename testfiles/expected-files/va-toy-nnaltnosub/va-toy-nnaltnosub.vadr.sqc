@@ -1,0 +1,6 @@
+#seq  seq                   seq                               sub                   seq    mdl         num                     sub   score  diff/  seq   
+#idx  name                  len  p/f   ant  model1      grp1  grp1  score  sc/nt    cov    cov  bias  hits  str  model2  grp2  grp2   diff     nt  alerts
+#---  --------------------  ---  ----  ---  ----------  ----  ----  -----  -----  -----  -----  ----  ----  ---  ------  ----  ----  -----  -----  ------
+1     seq1_altregion_tie    200  FAIL  yes  toy-nnmask  TOY   -     109.6  0.548  0.620  0.620     0     2    +  -       TOY   B         -      -  INDEFINITE_CLASSIFICATION_NN(nnindfcl),ALT_REGION_CLASSIFICATION_NN(nnalrgcl),LOW_COVERAGE(lowcovrg)
+2     seq2_altregion_clear  200  PASS  yes  toy-nnmask  TOY   A     149.7  0.748  1.000  1.000     0     1    +  -       TOY   B         -      -  ALT_REGION_CLASSIFICATION_NN(nnalrgcl)
+3     seq3_region_tie       200  PASS  yes  toy-nnmask  TOY   A     198.6  0.993  1.000  1.000     0     1    +  -       TOY   B         -      -  INDEFINITE_CLASSIFICATION_NN(nnindfcl)
