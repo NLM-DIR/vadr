@@ -1325,6 +1325,7 @@ sub list_options {
     my $mkey_idx = 0;
     my @matching_other_okey_A = (); # array of other okeys that match to current model
     my $printed_header = 0;
+    my $printed_aln_file_note = 0; # set to 1 if >= 1 model's group or subgroup is read from an alignment file
     for(my $k = 0; $k < scalar(@{$okey_AR}); $k++) {
       my $okey = $okey_AR->[$k];
       my $mkey = $okey_mkey_HR->{$okey};
@@ -1349,9 +1350,10 @@ sub list_options {
         for(my $m = 0; $m < $nmdl; $m++) {
           $okey = $orig_okey;
           @matching_other_okey_A = ();
+          my ($grp, $subgrp, $grp_aln_file, $subgrp_aln_file) = model_info_group_and_subgroup(\%{$mdl_info_AH[$m]});
           find_matching_okeys((((defined $out_lib) && ($okey eq $out_lib)) ?
                                 $other_okey_HAR->{$mkey} : $other_okey_HAR->{$okey}),
-                              $mdl_info_AH[$m]{"name"}, $mdl_info_AH[$m]{"group"}, $mdl_info_AH[$m]{"subgroup"},
+                              $mdl_info_AH[$m]{"name"}, $grp, $subgrp,
                               \@matching_other_okey_A);
           if(scalar(@matching_other_okey_A) == 1) {
             $okey = $matching_other_okey_A[0];
@@ -1374,12 +1376,16 @@ sub list_options {
                 ($okey eq $mkey) ? "\"" : $okey, 
                 $mdl_info_AH[$m]{"name"},
                 $mdl_info_AH[$m]{"length"},
-                ((defined $mdl_info_AH[$m]{"group"})    ? $mdl_info_AH[$m]{"group"} : "-"), 
-                ((defined $mdl_info_AH[$m]{"subgroup"}) ? $mdl_info_AH[$m]{"subgroup"} : "-")]);
+                ((defined $grp_aln_file)    ? "[from $grp_aln_file]"    : ((defined $grp)    ? $grp    : "-")),
+                ((defined $subgrp_aln_file) ? "[from $subgrp_aln_file]" : ((defined $subgrp) ? $subgrp : "-"))]);
+          if((defined $grp_aln_file) || (defined $subgrp_aln_file)) { $printed_aln_file_note = 1; }
         } # end of for($m = 0; $m < $nmdl; $m++)
       }
     }
     ofile_TableHumanOutput(\@data_AA, \@head_AA, \@clj_A, undef, undef, "  ", "-", "#", "#", "", 0, *STDOUT, undef, undef);
+    if($printed_aln_file_note) { 
+      print("#\n# [from <file>]: group/subgroup is assigned to each sequence from its nearest neighbor\n# in alignment file <file> in the model directory (see documentation/nn-classification.md)\n");
+    }
   }
 
   if($fail_str ne "") {
@@ -1998,8 +2004,9 @@ sub validate_okey_mkey_values_and_fill_other_okey_HA {
       for(my $m = 0; $m < $nmdl; $m++) {
         # this model may only match to 0 or 1 of the $other_okey_HAR->{$okey} values
         @matching_other_okey_A = ();
+        my ($grp, $subgrp, undef, undef) = model_info_group_and_subgroup(\%{$mdl_info_AH[$m]});
         find_matching_okeys(\@{$other_okey_HAR->{$okey}},
-                            $mdl_info_AH[$m]{"name"}, $mdl_info_AH[$m]{"group"}, $mdl_info_AH[$m]{"subgroup"},
+                            $mdl_info_AH[$m]{"name"}, $grp, $subgrp,
                             \@matching_other_okey_A);
         if(scalar(@matching_other_okey_A) > 1) {
           my $fail_str = "ERROR, model " . $mdl_info_AH[$m]{"name"} . " matches multiple alternative option keys:\n";
@@ -2023,6 +2030,48 @@ sub validate_okey_mkey_values_and_fill_other_okey_HA {
   }
   
   return;
+}
+
+#################################################################
+# Subroutine:  model_info_group_and_subgroup
+# Incept:      EPN, Tue Dec 22 2026 (w/Claude)
+#
+# Purpose:    Return the group and subgroup of a model from its
+#             model info hash. A value that starts with :FILE:
+#             is not a group or subgroup name, it names the
+#             alignment file that group and subgroup are read from
+#             for each sequence (nearest-neighbor classification),
+#             so return undef for the group/subgroup in that case
+#             (as v-annotate.pl does), and return the alignment
+#             file name separately.
+#
+# Arguments: 
+#  $mdl_info_HR:  ref to model info hash for one model
+#
+# Returns:    4 values:
+#             $grp:             group name, undef if none or if read from a file
+#             $subgrp:          subgroup name, undef if none or if read from a file
+#             $grp_aln_file:    file group is read from, undef if none
+#             $subgrp_aln_file: file subgroup is read from, undef if none
+#
+# Dies:       never
+#
+#################################################################
+sub model_info_group_and_subgroup { 
+  my $sub_name = "model_info_group_and_subgroup";
+  my $nargs_exp = 1;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($mdl_info_HR) = (@_);
+
+  my $grp             = $mdl_info_HR->{"group"};
+  my $subgrp          = $mdl_info_HR->{"subgroup"};
+  my $grp_aln_file    = (defined $grp)    ? vdr_ModelInfoCheckForFileKey($grp)    : undef;
+  my $subgrp_aln_file = (defined $subgrp) ? vdr_ModelInfoCheckForFileKey($subgrp) : undef;
+  if(defined $grp_aln_file)    { $grp    = undef; }
+  if(defined $subgrp_aln_file) { $subgrp = undef; }
+
+  return ($grp, $subgrp, $grp_aln_file, $subgrp_aln_file);
 }
 
 #################################################################
