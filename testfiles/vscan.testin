@@ -101,3 +101,17 @@ out: vs-clsfbmb/vs-clsfbmb.vadr.slb
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vs-clsfbmb/vs-clsfbmb.vadr.slb
 rmdir: vs-clsfbmb
 rmdir: vs-clsfbmb-cfg
+##
+# --l_mdl and --l_lib list each model's group and subgroup. For a
+# model whose .minfo reads them from an alignment file (":FILE:"
+# values, toy-nn and toy-nn-grponly), the file is listed as
+# "[from <file>]" and the raw ":FILE:" value is not printed.
+# The model directory path and the VADR version line are removed
+# from the output so it does not depend on the install.
+command: mkdir -p vs-lmdl; sed "s:@MDIR@:$VADRSCRIPTSDIR/testfiles/models:" $VADRSCRIPTSDIR/testfiles/vscan-lmdl.config > vs-lmdl/vscan-lmdl.config; perl $VADRSCRIPTSDIR/v-scan.pl -c vs-lmdl/vscan-lmdl.config --l_mdl | grep -v '^# VADR ' > vs-lmdl/vs-lmdl.out; perl $VADRSCRIPTSDIR/v-scan.pl -c vs-lmdl/vscan-lmdl.config --l_lib toy-nn-grponly | grep -v '^# VADR ' | sed "s:$VADRSCRIPTSDIR/testfiles/models:@MDIR@:" > vs-lmdl/vs-llib.out
+desc: vscan-lmdl-filekey
+out: vs-lmdl/vs-lmdl.out
+out: vs-lmdl/vs-llib.out
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vs-lmdl/vs-lmdl.out
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/vs-lmdl/vs-llib.out
+rmdir: vs-lmdl
