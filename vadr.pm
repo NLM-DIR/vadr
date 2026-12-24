@@ -7031,10 +7031,10 @@ sub vdr_ModelInfoFileWrite {
 # Synopsis: Return the characters in a model name or an output
 #           directory name that are not allowed because VADR pastes
 #           these names unquoted into the shell commands it runs.
-#           Allowed characters are letters, digits, and
-#           '.', '_', '-', '+', ',', ':', '=' and '@', which the
-#           shell never treats specially. '/' is also allowed if
-#           $allow_slash is 1 (for an output directory path).
+#           Allowed characters are letters, digits, '.', '_' and
+#           '-' (the same set used for feature-type parts of file
+#           names). '/' is also allowed if $allow_slash is 1 (for an
+#           output directory path).
 #
 # Arguments:
 #  $name:        the name to check
@@ -7057,7 +7057,7 @@ sub vdr_NameShellUnsafeCharacters {
   my %seen_H = ();
   my @bad_A  = ();
   foreach my $c (split(//, $name)) {
-    if(($c =~ /^[A-Za-z0-9._+,:=@-]$/) || ($allow_slash && ($c eq "/"))) { next; }
+    if(($c =~ /^[A-Za-z0-9._-]$/) || ($allow_slash && ($c eq "/"))) { next; }
     if(exists $seen_H{$c}) { next; }
     $seen_H{$c} = 1;
     if   ($c eq " ")           { push(@bad_A, "' ' (space)"); }
@@ -7164,7 +7164,7 @@ sub vdr_ModelInfoFileParse {
         $mdl_name = $1;
         my $bad_chars = vdr_NameShellUnsafeCharacters($mdl_name, 0);
         if($bad_chars ne "") {
-          ofile_FAIL("ERROR in $sub_name, model info file $in_file has model named $mdl_name which contains character(s) not allowed in model names: $bad_chars\nModel names may contain only letters, digits and the characters . _ - + , : = @", 1, $FH_HR);
+          ofile_FAIL("ERROR in $sub_name, model info file $in_file has model named $mdl_name which contains character(s) not allowed in model names: $bad_chars\nModel names may contain only letters, digits and the characters . _ -", 1, $FH_HR);
         }
         if(exists $mdl_read_H{$mdl_name}) {
           ofile_FAIL("ERROR in $sub_name, problem parsing $in_file: read multiple MODEL lines for $mdl_name, should only be 1; line:\n$orig_line\n", 1, $FH_HR);

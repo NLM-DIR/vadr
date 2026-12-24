@@ -7,7 +7,8 @@
 #
 # entoy100a.unsafename.minfo is entoy100a.minfo with the model renamed
 # from ENTOY100A to 'ENTOY100A|true'; entoy100a-parantheses.minfo
-# renames it to 'ENTOY100A(foo)'. Only the .minfo is renamed: the
+# renames it to 'ENTOY100A(foo)' and entoy100a.plusname.minfo to
+# 'ENTOY100A+1'. Only the .minfo is renamed: the
 # name is refused when the .minfo is parsed, before the CM is used.
 #
 RETVAL=0
@@ -60,9 +61,27 @@ done
 check_fail vb-mdlpipe "accession NC_039477|true contains character(s) not allowed in model names: '|'" \
   $VADRSCRIPTSDIR/v-build.pl -f "NC_039477|true" $OUT/vb-mdlpipe
 
-# positive control: an output directory name using every allowed
+# characters the shell does not treat specially but that are not in
+# the allowed set either: refused in a .minfo model name, in a
+# v-build.pl accession and in an output directory name
+check_fail va-mdlplus "has model named ENTOY100A+1 which contains character(s) not allowed in model names: '+'" \
+  $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip -m $M/entoy100a.cm -i $M/entoy100a.plusname.minfo $FA $OUT/va-mdlplus
+i=0
+for c in + , : = @; do
+  i=`expr $i + 1`
+  check_fail vb-mdlpunct$i "accession NC_039477${c}1 contains character(s) not allowed in model names: '$c'" \
+    $VADRSCRIPTSDIR/v-build.pl -f "NC_039477${c}1" $OUT/vb-mdlpunct$i
+  check_fail va-dirpunct$i "output directory name $OUT/va-dir${c}x contains character(s) that are not allowed: '$c'" \
+    $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip -m $M/entoy100a.cm -i $M/entoy100a.minfo $FA "$OUT/va-dir${c}x"
+  if [ -e "$OUT/va-dir${c}x" ]; then
+    echo "FAIL: a directory named $OUT/va-dir${c}x was created [do-unsafenames-tests.sh]"
+    RETVAL=1
+  fi
+done
+
+# positive control: a nested output directory name using every allowed
 # punctuation character still works
-$VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip -m $M/entoy100a.cm -i $M/entoy100a.minfo $FA "$OUT/va-ok.+,:=@_x" > $OUT/va-ok.out 2>&1
+$VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip -m $M/entoy100a.cm -i $M/entoy100a.minfo $FA "$OUT/va-ok._-x" > $OUT/va-ok.out 2>&1
 if [ "$?" -ne 0 ]; then
   echo "FAIL: va-ok: v-annotate.pl failed with an allowed output directory name [do-unsafenames-tests.sh]"
   RETVAL=1

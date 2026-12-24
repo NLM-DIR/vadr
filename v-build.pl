@@ -242,7 +242,7 @@ my ($mdl_name, $dir) = (@ARGV);
 
 my $bad_chars = vdr_NameShellUnsafeCharacters($mdl_name, 0);
 if($bad_chars ne "") { 
-  die "ERROR, accession $mdl_name contains character(s) not allowed in model names: $bad_chars\nModel names may contain only letters, digits and the characters . _ - + , : = @\n";
+  die "ERROR, accession $mdl_name contains character(s) not allowed in model names: $bad_chars\nModel names may contain only letters, digits and the characters . _ -\n";
 }
 
 # set options in opt_HH
@@ -275,7 +275,7 @@ if($dir =~ m/\/$/) {
 } 
 $bad_chars = vdr_NameShellUnsafeCharacters($dir, 1);
 if($bad_chars ne "") { 
-  die "ERROR, output directory name $dir contains character(s) that are not allowed: $bad_chars\nOutput directory names may contain only letters, digits, '/' and the characters . _ - + , : = @\n";
+  die "ERROR, output directory name $dir contains character(s) that are not allowed: $bad_chars\nOutput directory names may contain only letters, digits, '/' and the characters . _ -\n";
 }
 if(-d $dir) { 
   $cmd = "rm -rf $dir";

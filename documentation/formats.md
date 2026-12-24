@@ -245,10 +245,10 @@ detail is [here](r2dt-drawing.md#compat).
 
 `MODEL` or `FEATURE` is always followed by one or more whitespace
 characters and then the model name `<modelname>`, which may contain
-only letters, digits and the characters `. _ - + , : = @` (other
-characters are refused, because model names are used in shell
-commands).  `FEATURE` lines for model `<modelname>` must occur after
-the `MODEL` line for `<modelname>`
+only letters, digits and the characters `. _ -` (other characters
+are refused, because model names are used in shell commands).
+`FEATURE` lines for model `<modelname>` must occur after the `MODEL`
+line for `<modelname>`
 
 After `<modelname>`, both model and feature lines 
 contain 0 or more `<key>:<value>` pairs meeting the following criteria:

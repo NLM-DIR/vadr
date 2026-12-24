@@ -292,7 +292,7 @@ if($dir =~ m/\/$/) {
 } 
 my $dir_bad_chars = vdr_NameShellUnsafeCharacters($dir, 1);
 if($dir_bad_chars ne "") { 
-  die "ERROR, output directory name $dir contains character(s) that are not allowed: $dir_bad_chars\nOutput directory names may contain only letters, digits, '/' and the characters . _ - + , : = @\n";
+  die "ERROR, output directory name $dir contains character(s) that are not allowed: $dir_bad_chars\nOutput directory names may contain only letters, digits, '/' and the characters . _ -\n";
 }
 if(-d $dir) { 
   $cmd = "rm -rf $dir";
