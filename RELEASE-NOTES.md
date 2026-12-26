@@ -465,8 +465,8 @@
   and `indfstrp` alerts, mostly on negative strand CDSs; `insertnn`
   on a negative strand CDS now reports the model position after
   which the insertion occurs in the CDS direction, as `insertnp`
-  does. Tied `blastx` hits (e.g. in `discontn` alert details) are
-  now listed in a fixed order (PR #109).
+  does. Nucleotide hits with tied coordinates (e.g. in `discontn`
+  alert details) are now listed in a fixed order (PR #109).
 - fixes an alignment doctoring crash (`failed to account for all
   nucleotides`) when the residue closest to a gapped start or stop
   codon position is in an insert column; doctoring is now declined
