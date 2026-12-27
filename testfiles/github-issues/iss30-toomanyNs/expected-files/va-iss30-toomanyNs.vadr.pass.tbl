@@ -1,0 +1,10 @@
+>Feature NC_001959-10extraNs-at-start
+<221	>1200	gene
+			gene	ORF1
+<221	>1200	CDS
+			product	nonstructural polyprotein
+			codon_start	2
+			protein_id	NC_001959-10extraNs-at-start_1
+<221	>1200	mat_peptide
+			product	p48
+			protein_id	NC_001959-10extraNs-at-start_1
