@@ -925,6 +925,21 @@ potentially replaced if the following criteria are met:
 
 * `--r_diffno` option is not used
 
+The model region for a missing region at the 5' or 3' end of the
+sequence (before the first or after the last blastn hit) is inferred
+by assuming the missing sequence and model regions have the same
+length. If that model region would extend past the start or end of the
+sequence in the blastn DB (the model sequence, or with `--r_file` the
+best-matching sequence for the input sequence), the missing region is
+shortened to the part that the DB sequence covers, adjacent to the
+first or last hit, and only that part is examined and possibly
+replaced, using the criteria above (with the `--r_minfract5` or
+`--r_minfract3` threshold). The rest of the end region is not
+replaced and is not listed in the `.rpn` file details. With
+`--r_file`, all Ns replaced in a sequence come from the single
+best-matching sequence. In VADR 1.8 and earlier, such end regions
+were not examined and none of their Ns were replaced.
+
 When `-r` is used, an additional output file with suffix `.rpn` is created,
 with format described [here](formats.md#rpn).
 
