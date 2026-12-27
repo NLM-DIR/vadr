@@ -1,0 +1,66 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output        
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after 
+# command is run and all output files have been checked.
+#
+# All 'out:' and 'exp:' lines following a 'command:' line (and before the 
+# next 'command:' line, will be checked after that command runs. The first
+# 'out:' file is compared against the first 'exp:' file, the second 
+# 'out:' file is compared against the second 'exp:' file, the second 'out:'
+# file, etc.
+#
+# GitHub issue #160: with -r --r_file, Ns in a 5' or 3' end region were
+# never replaced if the best matching --r_file sequence was too short to
+# cover that region. Now the end region is clipped to the part the best
+# matching sequence covers, and only that part is examined and possibly
+# replaced. Other --r_file sequences are never used for that sequence.
+# Synthetic one-CDS model SYN (720 nt, CDS 61..600, poly(A) 681..720).
+# 3' test: TSHORT (identical to SYN 1..610) is the best match, TLONG 
+# (full length, ~10% divergent) covers the 3' end but is not used. 
+# Queries have Ns over the stop codon at 598..600; Ns in 571..610 are
+# replaced from TSHORT, Ns 3' of 610 are not.
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f -r --r_file $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/iss160-templates3p.fa --mdir $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/models --mkey SYN.vadr $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/iss160-queries3p.fa va-iss160-3p > va-iss160-3p.out
+desc: iss160-rfileend-3p
+out: va-iss160-3p/va-iss160-3p.vadr.pass.tbl
+out: va-iss160-3p/va-iss160-3p.vadr.fail.tbl
+out: va-iss160-3p/va-iss160-3p.vadr.alt.list
+out: va-iss160-3p/va-iss160-3p.vadr.rpn
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-3p.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-3p.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-3p.vadr.alt.list
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-3p.vadr.rpn
+rmdir: va-iss160-3p
+# 5' test: TSHORT5 (identical to SYN 51..720) is the best match, TLONG
+# covers the 5' end but is not used. Queries have Ns over the start
+# codon at 61..63; the Ns that TSHORT5 covers are replaced, Ns 5' of
+# those are not.
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f -r --r_file $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/iss160-templates5p.fa --mdir $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/models --mkey SYN.vadr $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/iss160-queries5p.fa va-iss160-5p > va-iss160-5p.out
+desc: iss160-rfileend-5p
+out: va-iss160-5p/va-iss160-5p.vadr.pass.tbl
+out: va-iss160-5p/va-iss160-5p.vadr.fail.tbl
+out: va-iss160-5p/va-iss160-5p.vadr.alt.list
+out: va-iss160-5p/va-iss160-5p.vadr.rpn
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-5p.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-5p.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-5p.vadr.alt.list
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-5p.vadr.rpn
+rmdir: va-iss160-5p
+# stop test: TSHORTCDS (identical to SYN 1..580) ends inside the CDS.
+# Both queries have Ns at 551..590; Ns 551..580 are replaced, 581..590
+# are not. QS1 has an in-frame stop at 592..594, in the part of the
+# 3' end region that is not replaced, which must still be reported.
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f -r --r_file $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/iss160-templatesstop.fa --mdir $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/models --mkey SYN.vadr $VADRSCRIPTSDIR/testfiles/github-issues/iss160-rfileend/iss160-queriesstop.fa va-iss160-stop > va-iss160-stop.out
+desc: iss160-rfileend-stop
+out: va-iss160-stop/va-iss160-stop.vadr.pass.tbl
+out: va-iss160-stop/va-iss160-stop.vadr.fail.tbl
+out: va-iss160-stop/va-iss160-stop.vadr.alt.list
+out: va-iss160-stop/va-iss160-stop.vadr.rpn
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-stop.vadr.pass.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-stop.vadr.fail.tbl
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-stop.vadr.alt.list
+exp: @VADRSCRIPTSDIR@/testfiles/github-issues/iss160-rfileend/expected-files/va-iss160-stop.vadr.rpn
+rmdir: va-iss160-stop

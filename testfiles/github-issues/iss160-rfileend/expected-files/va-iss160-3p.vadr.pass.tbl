@@ -1,0 +1,20 @@
+>Feature Q1_eq_flank
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q1_eq_flank_1
+>Feature Q2_short_flank
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q2_short_flank_1
+>Feature Q4_short_terminal
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q4_short_terminal_1
+>Feature Q8_utr20_polyA
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q8_utr20_polyA_1
+>Feature Q9_utr40_polyA
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q9_utr40_polyA_1

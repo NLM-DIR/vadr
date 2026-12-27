@@ -1,0 +1,10 @@
+#seq  seq                seq                          num_Ns  num_Ns  fract_Ns  nregs  nregs  nregs    nregs    nregs      nnt      nnt  detail_on_regions[S:seq,M:mdl,D:lendiff,N:#Ns,                
+#idx  name               len  model             p/f      tot      rp        rp    tot    int     rp  rp-full  rp-part  rp-full  rp-part  E:#non_N_match_expected,F:flush_direction,R:region_replaced?];
+#---  -----------------  ---  ----------------  ----  ------  ------  --------  -----  -----  -----  -------  -------  -------  -------  --------------------------------------------------------------
+1     Q1_eq_flank        720  TSHORT:MODEL:SYN  PASS      60      40     0.667      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            
+2     Q2_short_flank     710  TSHORT:MODEL:SYN  PASS      50      40     0.800      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            
+3     Q3_eq_terminal     630  TSHORT:MODEL:SYN  FAIL      60      40     0.667      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            
+4     Q4_short_terminal  620  TSHORT:MODEL:SYN  PASS      50      40     0.800      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            
+5     Q7_polyA           670  TSHORT:MODEL:SYN  FAIL      60      40     0.667      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            
+6     Q8_utr20_polyA     690  TSHORT:MODEL:SYN  PASS      60      40     0.667      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            
+7     Q9_utr40_polyA     710  TSHORT:MODEL:SYN  PASS      60      40     0.667      1      0      1        1        0       40        0  [S:571..610,M:571..610,D:0,N:40/40,E:?/?,F:-,R:Y];            

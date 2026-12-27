@@ -1,0 +1,3 @@
+#sequence	model	feature-type	feature-name	error	seq-coords	mdl-coords	error-description
+QS1_stop_in_tail	SYN	CDS	synthetic protein	CDS_HAS_STOP_CODON	592..594:+	592..594:+	in-frame stop codon exists 5' of stop position predicted by homology to reference [TAA, shifted S:6,M:6]
+QS1_stop_in_tail	SYN	CDS	synthetic protein	INDEFINITE_ANNOTATION_END	580..600:+	600..600:+	protein-based alignment does not extend close enough to nucleotide-based alignment 3' endpoint [21>8, valid stop codon in nucleotide-based prediction]

@@ -1,0 +1,10 @@
+>Feature Q5_short_5p
+<71	590	CDS
+			product	synthetic protein
+			codon_start	2
+			protein_id	Q5_short_5p_1
+>Feature Q6_eq_5p
+<81	600	CDS
+			product	synthetic protein
+			codon_start	2
+			protein_id	Q6_eq_5p_1

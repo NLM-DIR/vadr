@@ -23,6 +23,7 @@ for i in \
     iss83-fsinsert \
     iss91-trimscript \
     iss93-handrfseed \
+    iss160-rfileend \
     ; do
     $VADRSCRIPTSDIR/v-test.pl -f --rmout $VADRSCRIPTSDIR/testfiles/github-issues/$i/$i.testin vt-$i
     if [ $? != 0 ]; then
