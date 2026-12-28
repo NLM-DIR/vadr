@@ -1,0 +1,14 @@
+>Feature Q3_eq_terminal
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q3_eq_terminal_1
+
+Additional note(s) to submitter:
+ERROR: LOW_SIMILARITY_END: (*sequence*) significant similarity not detected at 3' end of the sequence [low similarity region of length 19]; seq-coords:612..630:+; mdl-coords:612..630:+; mdl:SYN;
+>Feature Q7_polyA
+61	>570	CDS
+			product	synthetic protein
+			protein_id	Q7_polyA_1
+
+Additional note(s) to submitter:
+ERROR: LOW_SIMILARITY_END: (*sequence*) significant similarity not detected at 3' end of the sequence [low similarity region of length 59]; seq-coords:612..670:+; mdl-coords:612..720:+; mdl:SYN;

@@ -16364,6 +16364,13 @@ sub parse_cdt_tblout_file_and_replace_ns {
 #              of Ns at 5' end, 3' end and internal regions 
 #              independently.
 #
+#              A 5' or 3' end region that would extend past the start
+#              or end of the model sequence is clipped to the part the
+#              model sequence covers (adjacent to the first or last hit)
+#              and only that part is examined and possibly replaced;
+#              the rest of the region is left as is and not reported
+#              in the .rpn details (github issue #160).
+#
 # Arguments: 
 #  $tblout_file:           tblout file from a 'cdt' stage for a single model
 #  $sqfile_R:              REF to Bio::Easel::SqFile object from main fasta file
@@ -16545,6 +16552,7 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
     my @missing_seq_stop_A  = ();
     my @missing_mdlsq_start_A = ();
     my @missing_mdlsq_stop_A  = ();
+    my @missing_end_A         = (); # "5", "3" or "i": which --r_minfract{5,3,i} applies to each missing region
     # flags used only to making sure $rpn_output_HHR->{$seq_name}{ngaps_tot} is accurate
     my $too_many_nt_5p_flag = 0; # set to '1' if missing region on 5' end extends past end of model (too many nts on 5' end)
     my $too_many_nt_3p_flag = 0; # set to '1' if missing region on 3' end extends past end of model (too many nts on 5' end)
@@ -16553,12 +16561,23 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
       # printf("$seq_name %10d..%10d is not covered\n", 1, $seq_start_A[0]-1);
       my $missing_seq_len = ($seq_start_A[0]-1) - 1 + 1;
       my $cur_missing_mdlsq_start = (($mdlsq_start_A[0]-1) - $missing_seq_len) + 1;
-      # only add this missing region if it doesn't extend past end of model
       if($cur_missing_mdlsq_start >= 1) { 
         push(@missing_seq_start_A, 1);
         push(@missing_seq_stop_A,  $seq_start_A[0]-1);
         push(@missing_mdlsq_start_A, $cur_missing_mdlsq_start);
         push(@missing_mdlsq_stop_A, $mdlsq_start_A[0]-1);
+        push(@missing_end_A, "5");
+      }
+      elsif($mdlsq_start_A[0] > 1) { 
+        # missing region extends past the start of the model sequence:
+        # clip it to the part the model sequence covers, adjacent to the 
+        # first hit (model positions 1..$mdlsq_start_A[0]-1); the rest
+        # of the region (5' of the clipped part) is not examined (github issue #160)
+        push(@missing_seq_start_A, $seq_start_A[0] - ($mdlsq_start_A[0]-1));
+        push(@missing_seq_stop_A,  $seq_start_A[0]-1);
+        push(@missing_mdlsq_start_A, 1);
+        push(@missing_mdlsq_stop_A, $mdlsq_start_A[0]-1);
+        push(@missing_end_A, "5");
       }
       else {
         $too_many_nt_5p_flag = 1;
@@ -16571,13 +16590,15 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
       push(@missing_seq_stop_A,  $seq_start_A[($i+1)]-1);
       push(@missing_mdlsq_start_A, $mdlsq_stop_A[$i]+1);
       push(@missing_mdlsq_stop_A,  $mdlsq_start_A[($i+1)]-1);
+      push(@missing_end_A, "i");
       $rpn_output_HHR->{$seq_name}{"ngaps_int"}++;
     }
     # check for missing sequence after final aligned region, 
     # infer final model position, if it's longer than our model then 
-    # the region is not the correct length so we don't attempt to 
-    # replace this region. An alternative would be to replace to 
-    # the end of the model, but I think that's too aggressive.
+    # we clip the region to end at the final model position and
+    # only examine that part of it (github issue #160). The rest of
+    # the region is not examined. We do not extend the region to the
+    # end of the model with a different length (that seems too aggressive).
     if($seq_stop_A[($ncoords-1)] != $seq_len) { 
       #printf("$seq_name %10d..%10d is not covered\n", $seq_stop_A[($ncoords-1)], $seq_len);
       my $missing_seq_len = $seq_len - ($seq_stop_A[($ncoords-1)]+1) + 1;
@@ -16593,6 +16614,17 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
         push(@missing_seq_stop_A,  $seq_len);
         push(@missing_mdlsq_start_A, $mdlsq_stop_A[$i]+1);
         push(@missing_mdlsq_stop_A,  $cur_missing_mdlsq_stop);
+        push(@missing_end_A, "3");
+      }
+      elsif($mdlsq_stop_A[$i] < $mdlsq_len) { 
+        # missing region extends past the end of the model sequence:
+        # clip it to the part the model sequence covers, adjacent to the 
+        # final hit (model positions $mdlsq_stop_A[$i]+1..$mdlsq_len)
+        push(@missing_seq_start_A, $seq_stop_A[($ncoords-1)]+1);
+        push(@missing_seq_stop_A,  $seq_stop_A[($ncoords-1)] + ($mdlsq_len - $mdlsq_stop_A[$i]));
+        push(@missing_mdlsq_start_A, $mdlsq_stop_A[$i]+1);
+        push(@missing_mdlsq_stop_A,  $mdlsq_len);
+        push(@missing_end_A, "3");
       }
       else {
         $too_many_nt_3p_flag = 1;
@@ -16637,11 +16669,13 @@ sub new_parse_cdt_tblout_file_and_replace_ns {
         # fill in non-replaced region since previous replacement 
         # (or 5' chunk up to replacement start if this is the first replacement)
         if($missing_seq_len >= $r_minlen_opt) { 
-          my $cur_r_minfract_opt = $r_minfracti_opt; # set to 5' or 3' threshold below if nec
-          if($missing_seq_start_A[$i] == 1) { 
+          # an end region clipped to the model sequence end (see above) does not 
+          # include the sequence end but still uses the 5' or 3' threshold
+          my $cur_r_minfract_opt = $r_minfracti_opt; 
+          if($missing_end_A[$i] eq "5") { 
             $cur_r_minfract_opt = $r_minfract5_opt;
           }
-          if($missing_seq_stop_A[$i] == $seq_len) { 
+          if($missing_end_A[$i] eq "3") { 
             $cur_r_minfract_opt = $r_minfract3_opt;
           }
           my $missing_sqstring = substr($sqstring, ($missing_seq_start_A[$i]-1), $missing_seq_len);

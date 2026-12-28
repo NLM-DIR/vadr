@@ -1,0 +1,22 @@
+{
+  "version": "1.2",
+  "dbname": "SYN.vadr.protein.fa",
+  "dbtype": "Protein",
+  "db-version": 5,
+  "description": "SYN/SYN.vadr.protein.fa",
+  "number-of-letters": 179,
+  "number-of-sequences": 1,
+  "last-updated": "2026-12-22T06:17:00",
+  "number-of-volumes": 1,
+  "bytes-total": 37279,
+  "bytes-to-cache": 309,
+  "files": [
+    "SYN.vadr.protein.fa.pdb",
+    "SYN.vadr.protein.fa.phr",
+    "SYN.vadr.protein.fa.pin",
+    "SYN.vadr.protein.fa.pot",
+    "SYN.vadr.protein.fa.psq",
+    "SYN.vadr.protein.fa.ptf",
+    "SYN.vadr.protein.fa.pto"
+  ]
+}

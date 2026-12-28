@@ -1,0 +1,2 @@
+MODEL SYN blastdb:"SYN.vadr.protein.fa" cmfile:"SYN.vadr.cm" length:"720"
+FEATURE SYN type:"CDS" coords:"61..600:+" parent_idx_str:"GBNULL" product:"synthetic protein"

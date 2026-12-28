@@ -1,13 +1,3 @@
->Feature NC_001959-10extraNs-at-start
-<221	>1200	gene
-			gene	ORF1
-<221	>1200	misc_feature
-			note	similar to nonstructural polyprotein
-
-Additional note(s) to submitter:
-ERROR: LOW_COVERAGE: (*sequence*) low sequence fraction with significant similarity to homology model [0.818<0.900]; seq-coords:1..219:+; mdl-coords:-; mdl:NC_001959;
-ERROR: CDS_HAS_STOP_CODON: (CDS:nonstructural polyprotein) in-frame stop codon exists 5' of stop position predicted by homology to reference [TAA, shifted M:5155]; seq-coords:227..229:+; mdl-coords:217..219:+; mdl:NC_001959;
-ERROR: PEPTIDE_TRANSLATION_PROBLEM: (mat_peptide:p48) mat_peptide may not be translated because its parent CDS has a problem [-]; seq-coords:-; mdl-coords:-; mdl:NC_001959;
 >Feature NC_001959-10extraNs-at-end
 <1	510	gene
 			gene	ORF2
@@ -22,4 +12,4 @@ ERROR: PEPTIDE_TRANSLATION_PROBLEM: (mat_peptide:p48) mat_peptide may not be tra
 			protein_id	NC_001959-10extraNs-at-end_2
 
 Additional note(s) to submitter:
-ERROR: LOW_COVERAGE: (*sequence*) low sequence fraction with significant similarity to homology model [0.813<0.900]; seq-coords:1053..1294:+; mdl-coords:-; mdl:NC_001959;
+ERROR: LOW_SIMILARITY_END: (*sequence*) significant similarity not detected at 3' end of the sequence [low similarity region of length 80]; seq-coords:1215..1294:+; mdl-coords:7654..7654:+; mdl:NC_001959;
