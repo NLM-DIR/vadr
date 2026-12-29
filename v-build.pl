@@ -240,8 +240,9 @@ if(scalar(@ARGV) != 2) {
 }
 my ($mdl_name, $dir) = (@ARGV);
 
-if($mdl_name =~ /[\(\)]/) { 
-  die "ERROR, accession cannot contain '(' or ')'";
+my $bad_chars = vdr_NameShellUnsafeCharacters($mdl_name, 0);
+if($bad_chars ne "") { 
+  die "ERROR, accession $mdl_name contains character(s) not allowed in model names: $bad_chars\nModel names may contain only letters, digits and the characters . _ -\n";
 }
 
 # set options in opt_HH
@@ -272,6 +273,10 @@ my @early_cmd_A = (); # array of commands we run before our log file is opened
 if($dir =~ m/\/$/) { 
   $dir =~ s/\/$//; # remove final '/' if it exists
 } 
+$bad_chars = vdr_NameShellUnsafeCharacters($dir, 1);
+if($bad_chars ne "") { 
+  die "ERROR, output directory name $dir contains character(s) that are not allowed: $bad_chars\nOutput directory names may contain only letters, digits, '/' and the characters . _ -\n";
+}
 if(-d $dir) { 
   $cmd = "rm -rf $dir";
   if(opt_Get("-f", \%opt_HH)) { utl_RunCommand($cmd, opt_Get("-v", \%opt_HH), 0, undef); push(@early_cmd_A, $cmd); }

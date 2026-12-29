@@ -290,6 +290,10 @@ my @early_cmd_A = ();  # array of commands we run before our log file is opened
 if($dir =~ m/\/$/) { 
   $dir =~ s/\/$//; # remove final '/' if it exists
 } 
+my $dir_bad_chars = vdr_NameShellUnsafeCharacters($dir, 1);
+if($dir_bad_chars ne "") { 
+  die "ERROR, output directory name $dir contains character(s) that are not allowed: $dir_bad_chars\nOutput directory names may contain only letters, digits, '/' and the characters . _ -\n";
+}
 if(-d $dir) { 
   $cmd = "rm -rf $dir";
   if(opt_Get("-f", \%opt_HH)) { utl_RunCommand($cmd, opt_Get("-v", \%opt_HH), 0, undef); push(@early_cmd_A, $cmd); }
