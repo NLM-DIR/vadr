@@ -4059,14 +4059,17 @@ sub cmsearch_parse_sorted_tblout {
           $is_1 = 1; 
         }
         # store hit as r1.2 only if it's an additional hit to the r1.2 model
-        # or there is no r1.2 hit yet, and r1.1 model and r1.2 model are not in the same subgroup
+        # or there is no r1.2 hit yet, and this hit is not to the r1.1 model,
+        # and r1.1 model and r1.2 model are not in the same subgroup
         # (if either r1.1 or r1.2 models do not have a subgroup, they are considered to NOT be in the same subgroup)
+        # (a hit to the r1.1 model on the opposite strand is never stored as r1.2, even if the model has no subgroup)
         elsif((defined $results_HHHR->{$seq}{"$stg_key.2"}) && 
               (($results_HHHR->{$seq}{"$stg_key.2"}{"model"} eq $model) && 
                ($results_HHHR->{$seq}{"$stg_key.2"}{"bstrand"} eq $strand))) { # additional hit for r1.2 sequence/model/strand trio
           $is_2 = 1;
         }
         elsif((! defined $results_HHHR->{$seq}{"$stg_key.2"}) && # no r1.2 hit yet exists AND
+              ($results_HHHR->{$seq}{"$stg_key.1"}{"model"} ne $model) && # this hit is not to the r1.1 model AND
               ((! defined $results_HHHR->{$seq}{"$stg_key.1"}{"subgroup"}) ||       # (r1.1 hit has no subgroup OR
                (! defined $subgroup) ||                                       #  this hit has no subgroup OR
                ($results_HHHR->{$seq}{"$stg_key.1"}{"subgroup"} ne $subgroup))) {   #  both have subgroups but they differ)
