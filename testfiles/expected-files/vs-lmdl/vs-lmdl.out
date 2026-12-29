@@ -1,0 +1,19 @@
+############################################################
+#
+#
+# config file: vs-lmdl/vscan-lmdl.config
+#
+# List of models in each library:
+#
+#idx  model key       options key  model name  length  group                      subgroup
+#---  --------------  -----------  ----------  ------  -------------------------  --------
+1.1   toy-nn          "            toy-nn          32  [from toy-nn.stk]          [from toy-nn.stk]
+#---  --------------  -----------  ----------  ------  -------------------------  --------
+2.1   toy-nn-grponly  "            toy-nn          32  [from toy-nn-grponly.stk]  -       
+#---  --------------  -----------  ----------  ------  -------------------------  --------
+3.1   noro.3          "            NC_029646     7518  Norovirus                  GII     
+3.2   noro.3          "            NC_039476     7536  Norovirus                  GII     
+3.3   noro.3          "            NC_039477     7567  Norovirus                  GII     
+#
+# [from <file>]: group/subgroup is assigned to each sequence from its nearest neighbor
+# in alignment file <file> in the model directory (see documentation/nn-classification.md)

@@ -789,65 +789,68 @@ v-scan.pl --l_mdl
 ```
 # List of models in each library:
 #
-#idx   model key  options key  model name  length  group           subgroup
-#----  ---------  -----------  ----------  ------  --------------  --------
-1.1    zika       "            zika         10808  :FILE:zika.stk  :FILE:zika.stk
-#----  ---------  -----------  ----------  ------  --------------  --------
-2.1    flavi      dengue       NC_001477    10735  Dengue          1       
-2.2    flavi      dengue       NC_001474    10723  Dengue          2       
-2.3    flavi      dengue       NC_001475    10707  Dengue          3       
-2.4    flavi      dengue       NC_002640    10649  Dengue          4       
-2.5    flavi      hcv          NC_004102     9646  HCV             1       
-2.6    flavi      hcv          NC_038882     9599  HCV             1       
-2.7    flavi      hcv          NC_009823     9711  HCV             2       
-2.8    flavi      hcv          NC_009824     9456  HCV             3       
-2.9    flavi      hcv          NC_009825     9355  HCV             4       
-2.10   flavi      hcv          NC_009826     9343  HCV             5       
-2.11   flavi      hcv          NC_009827     9628  HCV             6       
-2.12   flavi      hcv          NC_030791     9443  HCV             7       
-2.13   flavi      "            NC_040815     8684  -               -       
-2.14   flavi      "            NC_040788    10311  -               -       
-2.15   flavi      "            NC_040776    10794  -               -       
+#idx   model key  options key  model name  length  group            subgroup
+#----  ---------  -----------  ----------  ------  ---------------  --------
+1.1    zika       "            zika         10808  [from zika.stk]  [from zika.stk]
+#----  ---------  -----------  ----------  ------  ---------------  --------
+2.1    flavi      dengue       NC_001477    10735  Dengue           1       
+2.2    flavi      dengue       NC_001474    10723  Dengue           2       
+2.3    flavi      dengue       NC_001475    10707  Dengue           3       
+2.4    flavi      dengue       NC_002640    10649  Dengue           4       
+2.5    flavi      hcv          NC_004102     9646  HCV              1       
+2.6    flavi      hcv          NC_038882     9599  HCV              1       
+2.7    flavi      hcv          NC_009823     9711  HCV              2       
+2.8    flavi      hcv          NC_009824     9456  HCV              3       
+2.9    flavi      hcv          NC_009825     9355  HCV              4       
+2.10   flavi      hcv          NC_009826     9343  HCV              5       
+2.11   flavi      hcv          NC_009827     9628  HCV              6       
+2.12   flavi      hcv          NC_030791     9443  HCV              7       
+2.13   flavi      "            NC_040815     8684  -                -       
+2.14   flavi      "            NC_040788    10311  -                -       
+2.15   flavi      "            NC_040776    10794  -                -       
 ..snip..
-2.153  flavi      "            NC_001837     9550  -               -       
-2.154  flavi      "            NC_001710     9392  -               -       
-2.155  flavi      "            NC_001461    12573  -               -       
-2.156  flavi      "            NC_031327    10588  -               -       
-#----  ---------  -----------  ----------  ------  --------------  --------
-3.1    calici     norovirus    NC_001959     7654  Norovirus       GI      
-3.2    calici     norovirus    NC_008311     7382  Norovirus       GV      
-3.3    calici     norovirus    NC_029645     7313  Norovirus       GIII    
-3.4    calici     norovirus    NC_029646     7518  Norovirus       GII     
+2.153  flavi      "            NC_001837     9550  -                -       
+2.154  flavi      "            NC_001710     9392  -                -       
+2.155  flavi      "            NC_001461    12573  -                -       
+2.156  flavi      "            NC_031327    10588  -                -       
+#----  ---------  -----------  ----------  ------  ---------------  --------
+3.1    calici     norovirus    NC_001959     7654  Norovirus        GI      
+3.2    calici     norovirus    NC_008311     7382  Norovirus        GV      
+3.3    calici     norovirus    NC_029645     7313  Norovirus        GIII    
+3.4    calici     norovirus    NC_029646     7518  Norovirus        GII     
 ..snip..
-#----  ---------  -----------  ----------  ------  --------------  --------
-4.1    sarscov2   "            NC_045512    29903  Sarbecovirus    SARS-CoV-2
-#----  ---------  -----------  ----------  ------  --------------  --------
-5.1    corona     "            NC_045512    29903  Sarbecovirus    SARS-CoV-2
+#----  ---------  -----------  ----------  ------  ---------------  --------
+4.1    sarscov2   "            NC_045512    29903  Sarbecovirus     SARS-CoV-2
+#----  ---------  -----------  ----------  ------  ---------------  --------
+5.1    corona     "            NC_045512    29903  Sarbecovirus     SARS-CoV-2
 ..snip..
-6.67   flu        "            CY125947      1426  fluA-seg6       N11     
-6.68   flu        "            CY125948      1027  fluA-seg7       -       
-6.69   flu        "            CY125949       895  fluA-seg8       -       
-6.70   flu        "            ON637239      1686  fluA-seg4       H19     
-#----  ---------  -----------  ----------  ------  --------------  --------
-7.1    rsv        "            KY654518     15277  RSV             A       
-7.2    rsv        "            MZ516105     15276  RSV             B       
-#----  ---------  -----------  ----------  ------  --------------  --------
-8.1    mpxv       "            NC_063383   197209  MPXV            IIb     
-8.2    mpxv       "            PP601216    195613  MPXV            Ib      
-8.3    mpxv       "            PP601206    196806  MPXV            Ia      
-8.4    mpxv       "            PV993193    199364  MPXV            IIa     
-#----  ---------  -----------  ----------  ------  --------------  --------
-9.1    ebola      "            NC_014372    18935  Ebola           TaiForest
-9.2    ebola      "            KC545396     18939  Ebola           Bundibugyo
-9.3    ebola      "            NC_039345    19043  Ebola           Bombali 
-9.4    ebola      "            NC_002549    18959  Ebola           Zaire   
-9.5    ebola      "            NC_006432    18875  Ebola           Sudan   
-9.6    ebola      "            NC_004161    18891  Ebola           Reston  
-#----  ---------  -----------  ----------  ------  --------------  --------
-10.-   hpiv1      "            [NOT INSTALLED]  -  -               -       
+6.67   flu        "            CY125947      1426  fluA-seg6        N11     
+6.68   flu        "            CY125948      1027  fluA-seg7        -       
+6.69   flu        "            CY125949       895  fluA-seg8        -       
+6.70   flu        "            ON637239      1686  fluA-seg4        H19     
+#----  ---------  -----------  ----------  ------  ---------------  --------
+7.1    rsv        "            KY654518     15277  RSV              A       
+7.2    rsv        "            MZ516105     15276  RSV              B       
+#----  ---------  -----------  ----------  ------  ---------------  --------
+8.1    mpxv       "            NC_063383   197209  MPXV             IIb     
+8.2    mpxv       "            PP601216    195613  MPXV             Ib      
+8.3    mpxv       "            PP601206    196806  MPXV             Ia      
+8.4    mpxv       "            PV993193    199364  MPXV             IIa     
+#----  ---------  -----------  ----------  ------  ---------------  --------
+9.1    ebola      "            NC_014372    18935  Ebola            TaiForest
+9.2    ebola      "            KC545396     18939  Ebola            Bundibugyo
+9.3    ebola      "            NC_039345    19043  Ebola            Bombali 
+9.4    ebola      "            NC_002549    18959  Ebola            Zaire   
+9.5    ebola      "            NC_006432    18875  Ebola            Sudan   
+9.6    ebola      "            NC_004161    18891  Ebola            Reston  
+#----  ---------  -----------  ----------  ------  ---------------  --------
+10.-   hpiv1      "            [NOT INSTALLED]  -  -                -       
 ...
-#----  ---------  -----------  ----------  ------  --------------  --------
-30.-   evD        "            [NOT INSTALLED]  -  -               -       
+#----  ---------  -----------  ----------  ------  ---------------  --------
+30.-   evD        "            [NOT INSTALLED]  -  -                -       
+#
+# [from <file>]: group/subgroup is assigned to each sequence from its nearest neighbor
+# in alignment file <file> in the model directory (see documentation/nn-classification.md)
 ```
 (Lines `10.-` to `30.-` are the 21 third-party Greninger lab libraries in `vadr.config`, which `vadr-install.sh` does not
 install; `...` stands for 19 more such lines.)
