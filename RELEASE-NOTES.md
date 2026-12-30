@@ -34,6 +34,45 @@
 - [1.0 (November 2019): First major](#vadr-10-release-november-2019-first-major-release)
 
 
+### Unreleased changes (draft)
+  * **Compatibility: read before upgrading**
+    - `v-annotate.pl`, `v-scan.pl` and `v-build.pl` now stop with an
+      error at startup if a model name or an output directory name
+      contains anything other than letters, digits, `.`, `_` and `-`
+      (plus `/` in output directory paths). Such names were pasted
+      unquoted into shell commands, so for example a model named
+      `X|true` made `v-annotate.pl` run `true` as a command. No model
+      in the VADR model libraries is affected (PR #165).
+  * `v-annotate.pl`: bug fixes
+    - `-r`: Ns in a 5' or 3' end region that extends past the start or
+      end of the best-matching sequence (e.g. a short `--r_file`
+      sequence) are now replaced up to that sequence's start or end.
+      In 1.8 and earlier the whole region was skipped and its Ns left
+      in, which could cause `indf3gap`, `unexleng` and `peptrans`
+      failures for N runs over a stop codon. All replacements still
+      come from the single best-matching sequence (github issue #160;
+      PR #162).
+    - the best model's own hit on the opposite strand could be
+      reported as the second-best model (`.sqc` `model2`, `scdiff`
+      and `diffpnt`, and the `indfclas` alert) for models with no
+      subgroup, including models with nearest-neighbor
+      classification. In a multi-model library this could also hide
+      the real second-best model (github issue #161; PR #163).
+  * `v-scan.pl`: `--l_mdl`, `--l_all` and `--l_lib` showed
+    `:FILE:<file>` as the group and subgroup of a model that reads
+    them from an alignment file (e.g. zika: `:FILE:zika.stk`). They
+    now show `[from <file>]`, with a note under the table (PR #164).
+  * sequip (installed by `vadr-install.sh`): every shell command it
+    builds (`cat`, `rm`, `md5sum`, `makeblastdb`, `esl-translate`,
+    `esl-reformat`, `esl-alimerge`) now quotes file and executable
+    paths that contain shell metacharacters, and files it reads are
+    opened with 3-argument `open()`. Commands for ordinary paths are
+    unchanged (sequip PR #3).
+  * documentation: the 1.8 release notes' entry for PR #109 now says
+    that tied nucleotide hits (not `blastx` hits) are listed in a
+    fixed order.
+
+---
 ### VADR 1.8 release (December 2026)
 
 #### Highlights
