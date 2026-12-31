@@ -2604,6 +2604,7 @@ exit 0;
 # sqstring_find_stops 
 # sqstring_check_splice_site
 # add_low_similarity_alerts_for_one_sequence
+# lowsim_region_within_rpn_region
 # frameshift_determine_span
 #
 # Subroutines related to protein validation (blastx or hmmer):
@@ -8468,6 +8469,14 @@ sub sqstring_check_splice_site {
 #            low similarity per-coding-feature alerts    (lowsim5c,     lowsim3c,     lowsimic) and 
 #            low similarity per-noncoding-feature alerts (lowsim5{n,l}, lowsim3{n,l}, lowsimi{n,l}).
 #
+#            A low similarity region that overlaps a feature that absorbs it
+#            (see vadr.pm::vdr_FeatureAbsorbsLowSimilarity()) is reported as
+#            a feature alert instead of a sequence alert. For a region at
+#            the 5' or 3' end of the sequence, each part of the region
+#            outside every absorbing feature is still reported as a lowsim5s
+#            or lowsim3s sequence alert if that part alone meets the
+#            --lowsim5seq or --lowsim3seq length threshold.
+#
 # Arguments:
 #  $seq_name:               name of the sequence
 #  $seq_len_HR:             REF to hash of sequence lengths, PRE-FILLED
@@ -8539,15 +8548,7 @@ sub add_low_similarity_alerts_for_one_sequence {
   # if $rpn_output_HHR is defined then -r was used, if --r_lowsimok also used, 
   # we ignore lowsim*s alerts if the sequence regions are within N-rich regions
   # identified during N-replacement
-  my $do_r_lowsimok     = opt_Get("--r_lowsimok", $opt_HHR) ? 1 : 0;
-  my $small_value     = 0.00000001;
-  my $lowsimok_minfract = opt_Get("--r_lowsimmf", $opt_HHR) - $small_value;
-  my $lowsimok_maxlen   = opt_Get("--r_lowsimxl", $opt_HHR);
-  my $lowsimok_maxdiff  = opt_Get("--r_lowsimxd", $opt_HHR);
-  my $rpn_ncoords       = undef; # only possibly defined if $do_r_lowsimok
-  my @rpn_seq_sgm_A     = ();    # only possibly filled if $do_r_lowsimok
-  my @rpn_diff_A        = ();    # only possibly filled if $do_r_lowsimok
-  my @rpn_ncount_A      = ();    # only possibly filled if $do_r_lowsimok
+  # (see lowsim_region_within_rpn_region())
 
   my $alt_msg        = undef; # message for reporting an alert
   my $alt_scoords    = undef; # sequence coords string for alert message
@@ -8613,6 +8614,8 @@ sub add_low_similarity_alerts_for_one_sequence {
             my $is_end     = ($stop  == $seq_len) ? 1 : 0;
             # does this overlap with a feature by at least minimum overlap length threshold? 
             my $ftr_overlap_flag = 0;
+            my @absorb_start_A = (); # start positions of features that absorb the region
+            my @absorb_stop_A  = (); # stop  positions of features that absorb the region
             for(my $ftr_idx = 0; $ftr_idx < $nftr; $ftr_idx++) { 
               # determine if this feature qualifies as a 'coding' feature for purposes of the alert
               # it does if it is a CDS, mat_peptide or has identical coords to a CDS or mat_peptide
@@ -8632,6 +8635,7 @@ sub add_low_similarity_alerts_for_one_sequence {
                   my $stop2  = utl_Max($f_start, $f_stop);
                   ($noverlap, $overlap_reg) = seq_Overlap($start1, $stop1, $start2, $stop2, $FH_HR);
                   if($noverlap > 0) { 
+                    my $ftr_absorbs = 0; # set to 1 if this feature absorbs the region
                     #printf("is_start: $is_start, is_end: $is_end, length: $length\n");
                     # for 5'/3'/internal cases: only actually report an alert for non-CDS and non-MP features
                     # because CDS and MP are independently validated by blastx (unless --pv_skip)
@@ -8654,18 +8658,22 @@ sub add_low_similarity_alerts_for_one_sequence {
                                        $alt_scoords, $alt_mcoords, $noverlap, $length, $start, $stop, $f_start, $f_stop);
                     if(($is_start) && ($length >= $terminal_ftr_5_min_length)) { 
                       my $lowsim_alt_code = ($ftr_matches_coding) ? "lowsim5c" : (($length >= $long_terminal_ftr_5_min_length) ? "lowsim5l" : "lowsim5n");
-                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_terminal_ftr_5_min_length)) { $ftr_overlap_flag = 1; }
+                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_terminal_ftr_5_min_length)) { $ftr_overlap_flag = 1; $ftr_absorbs = 1; }
                       alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $lowsim_alt_code, $seq_name, $ftr_idx, $alt_msg, $FH_HR);
                     }
                     if(($is_end) && ($length >= $terminal_ftr_3_min_length)) { 
                       my $lowsim_alt_code = ($ftr_matches_coding) ? "lowsim3c" : (($length >= $long_terminal_ftr_3_min_length) ? "lowsim3l" : "lowsim3n");
-                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_terminal_ftr_3_min_length)) { $ftr_overlap_flag = 1; }
+                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_terminal_ftr_3_min_length)) { $ftr_overlap_flag = 1; $ftr_absorbs = 1; }
                       alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $lowsim_alt_code, $seq_name, $ftr_idx, $alt_msg, $FH_HR);
                     }
                     if((! $is_start) && (! $is_end) && ($length >= $internal_ftr_min_length)) { 
                       my $lowsim_alt_code = ($ftr_matches_coding) ? "lowsimic" : (($length >= $long_internal_ftr_min_length) ? "lowsimil" : "lowsimin");
-                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_internal_ftr_min_length)) { $ftr_overlap_flag = 1; }
+                      if(vdr_FeatureAbsorbsLowSimilarity($ftr_info_AHR, $alt_info_HHR, $ftr_idx, $lowsim_alt_code, $length, $long_internal_ftr_min_length)) { $ftr_overlap_flag = 1; $ftr_absorbs = 1; }
                       alert_feature_instance_add($alt_ftr_instances_HHHR, $alt_info_HHR, $lowsim_alt_code, $seq_name, $ftr_idx, $alt_msg, $FH_HR);
+                    }
+                    if($ftr_absorbs) { 
+                      push(@absorb_start_A, $start2);
+                      push(@absorb_stop_A,  $stop2);
                     }
                   }
                 }
@@ -8689,32 +8697,7 @@ sub add_low_similarity_alerts_for_one_sequence {
 
               # if --r_lowsimok, check if we exclude this lowsim{5,3,i}s alert because its entire sequence region is contained within
               # a region that was identified during the N replacement stage (-r option)
-              my $found_spanning_overlap = 0; # set to 1 if we find an overlap that completely spans 
-              if((defined $rpn_output_HHR) && ($do_r_lowsimok)) { 
-                if(! defined $rpn_ncoords) { 
-                  $rpn_ncoords = 0; # default to 0 if rpn_output_HHR->{$seq_name}{"pseudo_coords"} is undefined
-                  if(defined $rpn_output_HHR->{$seq_name}{"pseudo_coords"}) { 
-                    $rpn_ncoords = vdr_ReplacePseudoCoordsStringParse($rpn_output_HHR->{$seq_name}{"pseudo_coords"}, \@rpn_seq_sgm_A, undef, \@rpn_diff_A, \@rpn_ncount_A, undef, undef, undef, $FH_HR);
-                  }
-                }
-                if($rpn_ncoords > 0) { 
-                  for(my $y = 0; $y < $rpn_ncoords; $y++) { 
-                    my ($r_n, $r_len) = split(/\//, $rpn_ncount_A[$y]);
-                    my $r_diff = $rpn_diff_A[$y];
-                    $r_diff =~ s/\!//; # remove ! if it exists
-
-                    if((($r_n / $r_len) >= ($lowsimok_minfract)) && # fraction of Ns is at least minimum
-                       ($r_len <= $lowsimok_maxlen) &&              # length does not exceed maximum
-                       (abs($r_diff) <= $lowsimok_maxdiff)) {       # length diff between observed and expected does not exceed maximum
-                      # this region meets all the criteria, check if it completely spans the lowsim region
-                      my ($r_noverlap, undef) = vdr_CoordsSegmentOverlap($rpn_seq_sgm_A[$y], vdr_CoordsSegmentCreate($start, $stop, "+", $FH_HR), $FH_HR);
-                      if($r_noverlap == (abs($stop-$start) + 1)) { 
-                        $found_spanning_overlap = 1;
-                      }
-                    }
-                  }
-                }
-              }
+              my $found_spanning_overlap = lowsim_region_within_rpn_region($seq_name, $start, $stop, $rpn_output_HHR, $opt_HHR, $FH_HR);
               if(! $found_spanning_overlap) { 
                 if(($is_start) && ($length >= $terminal_seq_5_min_length)) { 
                   alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "lowsim5s", $seq_name, $alt_msg, $FH_HR);
@@ -8727,12 +8710,120 @@ sub add_low_similarity_alerts_for_one_sequence {
                 }
               }
             }
+            elsif(($is_start) || ($is_end)) { 
+              # at least one feature absorbed this 5' or 3' terminal region: report each part of the
+              # region outside all absorbing features as lowsim5s/lowsim3s if that part alone meets the
+              # sequence alert length threshold. All such parts count as terminal, including one that
+              # does not itself reach the sequence end because an absorbing feature (e.g. the first
+              # nt(s) of a CDS) lies between it and the end. Internal regions are not checked this way.
+              my @covered_A = (); # [0..$length-1]: 1 if region position $start+i is within an absorbing feature
+              for(my $i = 0; $i < $length; $i++) { $covered_A[$i] = 0; }
+              for(my $k = 0; $k < scalar(@absorb_start_A); $k++) { 
+                my $cstart = utl_Max($absorb_start_A[$k], $start);
+                my $cstop  = utl_Min($absorb_stop_A[$k],  $stop);
+                for(my $i = $cstart; $i <= $cstop; $i++) { $covered_A[($i - $start)] = 1; }
+              }
+              for(my $i = 0; $i < $length; $i++) { 
+                if(! $covered_A[$i]) { 
+                  my $ostart = $start + $i;
+                  while((($i+1) < $length) && (! $covered_A[($i+1)])) { $i++; }
+                  my $ostop   = $start + $i;
+                  my $olength = $ostop - $ostart + 1;
+                  my $report_5s = (($is_start) && ($olength >= $terminal_seq_5_min_length)) ? 1 : 0;
+                  my $report_3s = (($is_end)   && ($olength >= $terminal_seq_3_min_length)) ? 1 : 0;
+                  if((($report_5s) || ($report_3s)) && 
+                     (! lowsim_region_within_rpn_region($seq_name, $ostart, $ostop, $rpn_output_HHR, $opt_HHR, $FH_HR))) { 
+                    $alt_scoords = "seq:" . vdr_CoordsSegmentCreate($ostart, $ostop, "+", $FH_HR) . ";"; 
+                    if(defined $ua2rf_AR) { 
+                      $alt_mcoords = "mdl:" . vdr_CoordsSegmentCreate(abs($ua2rf_AR->[$ostart]), abs($ua2rf_AR->[$ostop]), "+", $FH_HR) . ";"; 
+                    }
+                    else { 
+                      $alt_mcoords = "mdl:VADRNULL;";
+                    }
+                    $alt_msg = sprintf("%s%slow similarity region of length %d outside annotated features, within low similarity region of length %d (%d..%d)", 
+                                       $alt_scoords, $alt_mcoords, $olength, $length, $start, $stop);
+                    if($report_5s) { 
+                      alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "lowsim5s", $seq_name, $alt_msg, $FH_HR);
+                    }
+                    if($report_3s) { 
+                      alert_sequence_instance_add($alt_seq_instances_HHR, $alt_info_HHR, "lowsim3s", $seq_name, $alt_msg, $FH_HR);
+                    }
+                  }
+                }
+              }
+            }
           }
         } # end of 'if(($length >= $min_length) && (! $exempted_region))'
       } # end of 'foreach my $missing_coords_tok (@missing_coords_A)'
     }
   }
   return;
+}
+
+#################################################################
+# Subroutine: lowsim_region_within_rpn_region()
+# Incept:     EPN, Thu Dec 31 2026 (w/Claude)
+#
+# Purpose:   With -r and --r_lowsimok, determine if a low similarity 
+#            sequence alert (lowsim5s, lowsim3s, lowsimis) for 
+#            sequence positions $start..$stop (plus strand) should 
+#            not be reported because those positions are entirely 
+#            contained within a region identified during the N 
+#            replacement stage that meets the --r_lowsimmf, 
+#            --r_lowsimxl and --r_lowsimxd criteria.
+#
+# Arguments:
+#  $seq_name:        name of the sequence
+#  $start:           start position of the low similarity region
+#  $stop:            stop position of the low similarity region
+#  $rpn_output_HHR:  REF to rpn output data HH, PRE-FILLED, undef if -r not used
+#  $opt_HHR:         REF to 2D hash of option values, see top of sqp_opts.pm for description
+#  $FH_HR:           REF to hash of file handles
+#
+# Returns:  1 if $start..$stop is spanned by such a region, else 0
+#           (always 0 if -r or --r_lowsimok not used)
+# 
+# Dies:     never
+#
+#################################################################
+sub lowsim_region_within_rpn_region { 
+  my $sub_name = "lowsim_region_within_rpn_region";
+  my $nargs_exp = 6;
+  if(scalar(@_) != $nargs_exp) { die "ERROR $sub_name entered with wrong number of input args"; }
+
+  my ($seq_name, $start, $stop, $rpn_output_HHR, $opt_HHR, $FH_HR) = @_;
+
+  if((! defined $rpn_output_HHR) || (! opt_Get("--r_lowsimok", $opt_HHR))) { 
+    return 0;
+  }
+  if(! defined $rpn_output_HHR->{$seq_name}{"pseudo_coords"}) { 
+    return 0;
+  }
+
+  my $small_value       = 0.00000001;
+  my $lowsimok_minfract = opt_Get("--r_lowsimmf", $opt_HHR) - $small_value;
+  my $lowsimok_maxlen   = opt_Get("--r_lowsimxl", $opt_HHR);
+  my $lowsimok_maxdiff  = opt_Get("--r_lowsimxd", $opt_HHR);
+  my @rpn_seq_sgm_A     = ();
+  my @rpn_diff_A        = ();
+  my @rpn_ncount_A      = ();
+  my $rpn_ncoords = vdr_ReplacePseudoCoordsStringParse($rpn_output_HHR->{$seq_name}{"pseudo_coords"}, \@rpn_seq_sgm_A, undef, \@rpn_diff_A, \@rpn_ncount_A, undef, undef, undef, $FH_HR);
+  for(my $y = 0; $y < $rpn_ncoords; $y++) { 
+    my ($r_n, $r_len) = split(/\//, $rpn_ncount_A[$y]);
+    my $r_diff = $rpn_diff_A[$y];
+    $r_diff =~ s/\!//; # remove ! if it exists
+
+    if((($r_n / $r_len) >= ($lowsimok_minfract)) && # fraction of Ns is at least minimum
+       ($r_len <= $lowsimok_maxlen) &&              # length does not exceed maximum
+       (abs($r_diff) <= $lowsimok_maxdiff)) {       # length diff between observed and expected does not exceed maximum
+      # this region meets all the criteria, check if it completely spans the lowsim region
+      my ($r_noverlap, undef) = vdr_CoordsSegmentOverlap($rpn_seq_sgm_A[$y], vdr_CoordsSegmentCreate($start, $stop, "+", $FH_HR), $FH_HR);
+      if($r_noverlap == (abs($stop-$start) + 1)) { 
+        return 1;
+      }
+    }
+  }
+  return 0;
 }
 
 #################################################################
