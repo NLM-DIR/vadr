@@ -1493,7 +1493,11 @@ With `--ncf drop`:
   [*lowsim3s*](#lowsim3s1) or [*lowsimis*](#lowsimis1) sequence alert
   (using the sequence-level length thresholds and `lowsim_exc`
   exceptions) if it overlaps no other feature, or as usual for any other
-  features it overlaps. The ncf type feature also gets a non-fatal
+  features it overlaps (if those features absorb a region at the 5' or
+  3' end, the part of it outside them is still reported as a
+  [*lowsim5s*](#lowsim5s1) or [*lowsim3s*](#lowsim3s1) sequence alert
+  if it is at least `--lowsim5seq` or `--lowsim3seq` long, see
+  [here](alerts.md#example-lowsim5)). The ncf type feature also gets a non-fatal
   `lowsim5n`, `lowsim3n`, `lowsimin`, `lowsim5l`, `lowsim3l` or `lowsimil`
   alert (using the feature-level length thresholds), so it is dropped
   from the feature table. With `--ncf fail`, the overlapping feature's

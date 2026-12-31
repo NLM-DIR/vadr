@@ -79,9 +79,9 @@ corresponding `.alt` file output [below](#examples).
 | *pepadjcy* | *PEPTIDE_ADJACENCY_PROBLEM* | sequence position(s) of nucleotides inserted between two mature peptide predictions that are expected to be adjacent | model (reference) position(s) corresponding to the end of the 5' mature peptide and the start of the 3' mature peptide (always length 2) | [mature peptide-specific alert examples](#example-pep) | 
 | *peptrans* | *PEPTIDE_TRANSLATION_PROBLEM* | will be blank  (`-`) | will be blank (`-`) | [mature peptide-specific alert examples](#example-pep) | 
 | *lowsim5c*, *lowsim5n*, *lowsim5l* | *LOW_FEATURE_SIMILARITY_START* | sequence position(s) at 5' end of sequence that have low similarity to the reference model (low similarity region overlaps with a predicted feature) | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to | [examples of low similarity at start](#example-lowsim5) | 
-| *lowsim5s* | *LOW_SIMILARITY_START* | sequence position(s) at 5' end of sequence (not overlapping with a feature) that have low similarity to the reference model | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to, or '`-`' if sequence is not aligned | [examples of low similarity at start](#example-lowsim5) | 
+| *lowsim5s* | *LOW_SIMILARITY_START* | sequence position(s) at 5' end of sequence (not overlapping with a feature, or the part of a region outside all features it overlaps) that have low similarity to the reference model | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to, or '`-`' if sequence is not aligned | [examples of low similarity at start](#example-lowsim5) | 
 | *lowsim3c*, *lowsim3n*, *lowsim3l* | *LOW_FEATURE_SIMILARITY_END* | sequence position(s) at 3' end of sequence that have low similarity to the reference model (low similarity region overlaps with a predicted feature) | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to | [examples of low similarity at end](#example-lowsim3) | 
-| *lowsim3s* | *LOW_SIMILARITY_END* | sequence position(s) at 3' end of sequence (not overlapping with a feature) that have low similarity to the reference model | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to, or '`-`' if sequence is not aligned | [examples of low similarity at end](#example-lowsim3) | 
+| *lowsim3s* | *LOW_SIMILARITY_END* | sequence position(s) at 3' end of sequence (not overlapping with a feature, or the part of a region outside all features it overlaps) that have low similarity to the reference model | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to, or '`-`' if sequence is not aligned | [examples of low similarity at end](#example-lowsim3) | 
 | *lowsimic*, *lowsimin*, *lowsimil* | *LOW_FEATURE_SIMILARITY* | sequence position(s) internal to a predicted feature (not including first or final position of the feature) that have low similarity to the reference model | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to | [examples of internal low similarity](#example-lowsimi) | 
 | *lowsimis* | *LOW_SIMILARITY* | sequence position(s) internal to a sequence (not including first or final position of the sequence) and not overlapping with a feature that have low similarity to the reference model | model (reference) position(s) the sequence position(s) in `sequence coords` are aligned to, or '`-`' if sequence is not aligned | [examples of internal low similarity](#example-lowsimi) | 
 | *extrant5* | *EXTRA_SEQUENCE_START* | sequence position(s) at 5' end of sequence predicted to come before the first position of the reference model | always `0..0:+` | [examples of extra sequence at start](#example-extrant5) |
@@ -1177,8 +1177,8 @@ TOY50-LSS2         --GTTTAGTGgcATG....GTGATCGCTTTACCATAAATGAGCAT-----------
   include an insertion of 4 nucleotides after reference position 13. The 13 nucleotides
   are marked by `v` characters in the alignment above.          
 
-  Two similar alerts, `lowsim5f` and `lowsim5l`, exist for non-coding (non-CDS and
-  non-mature peptide) features, but no examples are shown here. `lowsim5f` is for relatively short regions 
+  Two similar alerts, `lowsim5n` and `lowsim5l`, exist for non-coding (non-CDS and
+  non-mature peptide) features, but no examples are shown here. `lowsim5n` is for relatively short regions 
   of low similarity, while `lowsim5l` is for longer regions (30nt or more). Having
   separate alerts for coding and non-coding features gives the user
   control over whether these types of alerts in coding versus non-coding features.
@@ -1187,6 +1187,23 @@ TOY50-LSS2         --GTTTAGTGgcATG....GTGATCGCTTTACCATAAATGAGCAT-----------
   in the sequence `TOY50-LSS2` are not similar to the reference model (`seq coords:1..10:+`)
   and do not overlap with any predicted features. These ten nucleotides align to reference model positions 3 to 10,
   (`mdl coords:3..10:+`) and include two inserted nucleotides after reference position 10.
+
+  **A low similarity region at the 5' end that overlaps a feature**
+  is reported as a feature alert (`lowsim5c`, `lowsim5n` or `lowsim5l`) for each feature it
+  overlaps, and not as a `lowsim5s` alert. However, if part of the region
+  lies outside all of those features, and that part alone is at least
+  as long as the `lowsim5s` length threshold (`--lowsim5seq`, 15 by default), that
+  part is also reported as a `lowsim5s` alert, with its own sequence and
+  model coordinates. This includes a part that does not itself reach
+  the sequence end because a feature lies between it and the end, for
+  example when the sequence ends within the first few nucleotides of a
+  CDS. So a long region of low similarity at the end of a sequence
+  causes a failure whether or not it also overlaps a feature by a few
+  nucleotides. (A non-coding (ncf) type feature that does not absorb
+  the region under the `--ncf drop` or `--ncf misc` policy is treated
+  as if it did not exist; see the [ncf policy](annotate.md#ncf).) Before VADR 1.8.1, no
+  `lowsim5s` alert was reported for such a region. `-r --r_lowsimok` applies
+  to these alerts as to other `lowsim5s` alerts.
 
   Regions of low similarity are detected in the *coverage
   determination* stage, as regions that are not covered by local
@@ -1253,8 +1270,8 @@ TOY50-LSE2         -AAATCACCGATGGTGATCGCTTTAC.......CATAAATGAcgatacacGAACTGCACGA
   The 12 nucleotides
   are marked by `v` characters in the alignment above.
   
-  Two similar alerts, `lowsim3f` and `lowsim3l`, exist for non-coding (non-CDS and
-  non-mature peptide) features, but no examples are shown here. `lowsim3f` is for relatively short regions 
+  Two similar alerts, `lowsim3n` and `lowsim3l`, exist for non-coding (non-CDS and
+  non-mature peptide) features, but no examples are shown here. `lowsim3n` is for relatively short regions 
   of low similarity, while `lowsim3l` is for longer regions (30nt or more). Having
   separate alerts for coding and non-coding features gives the user
   control over whether these types of alerts in coding versus non-coding features.
@@ -1264,6 +1281,23 @@ TOY50-LSE2         -AAATCACCGATGGTGATCGCTTTAC.......CATAAATGAcgatacacGAACTGCACGA
   and do not overlap with any predicted features. These 14 nucleotides align to reference model positions 35 to 46 (`mdl coords:35..46:+`),
   and include 8 inserted nucleotides after reference position 35.
   The alignment above shows the region of low similarity marked by `^` characters.
+
+  **A low similarity region at the 3' end that overlaps a feature**
+  is reported as a feature alert (`lowsim3c`, `lowsim3n` or `lowsim3l`) for each feature it
+  overlaps, and not as a `lowsim3s` alert. However, if part of the region
+  lies outside all of those features, and that part alone is at least
+  as long as the `lowsim3s` length threshold (`--lowsim3seq`, 15 by default), that
+  part is also reported as a `lowsim3s` alert, with its own sequence and
+  model coordinates. This includes a part that does not itself reach
+  the sequence end because a feature lies between it and the end, for
+  example when the sequence ends within the first few nucleotides of a
+  CDS. So a long region of low similarity at the end of a sequence
+  causes a failure whether or not it also overlaps a feature by a few
+  nucleotides. (A non-coding (ncf) type feature that does not absorb
+  the region under the `--ncf drop` or `--ncf misc` policy is treated
+  as if it did not exist; see the [ncf policy](annotate.md#ncf).) Before VADR 1.8.1, no
+  `lowsim3s` alert was reported for such a region. `-r --r_lowsimok` applies
+  to these alerts as to other `lowsim3s` alerts.
 
   Regions of low similarity are detected in the *coverage determination* 
   stage, as regions that are not covered by local alignment *hits* between the 
@@ -1322,13 +1356,8 @@ TOY50-LSI1         -AAATCACCGATGGTGATCGCTTTACCaaagcagtacaggcacatgacaaagcagtacagg
   but are all actually inserted after those two reference positions as marked with 
   `v` characters in the alignment shown above.
 
-  A similar `lowsimin` alert exists for non-coding (non-CDS and
-  non-mature peptide) features, but no example is shown here.  Having
-  separate alerts for coding and non-coding features gives the user
-  control over whether these types of alerts in coding versus non-coding
-
-  Two similar alerts, `lowsimif` and `lowsimil`, exist for non-coding (non-CDS and
-  non-mature peptide) features, but no examples are shown here. `lowsimif` is for relatively short regions 
+  Two similar alerts, `lowsimin` and `lowsimil`, exist for non-coding (non-CDS and
+  non-mature peptide) features, but no examples are shown here. `lowsimin` is for relatively short regions 
   of low similarity, while `lowsimil` is for longer regions (30nt or more). Having
   separate alerts for coding and non-coding features gives the user
   control over whether these types of alerts in coding versus non-coding features.
