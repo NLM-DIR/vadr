@@ -17,11 +17,15 @@
 # features (ncRNA and stem_loop in entoy100a.minfo).
 # In ENTOY100A-Ns and ENTOY100A-Ns-2, the low similarity region 1..6 
 # overlaps only the ncRNA (5..22). --alt_pass lowcovrg is used so that 
-# the ncRNA is the only possible cause of failure.
+# the ncRNA is the only possible cause of failure at the 5' end. (At
+# the 3' end, ENTOY100A-Ns-2 has a region (92..110) that overlaps CDS
+# protein_three (67..95) and extends 15 nt past it; that part (96..110)
+# is reported as a fatal lowsim3s in all tests below that use the
+# default --lowsim3seq of 15, so ENTOY100A-Ns-2 always fails.)
 #
 # 1. --ncf drop: ncRNA gets non-fatal lowsim5n and is dropped from the
 #    feature table, region is below --lowsim5seq so no sequence alert,
-#    sequences pass
+#    ENTOY100A-Ns passes (ENTOY100A-Ns-2 fails, see above)
 command: perl $VADRSCRIPTSDIR/v-annotate.pl --ncf drop -f --alt_pass lowcovrg --pv_skip --mdir $VADRSCRIPTSDIR/testfiles/models --mkey entoy100a $VADRSCRIPTSDIR/testfiles/entoy100a-lowsim.fa va-entoy100a-dropncf1 > va-entoy100a-dropncf1.out
 desc: annotate-entoy100a-dropncf1
 out: va-entoy100a-dropncf1/va-entoy100a-dropncf1.vadr.alt
@@ -100,7 +104,9 @@ rmdir: va-entoy100a-ncfdrop-mnf2-fs1no
 # stem_loop.
 #
 # 6. default (--ncf fail): stem_loop gets lowsim3n (non-fatal because of 
-#    misc_not_failure), which absorbs the region, sequence passes
+#    misc_not_failure), which absorbs the region, but the 4 nt of the
+#    region past the stem_loop (101..104, past the model end) meet
+#    --lowsim3seq 3 and are reported as a fatal lowsim3s, sequence fails
 command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --lowsim3seq 3 --lowsim3ftr 3 --alt_pass lowcovrg --pv_skip -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-ncfmnf.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-ncf3p.fa va-entoy100a-ncfmnf1 > va-entoy100a-ncfmnf1.out
 desc: annotate-entoy100a-ncfmnf1
 out: va-entoy100a-ncfmnf1/va-entoy100a-ncfmnf1.vadr.pass.tbl
@@ -127,7 +133,8 @@ rmdir: va-entoy100a-ncfmnf2
 #
 # 8. --ncf drop --mnf_legacy: region is shorter than --lowsim3lftr (30), 
 #    so the stem_loop absorbs it, gets non-fatal lowsim3n and is dropped, 
-#    no sequence alert, sequence passes
+#    only the 4 nt past the stem_loop get a fatal lowsim3s (as in test 6),
+#    sequence fails
 command: perl $VADRSCRIPTSDIR/v-annotate.pl --ncf drop --mnf_legacy -f --lowsim3seq 3 --lowsim3ftr 3 --alt_pass lowcovrg --pv_skip -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-ncfmnf.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-ncf3p.fa va-entoy100a-ncfmnf3 > va-entoy100a-ncfmnf3.out
 desc: annotate-entoy100a-ncfmnf3
 out: va-entoy100a-ncfmnf3/va-entoy100a-ncfmnf3.vadr.pass.tbl
@@ -185,7 +192,8 @@ rmdir: va-entoy100a-ncfmnf6
 #
 # 12. --ncf misc: ncRNA gets non-fatal lowsim5n (feature-level threshold
 #     met) and becomes a misc_feature ('similar to enRNA'), region is
-#     below --lowsim5seq so no sequence alert, sequences pass
+#     below --lowsim5seq so no sequence alert, ENTOY100A-Ns passes
+#     (ENTOY100A-Ns-2 fails, see test 1)
 command: perl $VADRSCRIPTSDIR/v-annotate.pl --ncf misc -f --alt_pass lowcovrg --pv_skip --mdir $VADRSCRIPTSDIR/testfiles/models --mkey entoy100a $VADRSCRIPTSDIR/testfiles/entoy100a-lowsim.fa va-entoy100a-ncfmisc1 > va-entoy100a-ncfmisc1.out
 desc: annotate-entoy100a-ncfmisc1
 out: va-entoy100a-ncfmisc1/va-entoy100a-ncfmisc1.vadr.alt
@@ -248,8 +256,10 @@ rmdir: va-entoy100a-ncfmisc5
 #
 # 17. --ncf misc with misc_not_failure:"1" on the stem_loop in the model
 #     info file: the stem_loop absorbs the region as with --ncf fail, so
-#     no lowsim3s sequence alert even though the region meets
-#     --lowsim3seq, stem_loop becomes a misc_feature, sequence passes
+#     no lowsim3s sequence alert for the part it overlaps (98..100) even
+#     though the region meets --lowsim3seq, stem_loop becomes a
+#     misc_feature; the 4 nt past it get a fatal lowsim3s (as in test 6),
+#     sequence fails
 command: perl $VADRSCRIPTSDIR/v-annotate.pl --ncf misc -f --lowsim3seq 3 --lowsim3ftr 3 --alt_pass lowcovrg --pv_skip -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-ncfmnf.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-ncf3p.fa va-entoy100a-ncfmisc6 > va-entoy100a-ncfmisc6.out
 desc: annotate-entoy100a-ncfmisc6
 out: va-entoy100a-ncfmisc6/va-entoy100a-ncfmisc6.vadr.alt

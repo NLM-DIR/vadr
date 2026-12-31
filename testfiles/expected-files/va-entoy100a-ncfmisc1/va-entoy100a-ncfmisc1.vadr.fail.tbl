@@ -1,0 +1,13 @@
+>Feature ENTOY100A-Ns-2
+<8	22	misc_feature
+			note	similar to enRNA
+10	19	stem_loop
+			note	stem-loop 1
+32	47	CDS
+47	64
+66	73
+			product	protein two
+			protein_id	ENTOY100A-Ns-2_1
+
+Additional note(s) to submitter:
+ERROR: LOW_SIMILARITY_END: (*sequence*) significant similarity not detected at 3' end of the sequence [low similarity region of length 15 outside annotated features, within low similarity region of length 19 (92..110)]; seq-coords:96..110:+; mdl-coords:96..100:+; mdl:ENTOY100A;

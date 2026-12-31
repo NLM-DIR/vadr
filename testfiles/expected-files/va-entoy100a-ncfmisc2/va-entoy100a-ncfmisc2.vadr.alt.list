@@ -1,3 +1,4 @@
 #sequence	model	feature-type	feature-name	error	seq-coords	mdl-coords	error-description
 ENTOY100A-Ns	ENTOY100A	-	*sequence*	LOW_SIMILARITY_START	1..6:+	1..6:+	significant similarity not detected at 5' end of the sequence [low similarity region of length 6]
+ENTOY100A-Ns-2	ENTOY100A	-	*sequence*	LOW_SIMILARITY_END	96..110:+	96..100:+	significant similarity not detected at 3' end of the sequence [low similarity region of length 15 outside annotated features, within low similarity region of length 19 (92..110)]
 ENTOY100A-Ns-2	ENTOY100A	-	*sequence*	LOW_SIMILARITY_START	1..6:+	1..6:+	significant similarity not detected at 5' end of the sequence [low similarity region of length 6]
