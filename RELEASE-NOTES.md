@@ -50,7 +50,7 @@
       not within a `lowsim_exc` exception. Previously
       a 1-nt overlap with a CDS was enough to report only the
       non-fatal `lowsim5c`/`lowsim3c`, so a few sequences that
-      passed now fail (PR #TBD).
+      passed now fail (PR #166).
   * `v-annotate.pl`: bug fixes
     - `-r`: Ns in a 5' or 3' end region that extends past the start or
       end of the best-matching sequence (e.g. a short `--r_file`
