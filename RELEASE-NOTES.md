@@ -43,6 +43,14 @@
       unquoted into shell commands, so for example a model named
       `X|true` made `v-annotate.pl` run `true` as a command. No model
       in the VADR model libraries is affected (PR #165).
+    - `v-annotate.pl`: a 5' or 3' end low similarity region that
+      overlaps a feature now also gets a fatal `lowsim5s`/`lowsim3s`
+      for any part of it outside the features it overlaps that is at
+      least `--lowsim5seq`/`--lowsim3seq` long (15 by default) and
+      not within a `lowsim_exc` exception. Previously
+      a 1-nt overlap with a CDS was enough to report only the
+      non-fatal `lowsim5c`/`lowsim3c`, so a few sequences that
+      passed now fail (PR #TBD).
   * `v-annotate.pl`: bug fixes
     - `-r`: Ns in a 5' or 3' end region that extends past the start or
       end of the best-matching sequence (e.g. a short `--r_file`

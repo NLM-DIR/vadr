@@ -19,4 +19,5 @@ ERROR: LOW_SIMILARITY_START: (*sequence*) significant similarity not detected at
 			protein_id	ENTOY100A-Ns-2_1
 
 Additional note(s) to submitter:
+ERROR: LOW_SIMILARITY_END: (*sequence*) significant similarity not detected at 3' end of the sequence [low similarity region of length 15 outside annotated features, within low similarity region of length 19 (92..110)]; seq-coords:96..110:+; mdl-coords:96..100:+; mdl:ENTOY100A;
 ERROR: LOW_SIMILARITY_START: (*sequence*) significant similarity not detected at 5' end of the sequence [low similarity region of length 6]; seq-coords:1..6:+; mdl-coords:1..6:+; mdl:ENTOY100A;

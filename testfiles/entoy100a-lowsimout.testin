@@ -1,0 +1,76 @@
+# format of this file:
+# '#' prefixed files are comments, and are not parsed.
+# 'command:' prefix indicates remainder of line is a command to run
+# 'desc:' prefix indicates description of test for dnaorg_test.pl output        
+# 'out:' prefix indicates output file to check against an expected file
+# 'exp:' prefix indicates expected file to check against an output file
+# 'rmdir:' prefix indicates name of output directory to remove after 
+# command is run and all output files have been checked.
+#
+# All 'out:' and 'exp:' lines following a 'command:' line (and before the 
+# next 'command:' line, will be checked after that command runs. The first
+# 'out:' file is compared against the first 'exp:' file, the second 
+# 'out:' file is compared against the second 'exp:' file, the second 'out:'
+# file, etc.
+# 
+# Tests of a 3' terminal low similarity region that overlaps a CDS
+# (absorbed by it) but mostly lies outside all features. The part
+# outside the features is reported as lowsim3s if it alone meets
+# --lowsim3seq. Model info file entoy100a-lowsimout.minfo has two CDS,
+# 11..31 and 67..96. Each test sequence is model positions 1..46
+# followed by 20 nt:
+#  ENTOY100A-lowsimout-cdsstub: 20 Ns then model positions 67..68
+#                               (first 2 nt of the second CDS)
+#  ENTOY100A-lowsimout-nocds:   20 Ns (no CDS overlap: lowsim3s as before)
+#  ENTOY100A-lowsimout-random:  20 non-matching nt then model positions 67..68
+#
+# 1: default thresholds: cdsstub and random get lowsim3s for the part
+#    outside the CDS (49..66, 50..66); before this was added (VADR
+#    1.8.1) neither was reported and both sequences passed
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip --lowcov 0.5 --minpvlen 20 -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-lowsimout.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-lowsimout.fa va-entoy100a-lowsimout1 > va-entoy100a-lowsimout1.out
+desc: annotate-entoy100a-lowsimout1
+out: va-entoy100a-lowsimout1/va-entoy100a-lowsimout1.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout1/va-entoy100a-lowsimout1.vadr.sqc
+out: va-entoy100a-lowsimout1/va-entoy100a-lowsimout1.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout1/va-entoy100a-lowsimout1.vadr.alt
+rmdir: va-entoy100a-lowsimout1
+#
+# 2: --lowsim3seq 19: the parts outside the CDS (18 and 17 nt) are too short, no lowsim3s
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip --lowcov 0.5 --minpvlen 20 --lowsim3seq 19 -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-lowsimout.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-lowsimout.fa va-entoy100a-lowsimout2 > va-entoy100a-lowsimout2.out
+desc: annotate-entoy100a-lowsimout2
+out: va-entoy100a-lowsimout2/va-entoy100a-lowsimout2.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout2/va-entoy100a-lowsimout2.vadr.sqc
+out: va-entoy100a-lowsimout2/va-entoy100a-lowsimout2.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout2/va-entoy100a-lowsimout2.vadr.alt
+rmdir: va-entoy100a-lowsimout2
+#
+# 3: -r --r_lowsimok: the N region (47..68) is identified but not replaced
+#    (--r_minfract3 1.01), so the lowsim3s alerts for cdsstub and nocds are
+#    not reported because they lie within it; random has no Ns and keeps lowsim3s
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip --lowcov 0.5 --minpvlen 20 -r --r_file $VADRSCRIPTSDIR/testfiles/models/entoy100a.fa --r_minfract3 1.01 --r_lowsimok -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-lowsimout.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-lowsimout.fa va-entoy100a-lowsimout3 > va-entoy100a-lowsimout3.out
+desc: annotate-entoy100a-lowsimout3
+out: va-entoy100a-lowsimout3/va-entoy100a-lowsimout3.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout3/va-entoy100a-lowsimout3.vadr.sqc
+out: va-entoy100a-lowsimout3/va-entoy100a-lowsimout3.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout3/va-entoy100a-lowsimout3.vadr.alt
+rmdir: va-entoy100a-lowsimout3
+#
+# 4: as 3 but without --r_lowsimok: lowsim3s for all three
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip --lowcov 0.5 --minpvlen 20 -r --r_file $VADRSCRIPTSDIR/testfiles/models/entoy100a.fa --r_minfract3 1.01 -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-lowsimout.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-lowsimout.fa va-entoy100a-lowsimout4 > va-entoy100a-lowsimout4.out
+desc: annotate-entoy100a-lowsimout4
+out: va-entoy100a-lowsimout4/va-entoy100a-lowsimout4.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout4/va-entoy100a-lowsimout4.vadr.sqc
+out: va-entoy100a-lowsimout4/va-entoy100a-lowsimout4.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout4/va-entoy100a-lowsimout4.vadr.alt
+rmdir: va-entoy100a-lowsimout4
+#
+# 5: as 1, but with a lowsim_exc exception (45..66) covering the model
+#    positions the parts outside the CDS align to: no lowsim3s for
+#    cdsstub and random (nor for nocds, whose whole region is covered)
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip --lowcov 0.5 --minpvlen 20 -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-lowsimout-exc.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-lowsimout.fa va-entoy100a-lowsimout5 > va-entoy100a-lowsimout5.out
+desc: annotate-entoy100a-lowsimout5
+out: va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.sqc
+out: va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.alt
+rmdir: va-entoy100a-lowsimout5

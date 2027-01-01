@@ -1,0 +1,11 @@
+#      seq                                     ftr   ftr          ftr  alert           alert                            seq  seq       mdl  mdl  alert 
+#idx   name                         model      type  name         idx  code      fail  description                   coords  len    coords  len  detail
+#----  ---------------------------  ---------  ----  -----------  ---  --------  ----  --------------------------  --------  ---  --------  ---  ------
+1.1.1  ENTOY100A-lowsimout-cdsstub  ENTOY100A  -     -              -  lowsim3s  yes   LOW_SIMILARITY_END          49..66:+   18  49..66:+   18  significant similarity not detected at 3' end of the sequence [low similarity region of length 18 outside annotated features, within low similarity region of length 20 (49..68)]
+1.2.1  ENTOY100A-lowsimout-cdsstub  ENTOY100A  CDS   protein_two    2  lowsim3c  no    LOW_FEATURE_SIMILARITY_END  49..68:+   20  49..68:+   20  region overlapping annotated feature that is or matches a CDS at 3' end of sequence lacks significant similarity [2 nt overlap b/t low similarity region of length 20 (49..68) and annotated feature (67..68)]
+#
+2.1.1  ENTOY100A-lowsimout-nocds    ENTOY100A  -     -              -  ambgnt3s  no    AMBIGUITY_AT_END            47..66:+   20  47..66:+   20  final nucleotide of the sequence is an ambiguous nucleotide [-]
+2.1.2  ENTOY100A-lowsimout-nocds    ENTOY100A  -     -              -  lowsim3s  yes   LOW_SIMILARITY_END          49..66:+   18  49..66:+   18  significant similarity not detected at 3' end of the sequence [low similarity region of length 18]
+#
+3.1.1  ENTOY100A-lowsimout-random   ENTOY100A  -     -              -  lowsim3s  yes   LOW_SIMILARITY_END          50..66:+   17  50..66:+   17  significant similarity not detected at 3' end of the sequence [low similarity region of length 17 outside annotated features, within low similarity region of length 19 (50..68)]
+3.2.1  ENTOY100A-lowsimout-random   ENTOY100A  CDS   protein_two    2  lowsim3c  no    LOW_FEATURE_SIMILARITY_END  50..68:+   19  50..68:+   19  region overlapping annotated feature that is or matches a CDS at 3' end of sequence lacks significant similarity [2 nt overlap b/t low similarity region of length 19 (50..68) and annotated feature (67..68)]

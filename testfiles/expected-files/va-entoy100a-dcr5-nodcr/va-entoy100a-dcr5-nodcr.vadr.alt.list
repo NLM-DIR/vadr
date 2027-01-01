@@ -1,5 +1,6 @@
 #sequence	model	feature-type	feature-name	error	seq-coords	mdl-coords	error-description
 ENTOY100A-dcr-insswap	entoy100a-dcr-del	-	*sequence*	LOW_COVERAGE	1..44:+	-	low sequence fraction with significant similarity to homology model [0.585<0.900]
+ENTOY100A-dcr-insswap	entoy100a-dcr-del	-	*sequence*	LOW_SIMILARITY_START	1..20:+	0..0:+	significant similarity not detected at 5' end of the sequence [low similarity region of length 20 outside annotated features, within low similarity region of length 44 (1..44)]
 ENTOY100A-dcr-insswap	entoy100a-dcr-del	gene	one	INDEFINITE_ANNOTATION_START	21..21:+	11..11:+	alignment to homology model is a gap at 5' boundary [-]
 ENTOY100A-dcr-insswap	entoy100a-dcr-del	CDS	protein one	INDEFINITE_ANNOTATION_START	21..21:+	11..11:+	alignment to homology model is a gap at 5' boundary [-]
 ENTOY100A-dcr-insswap	entoy100a-dcr-del	CDS	protein one	MUTATION_AT_START	21..23:+	19..21:+	expected start codon could not be identified [TGA]
