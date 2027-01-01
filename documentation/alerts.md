@@ -1193,7 +1193,8 @@ TOY50-LSS2         --GTTTAGTGgcATG....GTGATCGCTTTACCATAAATGAGCAT-----------
   overlaps, and not as a `lowsim5s` alert. However, if part of the region
   lies outside all of those features, and that part alone is at least
   as long as the `lowsim5s` length threshold (`--lowsim5seq`, 15 by default), that
-  part is also reported as a `lowsim5s` alert, with its own sequence and
+  part is also reported (unless the model positions it aligns to are
+  within a `lowsim_exc` exception in the model info file) as a `lowsim5s` alert, with its own sequence and
   model coordinates. This includes a part that does not itself reach
   the sequence end because a feature lies between it and the end, for
   example when the sequence ends within the first few nucleotides of a
@@ -1287,7 +1288,8 @@ TOY50-LSE2         -AAATCACCGATGGTGATCGCTTTAC.......CATAAATGAcgatacacGAACTGCACGA
   overlaps, and not as a `lowsim3s` alert. However, if part of the region
   lies outside all of those features, and that part alone is at least
   as long as the `lowsim3s` length threshold (`--lowsim3seq`, 15 by default), that
-  part is also reported as a `lowsim3s` alert, with its own sequence and
+  part is also reported (unless the model positions it aligns to are
+  within a `lowsim_exc` exception in the model info file) as a `lowsim3s` alert, with its own sequence and
   model coordinates. This includes a part that does not itself reach
   the sequence end because a feature lies between it and the end, for
   example when the sequence ends within the first few nucleotides of a
