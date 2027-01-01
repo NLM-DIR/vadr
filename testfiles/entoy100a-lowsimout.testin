@@ -63,3 +63,14 @@ exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout4/va-entoy1
 out: va-entoy100a-lowsimout4/va-entoy100a-lowsimout4.vadr.alt
 exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout4/va-entoy100a-lowsimout4.vadr.alt
 rmdir: va-entoy100a-lowsimout4
+#
+# 5: as 1, but with a lowsim_exc exception (45..66) covering the model
+#    positions the parts outside the CDS align to: no lowsim3s for
+#    cdsstub and random (nor for nocds, whose whole region is covered)
+command: perl $VADRSCRIPTSDIR/v-annotate.pl -f --pv_skip --lowcov 0.5 --minpvlen 20 -m $VADRSCRIPTSDIR/testfiles/models/entoy100a.cm -i $VADRSCRIPTSDIR/testfiles/models/entoy100a-lowsimout-exc.minfo $VADRSCRIPTSDIR/testfiles/entoy100a-lowsimout.fa va-entoy100a-lowsimout5 > va-entoy100a-lowsimout5.out
+desc: annotate-entoy100a-lowsimout5
+out: va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.sqc
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.sqc
+out: va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.alt
+exp: @VADRSCRIPTSDIR@/testfiles/expected-files/va-entoy100a-lowsimout5/va-entoy100a-lowsimout5.vadr.alt
+rmdir: va-entoy100a-lowsimout5
