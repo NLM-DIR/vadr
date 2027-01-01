@@ -8475,7 +8475,9 @@ sub sqstring_check_splice_site {
 #            the 5' or 3' end of the sequence, each part of the region
 #            outside every absorbing feature is still reported as a lowsim5s
 #            or lowsim3s sequence alert if that part alone meets the
-#            --lowsim5seq or --lowsim3seq length threshold.
+#            --lowsim5seq or --lowsim3seq length threshold, unless the
+#            model positions it aligns to are within a lowsim_exc
+#            exception.
 #
 # Arguments:
 #  $seq_name:               name of the sequence
@@ -8731,7 +8733,18 @@ sub add_low_similarity_alerts_for_one_sequence {
                   my $olength = $ostop - $ostart + 1;
                   my $report_5s = (($is_start) && ($olength >= $terminal_seq_5_min_length)) ? 1 : 0;
                   my $report_3s = (($is_end)   && ($olength >= $terminal_seq_3_min_length)) ? 1 : 0;
-                  if((($report_5s) || ($report_3s)) && 
+                  # check if the model coords this part aligns to is covered by a low similarity exception (lowsim_exc),
+                  # as we do above for the full region
+                  my $exempted_part = 0;
+                  if(defined $ua2rf_AR) { 
+                    my $part_mdl_coords = vdr_CoordsSegmentCreate(abs($ua2rf_AR->[$ostart]), abs($ua2rf_AR->[$ostop]), "+", $FH_HR);
+                    foreach my $exc_coords (@lowsim_exc_A) { 
+                      if(vdr_CoordsCheckIfSpans($exc_coords, $part_mdl_coords, $FH_HR)) { 
+                        $exempted_part = 1;
+                      }
+                    }
+                  }
+                  if((($report_5s) || ($report_3s)) && (! $exempted_part) && 
                      (! lowsim_region_within_rpn_region($seq_name, $ostart, $ostop, $rpn_output_HHR, $opt_HHR, $FH_HR))) { 
                     $alt_scoords = "seq:" . vdr_CoordsSegmentCreate($ostart, $ostop, "+", $FH_HR) . ";"; 
                     if(defined $ua2rf_AR) { 
